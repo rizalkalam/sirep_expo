@@ -1,6 +1,27 @@
-﻿# Riwayat pengembangan
+# Riwayat pengembangan
 
 Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROADMAP.md), aturan di [PANDUAN.md](PANDUAN.md). Tambahkan entri baru setiap selesai satu pekerjaan: tanggal, apa yang dikerjakan, masalah, dan cara mengatasinya.
+
+## Selasa 22 Des 2026: warna dan font dasar
+
+- Panel panitia memakai biru `#093697`, kuning `#ECCA2E`, dan Poppins. Mode gelap dimatikan karena DESIGN.md hanya punya palet terang.
+- Warna dan font didaftarkan di `resources/css/app.css` untuk halaman kelompok (Tahap 5).
+- File Poppins 400, 500, dan 600 beserta lisensi OFL disimpan di `public/fonts/poppins`.
+
+## Selasa 22 Des 2026: perbaikan tampilan panel tanpa CSS
+
+- Gejala: `/panitia/login` tampil sebagai HTML polos karena semua CSS dan JS Filament 404.
+- Penyebab: `filament:install` di Tahap 1 terhenti karena error izin `.gitignore`, sehingga aset tidak tersalin ke `public/`. Pemeriksaan Tahap 1 hanya melihat status halaman, bukan asetnya.
+- Solusi: `docker compose exec app php artisan filament:assets`, dan aset hasil salinan dimasukkan ke `.gitignore`. Di komputer lain aset tersalin otomatis saat `composer install`.
+
+## Selasa 22 Des 2026: Fase 1, Tahap 2 (database dan data contoh)
+
+- Membuat enum, migrasi, model, relasi, dan factory sesuai skema PANDUAN. `no_rekening` terenkripsi.
+- `status`, `nominal_disetujui`, serta kolom persetujuan dan proses bayar tidak bisa diisi massal. Riwayat (`activity_logs`) menolak diubah atau dihapus lewat model.
+- `DemoSeeder` membuat 4 akun, pengaturan (plafon Rp75.000), dan 6 kelompok, satu per status. Seeder hanya berjalan di `local` dan `testing`.
+- Pengujian: 15 lulus. `migrate:fresh --seed` di laptop berhasil.
+- Bug yang ditemukan pengujian: pembayaran transfer contoh menempel ke pengajuan lain karena state factory `transfer()` menimpa `for()`. Diperbaiki dengan mengisi `submission_id` langsung.
+- Metode pilihan kelompok tidak punya kolom sendiri di skema. Pengajuan yang berisi data rekening dianggap memilih transfer.
 
 ## Selasa 22 Des 2026: rencana tes lewat Tailscale
 

@@ -1,9 +1,19 @@
-﻿@import 'tailwindcss';
+@import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Acuan: DESIGN.md. Font Poppins dimuat dari public/fonts/poppins/index.css. */
 @theme {
-    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-utama: #093697;
+    --color-utama-gelap: #072b78;
+    --color-utama-muda: #eef3fc;
+    --color-kedua: #ecca2e;
+    --color-teks: #1a2233;
+    --color-teks-redup: #566076;
+    --color-garis: #7a8499;
+    --color-latar: #f6f8fc;
 }

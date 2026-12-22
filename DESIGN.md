@@ -7,7 +7,7 @@ Acuan warna dan font untuk halaman kelompok, panel panitia, dan tanda terima. An
 | Nama | Kode | Dipakai untuk |
 | --- | --- | --- |
 | Utama | `#093697` | Tombol utama, tautan, header, menu aktif |
-| Utama gelap | `#072B78` | Tombol utama saat disentuh atau ditekan |
+| Utama gelap | `#072B78` | Tombol utama saat disentuh atau ditekan (panel panitia memakai `#2A5BC0`, bawaan Filament lebih terang) |
 | Utama muda | `#EEF3FC` | Latar kotak informasi, baris terpilih |
 | Kedua | `#ECCA2E` | Aksen: sorotan nominal, garis penanda, tombol di atas latar biru |
 | Teks | `#1A2233` | Judul dan isi |

@@ -32,6 +32,14 @@ docker compose exec app php artisan migrate
 
 phpMyAdmin hanya untuk melihat data. Jangan mengubah status atau pembayaran dari sana.
 
+### Data contoh
+
+```bash
+docker compose exec app php artisan migrate:fresh --seed   # menghapus semua data lokal
+```
+
+Akun: `admin@contoh.test`, `verifikator@contoh.test`, `bendahara@contoh.test`, `pencatat@contoh.test`, semuanya dengan kata sandi `password`. Hanya untuk laptop pengembangan; seeder menolak berjalan jika `APP_ENV=production`.
+
 ## Perintah harian
 
 Semua perintah PHP dan npm dijalankan di dalam Docker:
@@ -162,5 +170,6 @@ docker compose exec -T app tar -C /var/www/html/storage/app -xzf - < berkas-TANG
 ## Pemecahan masalah
 
 - **`bootstrap/cache must be present and writable` atau `composer.json is not writable` (Windows):** folder proyek di drive Windows terbaca milik root di container. Solusi tetap: pindahkan proyek ke dalam WSL. Solusi sementara: `docker compose exec -u root app chmod -R a+rwX /var/www/html`.
+- **CSS atau JS tidak berubah setelah diedit (Windows):** mode `--watch` tidak mendeteksi perubahan file di drive Windows. Jalankan `docker compose restart assets`, lalu tunggu sampai log-nya menulis `built in`.
 - **Port 8000 atau 8081 sudah dipakai:** ubah port di `compose.yaml`.
 - **Kata sandi MySQL berubah tidak berefek:** kata sandi hanya dibaca saat volume database dibuat pertama kali.

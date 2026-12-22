@@ -1,4 +1,4 @@
-﻿# Pedoman proyek Reimburse Poster A1
+# Pedoman proyek Reimburse Poster A1
 
 - Wajib membaca `PANDUAN.md` sebelum setiap tugas. Jika aturan uang bertentangan atau belum jelas, tanya dulu, jangan menebak.
 - Semua perintah dijalankan lewat Docker: `docker compose exec app ...` untuk PHP, Artisan, dan Composer, dan `docker compose exec assets ...` untuk npm. Jangan memakai PHP, Composer, atau npm dari laptop.
