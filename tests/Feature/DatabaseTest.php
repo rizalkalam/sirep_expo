@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\SubmissionStatus;
-use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\CashClosing;
 use App\Models\Dispute;
@@ -136,7 +135,7 @@ class DatabaseTest extends TestCase
         Storage::fake('local');
         $this->seed();
 
-        $this->assertEqualsCanonicalizing(UserRole::cases(), User::all()->pluck('role')->all());
+        $this->assertEqualsCanonicalizing(['admin', 'panitia', 'panitia'], User::all()->map(fn (User $user) => $user->role->value)->all());
         $this->assertSame(75000, Setting::current()->plafon);
         $this->assertSame(6, Group::count());
         $this->assertEqualsCanonicalizing(SubmissionStatus::cases(), Submission::all()->pluck('status')->all());

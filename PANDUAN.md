@@ -50,21 +50,20 @@ Tidak termasuk versi pertama: transfer otomatis, WhatsApp API, akun peserta, OCR
 
 ### Peran
 
-Enum `UserRole`: `admin`, `verifikator`, `bendahara`, `pencatat`. Satu akun punya satu peran. Peserta tidak punya akun.
+Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun punya satu peran. Peserta tidak punya akun. Alasan dan alur lengkapnya ada di `ALUR.md`.
 
-| Aksi | admin | verifikator | bendahara | pencatat |
-|---|---|---|---|---|
-| Melihat pengajuan, foto nota, foto poster | ya | ya | ya | ya |
-| Menyetujui, meminta revisi, menolak, membatalkan persetujuan, membuka kembali yang ditolak | ya | ya | tidak | tidak |
-| Memproses dan mencatat pembayaran, mencetak tanda terima, tutup kas | ya | tidak | ya | tidak |
-| Melihat nomor rekening | ya | ya | ya | tidak |
-| Mengirim pesan, menjawab sanggahan, ekspor | ya | tidak | tidak | ya |
-| Membatalkan pencatatan bayar, mencatat bayar lewat batas pengambilan | ya | tidak | tidak | tidak |
-| Pengaturan, kelompok, akun | ya | tidak | tidak | tidak |
+| Aksi | admin | panitia |
+|---|---|---|
+| Melihat pengajuan, foto nota, foto poster, nomor rekening | ya | ya |
+| Menyetujui, meminta revisi, menolak, membatalkan persetujuan, membuka kembali yang ditolak | ya | ya |
+| Memproses dan mencatat pembayaran, mencetak tanda terima, tutup kas | ya | ya |
+| Mengirim pesan, menjawab sanggahan, ekspor | ya | ya |
+| Membatalkan pencatatan bayar, mencatat bayar lewat batas pengambilan | ya | tidak |
+| Pengaturan, kelompok, akun | ya | tidak |
 
+- Orang yang menyetujui tidak boleh memproses atau mencatat pembayaran pengajuan yang sama, termasuk admin. Jadi minimal harus ada dua akun aktif milik dua orang.
 - Panel panitia ada di `/panitia`. Model `User` wajib mengimplementasikan `FilamentUser`, dan `canAccessPanel()` hanya menerima akun dengan `is_active = true`.
 - Hak akses dijaga dengan Policy atau Gate di server. Menyembunyikan tombol saja tidak cukup.
-- Jika admin membayar pengajuan yang disetujuinya sendiri, tampilkan peringatan dan catat di `activity_logs`.
 
 ### Status
 
@@ -77,22 +76,22 @@ Hanya perpindahan ini yang boleh:
 | Dari | Ke | Pelaku | Syarat |
 |---|---|---|---|
 | (baru) | diajukan | kelompok | belum punya pengajuan, belum lewat batas pengajuan |
-| diajukan | perlu_revisi | verifikator, admin | alasan wajib |
-| diajukan | ditolak | verifikator, admin | alasan wajib |
-| diajukan | disetujui | verifikator, admin | nominal disetujui lebih dari 0 |
+| diajukan | perlu_revisi | panitia, admin | alasan wajib |
+| diajukan | ditolak | panitia, admin | alasan wajib |
+| diajukan | disetujui | panitia, admin | nominal disetujui lebih dari 0 |
 | perlu_revisi | diajukan | kelompok | boleh walau sudah lewat batas pengajuan |
-| ditolak | perlu_revisi | verifikator, admin | sanggahan diterima, alasan wajib |
-| disetujui | perlu_revisi | verifikator, admin | alasan wajib, tidak sedang diproses bayar, nominal disetujui dikosongkan |
-| disetujui | sudah_diambil | bendahara, admin | pembayaran tunai lengkap |
-| disetujui | sudah_ditransfer | bendahara, admin | pembayaran transfer lengkap |
+| ditolak | perlu_revisi | panitia, admin | sanggahan diterima, alasan wajib |
+| disetujui | perlu_revisi | panitia, admin | alasan wajib, tidak sedang diproses bayar, nominal disetujui dikosongkan |
+| disetujui | sudah_diambil | panitia, admin (bukan penyetujunya) | pembayaran tunai lengkap |
+| disetujui | sudah_ditransfer | panitia, admin (bukan penyetujunya) | pembayaran transfer lengkap |
 | sudah_diambil, sudah_ditransfer | disetujui | admin | pembatalan pencatatan yang keliru, alasan wajib |
 
-Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Verifikator harus meminta revisi lebih dulu.
+Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Panitia harus meminta revisi lebih dulu.
 
 ### Aturan uang
 
 1. `nominal_disetujui = min(max(nominal_nota - biaya_tidak_diganti, 0), plafon)`. Buat satu fungsi untuk rumus ini dan pakai di semua tempat.
-2. `biaya_tidak_diganti` diisi verifikator: jasa desain, ongkos kirim, bingkai, dan cetak ulang karena salah file.
+2. `biaya_tidak_diganti` diisi panitia yang memeriksa: jasa desain, ongkos kirim, bingkai, dan cetak ulang karena salah file.
 3. `nominal_disetujui` disimpan saat persetujuan. Plafon tidak bisa diubah selama ada pengajuan berstatus disetujui atau sudah dibayar.
 4. Nominal pembayaran diambil dari `nominal_disetujui` di server. Jangan menerima nominal dari formulir bayar.
 5. Semua nominal bertipe integer rupiah. Jangan memakai float.
@@ -100,13 +99,15 @@ Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Verifikator ha
 
 ### Proses bayar
 
-Dua langkah agar dua bendahara tidak menyerahkan uang untuk kelompok yang sama:
+Dua langkah agar dua panitia tidak menyerahkan uang untuk kelompok yang sama:
 
 1. **Proses bayar** (`StartPayment`): kunci baris, pastikan status `disetujui`, lalu isi `processing_by` dan `processing_at`. Jika orang lain memulai kurang dari 15 menit yang lalu, tolak dan tampilkan namanya.
 2. **Konfirmasi** (`RecordPayment`): dalam satu `DB::transaction` dengan `lockForUpdate()`, periksa ulang bahwa status masih `disetujui` dan `processing_by` adalah pengguna ini. Lalu simpan `payments`, ubah status, kosongkan `processing_*`, dan tulis log.
 
 Sediakan tombol Batal untuk melepas proses. Unique index di `payments.submission_id` adalah penjaga terakhir; tangkap pelanggarannya dan tampilkan pesan yang jelas, bukan halaman error.
 
+- Tunai dan transfer: nota asli wajib sudah diterima dan dicap SUDAH DIREIMBURSE (`nota_asli_diterima`).
+- `pengambil_nim` harus sama dengan NIM perwakilan terdaftar, kecuali `is_pengganti`.
 - Tunai: `pengambil_nama`, `pengambil_nim`, dan foto tanda terima yang sudah ditandatangani wajib. Jika `is_pengganti`, foto pesan izin juga wajib.
 - Transfer: bukti transfer wajib. Tampilkan peringatan jika nama pemilik rekening berbeda dari nama perwakilan.
 - Lewat batas pengambilan: hanya admin, `alasan_telat` wajib.
@@ -116,12 +117,14 @@ Sediakan tombol Batal untuk melepas proses. Unique index di `payments.submission
 
 - `users`: name, email unik, password, role, is_active
 - `settings`: satu baris; plafon, metode_bayar, kas_awal, batas_pengajuan, jadwal_pengambilan (teks), tempat_pengambilan, batas_pengambilan, batas_sanggahan, kontak
-- `groups`: nama unik, token unik (40 karakter dari `Str::random(40)`)
-- `submissions`: group_id unik, no_bukti unik, judul_poster, perwakilan_nama, perwakilan_nim, whatsapp, tanggal_cetak, percetakan, nominal_nota, biaya_tidak_diganti (awal 0), nominal_disetujui nullable, status, catatan nullable, bank nullable, no_rekening nullable dan terenkripsi, pemilik_rekening nullable, nota_path, nota_hash (SHA-256), poster_path, setuju_aturan_pada, approved_by, approved_at, processing_by, processing_at
-- `payments`: submission_id unik, metode, nominal, dibayar_pada, dibayar_oleh, pengambil_nama, pengambil_nim, is_pengganti, bukti_path, izin_path, alasan_telat
+- `groups`: nama unik, perwakilan_nama, perwakilan_nim, token unik (40 karakter dari `Str::random(40)`)
+- `submissions`: group_id unik, no_bukti unik, judul_poster, perwakilan_nama, perwakilan_nim, whatsapp, tanggal_cetak, percetakan, nomor_nota nullable, nominal_nota, biaya_tidak_diganti (awal 0), nominal_disetujui nullable, status, catatan nullable, bank nullable, no_rekening nullable dan terenkripsi, pemilik_rekening nullable, nota_path, nota_hash (SHA-256), poster_path, setuju_aturan_pada, approved_by, approved_at, processing_by, processing_at
+- `payments`: submission_id unik, metode, nominal, nota_asli_diterima, dibayar_pada, dibayar_oleh, pengambil_nama, pengambil_nim, is_pengganti, bukti_path, izin_path, alasan_telat
 - `disputes`: submission_id, isi, balasan, dijawab_oleh, dijawab_pada
 - `cash_closings`: tanggal unik, kas_seharusnya, kas_dihitung, tanda_terima_seharusnya, tanda_terima_dihitung, catatan, ditutup_oleh
 - `activity_logs`: submission_id nullable, user_id nullable (kosong berarti kelompok), aksi, status_lama, status_baru, alasan, data (JSON), created_at. Tidak ada fitur ubah atau hapus.
+
+Perwakilan didaftarkan admin di `groups`, lalu disalin ke `submissions` saat dikirim. Kelompok tidak bisa mengubahnya, dan admin hanya bisa menggantinya sebelum pengajuan atau saat `perlu_revisi`. Tampilkan peringatan jika `nota_hash` atau `nomor_nota` sama dengan pengajuan lain.
 
 Batas tanggal berlaku sampai akhir hari tersebut. NIM, nomor WhatsApp, dan nomor rekening adalah string. Pengajuan dan pembayaran memakai foreign key `restrictOnDelete`. `no_bukti` berformat `RB-001`, dibuat di dalam transaksi pengajuan, dan tidak pernah berubah.
 
@@ -159,7 +162,7 @@ Batas tanggal berlaku sampai akhir hari tersebut. NIM, nomor WhatsApp, dan nomor
 | Beranda | Aturan, plafon, jadwal, tempat, kontak | Semua nilai berasal dari Pengaturan |
 | Tautan kelompok | Formulir, status, alasan revisi, sanggahan | Tautan salah menampilkan 404, dan pengajuan kedua tidak bisa dibuat |
 | Dasbor panitia | Jumlah dan nominal per status, belum mengajukan, sisa kas | Angka cocok dengan data pengajuan |
-| Daftar pengajuan | Cari, saring status, foto bukti, riwayat | Verifikator bisa memutuskan tanpa pindah halaman |
+| Daftar pengajuan | Cari, saring status, foto bukti, riwayat | Panitia bisa memutuskan tanpa pindah halaman |
 | Proses bayar | Peringatan status, data pengambil, unggah bukti | Dua klik bersamaan tetap menghasilkan satu pembayaran |
 | Tanda terima | Dua rangkap A4, nominal, terbilang | Hasil cetak muat satu halaman |
 | Pesan | Empat template dengan tombol WhatsApp dan salin | Data terisi otomatis dan nomor 08 diubah ke 62 |
@@ -171,10 +174,12 @@ Batas tanggal berlaku sampai akhir hari tersebut. NIM, nomor WhatsApp, dan nomor
 
 ### Isi formulir pengajuan
 
-- Nomor atau nama kelompok
+- Nomor atau nama kelompok (tampil saja)
 - Judul poster
-- Nama, NIM, dan nomor WhatsApp perwakilan
+- Nama dan NIM perwakilan (tampil saja, didaftarkan panitia)
+- Nomor WhatsApp perwakilan
 - Tanggal cetak dan nama percetakan
+- Nomor nota (kosongkan jika nota tidak bernomor)
 - Nominal pada nota
 - Foto nota
 - Foto poster yang sudah dicetak
@@ -543,7 +548,7 @@ git push -u origin main
 ```text
 Baca PANDUAN.md, lalu kerjakan tahap 2: database.
 Buat enum, migrasi, model, relasi, dan factory sesuai skema di Bagian A PANDUAN.md. Enkripsi no_rekening lewat cast.
-Buat seeder khusus lokal: 4 akun panitia (satu per peran), pengaturan contoh dengan plafon Rp75.000, dan 6 kelompok dengan status berbeda.
+Buat seeder khusus lokal: 1 admin dan 2 panitia, pengaturan contoh dengan plafon Rp75.000, dan 6 kelompok dengan status berbeda.
 Seeder akun contoh harus menolak berjalan di production.
 Tulis pengujian bahwa satu kelompok tidak bisa punya dua pengajuan dan satu pengajuan tidak bisa punya dua pembayaran.
 ```
@@ -561,8 +566,9 @@ Pengujian minimal:
 - hasil 0 tidak bisa disetujui
 - setiap perpindahan status yang tidak ada di tabel ditolak
 - setiap peran hanya bisa melakukan aksi yang diizinkan
+- penyetuju tidak bisa membayar pengajuan yang sama
 - konfirmasi bayar kedua gagal dan tetap hanya ada satu baris payments
-- bendahara lain ditolak selama proses bayar berlangsung, dan diterima setelah 15 menit
+- panitia lain ditolak selama proses bayar berlangsung, dan diterima setelah 15 menit
 - pembatalan pencatatan menyimpan salinan data pembayaran di log
 - terbilang untuk 0, 11, 15, 100, 1.000, 70.000, 75.500, dan 1.250.000
 ```
@@ -574,13 +580,13 @@ Cek: semua pengujian lulus. Jangan lanjut jika ada yang gagal.
 ```text
 Baca PANDUAN.md, lalu kerjakan tahap 4: panel panitia di /panitia.
 Buat hak akses sesuai tabel peran, halaman Pengaturan, pengelolaan akun, dan pengelolaan kelompok.
-Admin bisa menempel daftar nama kelompok, satu nama per baris. Tampilkan pratinjau, lewati nama yang sudah ada, lalu buat token otomatis.
+Admin bisa menempel daftar kelompok, satu per baris: nama kelompok; nama perwakilan; NIM. Tampilkan pratinjau, lewati nama yang sudah ada, lalu buat token otomatis.
 Sediakan tombol salin tautan kelompok, ganti token, dan unduh daftar tautan.
 Plafon terkunci sesuai aturan uang. Buat perintah artisan untuk membuat admin pertama dengan kata sandi yang diketik tersembunyi.
 Tulis pengujian hak akses untuk setiap peran, termasuk akun nonaktif.
 ```
 
-Cek: masuk dengan keempat akun contoh dan pastikan menu masing-masing sesuai.
+Cek: masuk dengan ketiga akun contoh dan pastikan menu masing-masing sesuai.
 
 ### Tahap 5. Halaman kelompok
 
@@ -595,14 +601,14 @@ Tangani batas waktu, token salah, unggahan gagal, dan tombol kirim yang ditekan 
 
 Cek: sambungkan HP ke Wi-Fi yang sama, buka `http://IP_LAPTOP:8000/k/TOKEN`, lalu isi formulir dengan foto asli.
 
-### Tahap 6. Pemeriksaan verifikator
+### Tahap 6. Pemeriksaan panitia
 
 ```text
 Baca PANDUAN.md, lalu kerjakan tahap 6: daftar dan detail pengajuan di panel.
 Daftar bisa dicari dan disaring menurut status. Detail menampilkan foto nota dan poster yang bisa diperbesar, data pengajuan, dan riwayat.
 Tombol Setujui meminta biaya tidak diganti dan langsung menampilkan nominal hasil hitungan sebelum dikonfirmasi.
 Tombol Minta revisi, Tolak, Batalkan persetujuan, dan Buka kembali wajib meminta alasan.
-Tampilkan peringatan dan tautan jika nota_hash sama dengan pengajuan lain. Semua tombol memanggil kelas aksi.
+Tampilkan peringatan dan tautan jika nota_hash atau nomor_nota sama dengan pengajuan lain (Submission::suspectedDuplicates()). Semua tombol memanggil kelas aksi.
 ```
 
 Cek: setujui satu pengajuan, minta revisi satu, dan tolak satu. Riwayat ketiganya harus lengkap.
@@ -612,7 +618,8 @@ Cek: setujui satu pengajuan, minta revisi satu, dan tolak satu. Riwayat ketigany
 ```text
 Baca PANDUAN.md, lalu kerjakan tahap 7: proses bayar dan tanda terima.
 Ikuti alur Proses bayar lalu Konfirmasi. Tampilkan status besar yang jelas: BOLEH DIBAYAR, SEDANG DIPROSES oleh siapa, atau SUDAH DIBAYAR beserta waktu dan pengambilnya.
-Untuk tunai, tampilkan daftar periksa: cocokkan KTM, terima nota asli, beri tanda SUDAH DIREIMBURSE, hitung uang bersama, tanda tangan dua rangkap.
+Untuk tunai, tampilkan daftar periksa: cocokkan KTM, terima nota asli, beri tanda SUDAH DIREIMBURSE, hitung uang bersama, tanda tangan dua rangkap. Untuk transfer, nota asli juga wajib diterima dan dicap.
+Jika pengguna adalah penyetujunya, tampilkan bahwa pembayaran harus dilakukan panitia lain.
 Unggahan bukti harus bisa langsung memakai kamera HP.
 Buat halaman cetak tanda terima sesuai bagian A "Tanda terima" di PANDUAN.md, dua rangkap di satu halaman A4, memakai CSS cetak browser tanpa paket PDF. Tanda terima bisa dicetak sebelum konfirmasi, tetapi hanya untuk pengajuan yang disetujui.
 Admin bisa membatalkan pencatatan dengan alasan.
@@ -626,7 +633,7 @@ Cek: buka pengajuan yang sama di dua browser dengan dua akun, lalu coba bayar da
 Baca PANDUAN.md, lalu kerjakan tahap 8: pesan WhatsApp dan sanggahan.
 Buat empat pesan dari bagian A "Template pesan" di PANDUAN.md dengan data terisi otomatis. Sediakan tombol salin untuk grup dan tombol wa.me untuk nomor perwakilan. Ubah awalan 08 menjadi 628.
 Tampilkan peringatan jika ada data pesan yang belum diisi di Pengaturan.
-Kelompok bisa mengirim sanggahan dari tautannya sampai batas sanggahan, dan pencatat atau admin membalas dari panel. Balasan muncul di halaman kelompok.
+Kelompok bisa mengirim sanggahan dari tautannya sampai batas sanggahan, dan panitia atau admin membalas dari panel. Balasan muncul di halaman kelompok.
 ```
 
 ### Tahap 9. Rekap, tutup kas, dan ekspor
@@ -635,7 +642,7 @@ Kelompok bisa mengirim sanggahan dari tautannya sampai batas sanggahan, dan penc
 Baca PANDUAN.md, lalu kerjakan tahap 9: dasbor, tutup kas, dan ekspor.
 Dasbor: jumlah dan nominal per status, kelompok yang belum mengajukan, total tunai, total transfer, disetujui tetapi belum dibayar, dan kas seharusnya (kas awal dikurangi total tunai).
 Tutup kas harian: bandingkan kas dan jumlah tanda terima secara kumulatif sampai hari itu. Selisih selain nol wajib diberi catatan.
-Ekspor Excel dengan openspout untuk admin dan pencatat. Berkas milik pencatat tidak memuat data rekening.
+Ekspor Excel dengan openspout untuk admin dan panitia.
 Tulis pengujian yang mencocokkan angka dasbor, tutup kas, dan ekspor dari data yang sama.
 ```
 

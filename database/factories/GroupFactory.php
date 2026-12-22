@@ -15,6 +15,8 @@ class GroupFactory extends Factory
     {
         return [
             'nama' => 'Kelompok '.fake()->unique()->numberBetween(100, 99999),
+            'perwakilan_nama' => fake()->name(),
+            'perwakilan_nim' => fake()->numerify('0#########'),
             'token' => Str::random(40),
         ];
     }

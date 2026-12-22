@@ -22,7 +22,7 @@ class ClaimTest extends TestCase
 {
     use RefreshDatabase;
 
-    private User $verifikator;
+    private User $panitia;
 
     protected function setUp(): void
     {
@@ -32,7 +32,7 @@ class ClaimTest extends TestCase
         Storage::disk('local')->put('nota/b.jpg', 'nota baru');
         Storage::disk('local')->put('poster/a.jpg', 'isi poster');
         Setting::factory()->create();
-        $this->verifikator = User::factory()->role(UserRole::Verifikator)->create();
+        $this->panitia = User::factory()->role(UserRole::Panitia)->create();
     }
 
     public function test_pengajuan_baru_tersimpan_dengan_nomor_bukti_urut(): void
@@ -110,6 +110,33 @@ class ClaimTest extends TestCase
         $this->assertNull($submission->nominal_disetujui);
     }
 
+    public function test_perwakilan_diambil_dari_daftar_panitia(): void
+    {
+        $group = Group::factory()->create(['perwakilan_nama' => 'Ani', 'perwakilan_nim' => '0077']);
+        $submission = $this->submit($group, ['perwakilan_nama' => 'Penipu', 'perwakilan_nim' => '9999']);
+        $this->assertSame(['Ani', '0077'], [$submission->perwakilan_nama, $submission->perwakilan_nim]);
+
+        // Perwakilan yang diganti admin saat revisi ikut dipakai ketika dikirim ulang.
+        $submission->forceFill(['status' => SubmissionStatus::PerluRevisi])->save();
+        $group->update(['perwakilan_nama' => 'Dewi', 'perwakilan_nim' => '0088']);
+        $result = app(ResubmitClaim::class)->handle($submission->fresh(), $this->data());
+        $this->assertSame(['Dewi', '0088'], [$result->perwakilan_nama, $result->perwakilan_nim]);
+
+        $this->assertRejected(fn () => $this->submit(Group::factory()->create(['perwakilan_nim' => null])));
+    }
+
+    public function test_nota_yang_sama_terdeteksi(): void
+    {
+        $first = $this->submit(data: ['nomor_nota' => ' inv  12 ']);
+        $sameNumber = Submission::factory()->create(['nomor_nota' => 'INV 12', 'percetakan' => 'Lain']);
+        $sameFile = Submission::factory()->create(['nota_hash' => $first->nota_hash, 'nomor_nota' => null]);
+        Submission::factory()->create(['nomor_nota' => null]);
+
+        $this->assertSame('inv 12', $first->nomor_nota);
+        $this->assertEqualsCanonicalizing([$sameNumber->id, $sameFile->id], $first->suspectedDuplicates()->pluck('id')->all());
+        $this->assertSame([$first->id], $sameFile->suspectedDuplicates()->pluck('id')->all());
+    }
+
     public function test_kirim_ulang_boleh_lewat_batas_dan_foto_lama_dipertahankan(): void
     {
         $submission = $this->submit();
@@ -140,11 +167,11 @@ class ClaimTest extends TestCase
     {
         $submission = Submission::factory()->create(['nominal_nota' => 85000]);
 
-        $result = app(ApproveClaim::class)->handle($submission, $this->verifikator, 15000)->fresh();
+        $result = app(ApproveClaim::class)->handle($submission, $this->panitia, 15000)->fresh();
 
         $this->assertSame(70000, $result->nominal_disetujui);
         $this->assertSame(15000, $result->biaya_tidak_diganti);
-        $this->assertSame($this->verifikator->id, $result->approved_by);
+        $this->assertSame($this->panitia->id, $result->approved_by);
         $this->assertNotNull($result->approved_at);
     }
 
@@ -152,8 +179,8 @@ class ClaimTest extends TestCase
     {
         $submission = Submission::factory()->create(['nominal_nota' => 85000]);
 
-        $this->assertRejected(fn () => app(ApproveClaim::class)->handle($submission, $this->verifikator, 85000));
-        $this->assertRejected(fn () => app(ApproveClaim::class)->handle($submission, $this->verifikator, -1));
+        $this->assertRejected(fn () => app(ApproveClaim::class)->handle($submission, $this->panitia, 85000));
+        $this->assertRejected(fn () => app(ApproveClaim::class)->handle($submission, $this->panitia, -1));
         $this->assertSame(SubmissionStatus::Diajukan, $submission->fresh()->status);
     }
 
@@ -161,7 +188,7 @@ class ClaimTest extends TestCase
     {
         $submission = Submission::factory()->disetujui()->create();
 
-        $result = app(CancelApproval::class)->handle($submission, $this->verifikator, 'Salah hitung')->fresh();
+        $result = app(CancelApproval::class)->handle($submission, $this->panitia, 'Salah hitung')->fresh();
 
         $this->assertNull($result->nominal_disetujui);
         $this->assertNull($result->approved_by);
@@ -172,14 +199,14 @@ class ClaimTest extends TestCase
     public function test_persetujuan_tidak_bisa_dibatalkan_saat_sedang_dibayar(): void
     {
         $submission = Submission::factory()->disetujui()->create([
-            'processing_by' => User::factory()->role(UserRole::Bendahara),
+            'processing_by' => User::factory()->role(UserRole::Panitia),
             'processing_at' => now(),
         ]);
 
-        $this->assertRejected(fn () => app(CancelApproval::class)->handle($submission, $this->verifikator, 'x'));
+        $this->assertRejected(fn () => app(CancelApproval::class)->handle($submission, $this->panitia, 'x'));
 
         $this->travel(15)->minutes();
-        $result = app(CancelApproval::class)->handle($submission, $this->verifikator, 'x')->fresh();
+        $result = app(CancelApproval::class)->handle($submission, $this->panitia, 'x')->fresh();
         $this->assertNull($result->processing_by);
     }
 
@@ -188,8 +215,6 @@ class ClaimTest extends TestCase
     {
         return [
             'judul_poster' => 'Poster',
-            'perwakilan_nama' => 'Budi',
-            'perwakilan_nim' => '0123',
             'whatsapp' => '081200000000',
             'tanggal_cetak' => '2026-12-20',
             'percetakan' => 'Cetak Jaya',

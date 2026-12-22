@@ -23,6 +23,8 @@ class RecordPayment extends ClaimAction
 
         try {
             $this->onLocked($submission, [SubmissionStatus::Disetujui], function (Submission $submission) use ($user, $details, &$payment): void {
+                $this->ensureNotApprover($submission, $user);
+
                 if ($submission->processing_by !== $user->id) {
                     throw new ActionNotAllowed('Mulai proses bayar lebih dulu, atau proses ini sudah diambil alih orang lain.');
                 }
@@ -43,7 +45,6 @@ class RecordPayment extends ClaimAction
                         'payment_id' => $payment->id,
                         'nominal' => $payment->nominal,
                         'metode' => $payment->metode->value,
-                        'disetujui_sendiri' => $submission->approved_by === $user->id,
                     ],
                 );
             });
@@ -60,10 +61,15 @@ class RecordPayment extends ClaimAction
             throw new ActionNotAllowed("Metode bayar yang berlaku hanya {$setting->metode_bayar->getLabel()}.");
         }
 
+        if (! $details->notaAsliDiterima) {
+            throw new ActionNotAllowed('Nota asli wajib diterima dan dicap sebelum pembayaran dicatat.');
+        }
+
         $payment = new Payment;
         $payment->submission_id = $submission->id;
         $payment->metode = $details->metode;
         $payment->nominal = $submission->nominal_disetujui;
+        $payment->nota_asli_diterima = true;
         $payment->dibayar_pada = now();
         $payment->dibayar_oleh = $user->id;
 
@@ -89,8 +95,12 @@ class RecordPayment extends ClaimAction
             throw new ActionNotAllowed('Nama dan NIM pengambil wajib diisi.');
         }
 
+        if (! $details->isPengganti && trim($details->pengambilNim) !== $submission->perwakilan_nim) {
+            throw new ActionNotAllowed('NIM pengambil tidak sama dengan NIM perwakilan terdaftar. Jika diwakilkan, pilih pengganti dan unggah foto pesan izin.');
+        }
+
         $payment->pengambil_nama = $details->pengambilNama;
-        $payment->pengambil_nim = $details->pengambilNim;
+        $payment->pengambil_nim = trim($details->pengambilNim);
         $payment->bukti_path = $this->requireFile($details->buktiPath, 'Foto tanda terima');
         $payment->is_pengganti = $details->isPengganti;
 

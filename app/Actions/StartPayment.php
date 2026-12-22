@@ -16,6 +16,8 @@ class StartPayment extends ClaimAction
         $this->authorize($user, 'pay', $submission);
 
         return $this->onLocked($submission, [SubmissionStatus::Disetujui], function (Submission $submission) use ($user): void {
+            $this->ensureNotApprover($submission, $user);
+
             if ($submission->processing_by !== $user->id && $this->isBeingProcessed($submission)) {
                 throw new ActionNotAllowed("Pembayaran sedang diproses oleh {$submission->processor->name}.");
             }

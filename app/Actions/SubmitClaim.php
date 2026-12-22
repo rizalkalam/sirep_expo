@@ -42,6 +42,7 @@ class SubmitClaim extends ClaimAction
 
                 $submission = new Submission;
                 $this->fillClaim($submission, $data, $setting);
+                $this->fillRepresentative($submission, $group);
                 $submission->group_id = $group->id;
                 $submission->no_bukti = $this->nextNumber();
                 $submission->nota_path = $notaPath;

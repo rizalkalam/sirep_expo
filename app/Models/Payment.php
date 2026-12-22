@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Nominal, pembayar, dan waktu bayar ditentukan server, jadi tidak bisa diisi massal. */
-#[Fillable(['metode', 'pengambil_nama', 'pengambil_nim', 'is_pengganti', 'alasan_telat'])]
+#[Fillable(['metode', 'nota_asli_diterima', 'pengambil_nama', 'pengambil_nim', 'is_pengganti', 'alasan_telat'])]
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
@@ -18,6 +18,7 @@ class Payment extends Model
 
     protected $attributes = [
         'is_pengganti' => false,
+        'nota_asli_diterima' => false,
     ];
 
     /** @return BelongsTo<Submission, $this> */
@@ -42,6 +43,7 @@ class Payment extends Model
             'nominal' => 'integer',
             'dibayar_pada' => 'datetime',
             'is_pengganti' => 'boolean',
+            'nota_asli_diterima' => 'boolean',
         ];
     }
 }

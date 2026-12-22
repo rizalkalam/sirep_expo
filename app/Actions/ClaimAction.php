@@ -6,6 +6,7 @@ use App\Enums\PaymentMethodOption;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\ActivityLog;
+use App\Models\Group;
 use App\Models\Setting;
 use App\Models\Submission;
 use App\Models\User;
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
 /** Dasar semua kelas aksi: hak akses, kunci baris, pemeriksaan status awal, dan riwayat. */
 abstract class ClaimAction
 {
-    /** Lama satu proses bayar mengunci pengajuan dari bendahara lain. */
+    /** Lama satu proses bayar mengunci pengajuan dari panitia lain. */
     public const PROCESSING_MINUTES = 15;
 
     protected function authorize(User $user, string $ability, Submission $submission): void
@@ -118,6 +119,25 @@ abstract class ClaimAction
 
         if ($filled !== 3 && ! ($isOptional && $filled === 0)) {
             throw new ActionNotAllowed('Nama bank, nomor rekening, dan nama pemilik wajib diisi lengkap.');
+        }
+    }
+
+    /** Perwakilan selalu dari daftar panitia, supaya pemegang tautan tidak bisa mengaku sebagai perwakilan. */
+    protected function fillRepresentative(Submission $submission, Group $group): void
+    {
+        if (blank($group->perwakilan_nama) || blank($group->perwakilan_nim)) {
+            throw new ActionNotAllowed('Perwakilan kelompok ini belum didaftarkan. Hubungi panitia.');
+        }
+
+        $submission->perwakilan_nama = $group->perwakilan_nama;
+        $submission->perwakilan_nim = $group->perwakilan_nim;
+    }
+
+    /** Orang yang menyetujui tidak boleh membayar pengajuan yang sama, termasuk admin. */
+    protected function ensureNotApprover(Submission $submission, User $user): void
+    {
+        if ($submission->approved_by === $user->id) {
+            throw new ActionNotAllowed('Anda yang menyetujui pengajuan ini, jadi pembayarannya harus dilakukan panitia lain.');
         }
     }
 

@@ -20,6 +20,7 @@ class PaymentFactory extends Factory
             'submission_id' => Submission::factory()->sudahDiambil(),
             'metode' => PaymentMethod::Tunai,
             'nominal' => fn (array $attributes) => Submission::findOrFail($attributes['submission_id'])->nominal_disetujui,
+            'nota_asli_diterima' => true,
             'dibayar_pada' => now(),
             'dibayar_oleh' => User::factory(),
             'pengambil_nama' => fake()->name(),

@@ -17,6 +17,7 @@ class ResubmitClaim extends ClaimAction
     {
         return $this->onLocked($submission, [SubmissionStatus::PerluRevisi], function (Submission $submission) use ($data, $notaPath, $posterPath): void {
             $this->fillClaim($submission, $data, Setting::current());
+            $this->fillRepresentative($submission, $submission->group);
             $submission->catatan = null;
             $replaced = [];
 

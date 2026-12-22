@@ -11,6 +11,7 @@ use App\Enums\PaymentMethodOption;
 use App\Enums\SubmissionStatus;
 use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
+use App\Models\Group;
 use App\Models\Payment;
 use App\Models\Setting;
 use App\Models\Submission;
@@ -24,7 +25,7 @@ class PaymentTest extends TestCase
 {
     use RefreshDatabase;
 
-    private User $bendahara;
+    private User $panitia;
 
     private User $admin;
 
@@ -37,9 +38,11 @@ class PaymentTest extends TestCase
         Storage::disk('local')->put('bukti/a.jpg', 'x');
         Storage::disk('local')->put('izin/a.jpg', 'x');
         Setting::factory()->create();
-        $this->bendahara = User::factory()->role(UserRole::Bendahara)->create(['name' => 'Sari']);
+        $this->panitia = User::factory()->role(UserRole::Panitia)->create(['name' => 'Sari']);
         $this->admin = User::factory()->role(UserRole::Admin)->create();
-        $this->submission = Submission::factory()->denganRekening()->disetujui(70000)->create();
+        $this->submission = Submission::factory()->denganRekening()->disetujui(70000)
+            ->for(Group::factory()->state(['perwakilan_nama' => 'Budi', 'perwakilan_nim' => '0123']))
+            ->create();
     }
 
     public function test_pembayaran_tunai_memakai_nominal_dari_server(): void
@@ -48,7 +51,7 @@ class PaymentTest extends TestCase
         $payment = $this->pay($this->cash());
 
         $this->assertSame(70000, $payment->nominal);
-        $this->assertSame($this->bendahara->id, $payment->dibayar_oleh);
+        $this->assertSame($this->panitia->id, $payment->dibayar_oleh);
         $submission = $this->submission->fresh();
         $this->assertSame(SubmissionStatus::SudahDiambil, $submission->status);
         $this->assertNull($submission->processing_by);
@@ -82,11 +85,11 @@ class PaymentTest extends TestCase
         $this->assertDatabaseCount('payments', 0);
     }
 
-    public function test_bendahara_lain_ditolak_sampai_15_menit(): void
+    public function test_panitia_lain_ditolak_sampai_15_menit(): void
     {
         $this->freezeSecond();
         $this->start();
-        $lain = User::factory()->role(UserRole::Bendahara)->create();
+        $lain = User::factory()->role(UserRole::Panitia)->create();
 
         $this->travel(14)->minutes();
         $this->assertRejected(fn () => $this->start($lain), 'Sari');
@@ -102,7 +105,7 @@ class PaymentTest extends TestCase
         $this->start();
         $this->assertRejected(fn () => app(ReleasePayment::class)->handle($this->submission, $this->admin));
 
-        app(ReleasePayment::class)->handle($this->submission, $this->bendahara);
+        app(ReleasePayment::class)->handle($this->submission, $this->panitia);
         $this->start($this->admin);
         $this->assertSame($this->admin->id, $this->submission->fresh()->processing_by);
     }
@@ -111,13 +114,13 @@ class PaymentTest extends TestCase
     {
         $this->start();
 
-        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', '', '0123')));
-        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', 'Budi', '')));
-        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, '', 'Budi', '0123')));
-        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/hilang.jpg', 'Budi', '0123')));
-        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', 'Budi', '0123', isPengganti: true)));
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', true, '', '0123')));
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', true, 'Budi', '')));
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, '', true, 'Budi', '0123')));
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/hilang.jpg', true, 'Budi', '0123')));
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', true, 'Budi', '0123', isPengganti: true)));
 
-        $payment = $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', 'Budi', '0123', isPengganti: true, izinPath: 'izin/a.jpg'));
+        $payment = $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', true, 'Budi', '0123', isPengganti: true, izinPath: 'izin/a.jpg'));
         $this->assertTrue($payment->fresh()->is_pengganti);
         $this->assertSame('0123', $payment->fresh()->pengambil_nim);
     }
@@ -125,9 +128,9 @@ class PaymentTest extends TestCase
     public function test_syarat_transfer(): void
     {
         $this->start();
-        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Transfer, '')));
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Transfer, '', true)));
 
-        $payment = $this->pay(new PaymentDetails(PaymentMethod::Transfer, 'bukti/a.jpg', 'Diabaikan', '1'));
+        $payment = $this->pay(new PaymentDetails(PaymentMethod::Transfer, 'bukti/a.jpg', true, 'Diabaikan', '1'));
         $this->assertNull($payment->pengambil_nama);
         $this->assertSame(SubmissionStatus::SudahDitransfer, $this->submission->fresh()->status);
     }
@@ -137,7 +140,7 @@ class PaymentTest extends TestCase
         $this->submission->update(['no_rekening' => null]);
         $this->start();
 
-        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Transfer, 'bukti/a.jpg')));
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Transfer, 'bukti/a.jpg', true)));
     }
 
     public function test_metode_harus_sesuai_pengaturan(): void
@@ -148,7 +151,7 @@ class PaymentTest extends TestCase
         $this->assertRejected(fn () => $this->pay($this->cash()));
 
         Setting::current()->update(['metode_bayar' => PaymentMethodOption::Tunai]);
-        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Transfer, 'bukti/a.jpg')));
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Transfer, 'bukti/a.jpg', true)));
     }
 
     public function test_lewat_batas_pengambilan_hanya_admin_dengan_alasan(): void
@@ -158,20 +161,44 @@ class PaymentTest extends TestCase
         $this->travelTo('2027-01-16 00:00:00');
 
         $this->assertRejected(fn () => $this->pay($this->cash('Telat')));
-        $this->assertRejected(fn () => $this->start($this->bendahara));
+        $this->assertRejected(fn () => $this->start($this->panitia));
 
         $this->start($this->admin);
         $this->assertRejected(fn () => $this->pay($this->cash(), $this->admin));
         $this->assertSame('Telat', $this->pay($this->cash('Telat'), $this->admin)->alasan_telat);
     }
 
-    public function test_admin_yang_membayar_persetujuannya_sendiri_dicatat(): void
+    public function test_penyetuju_tidak_bisa_membayar_termasuk_admin(): void
     {
-        $this->submission->forceFill(['approved_by' => $this->admin->id])->save();
-        $this->start($this->admin);
-        $this->pay($this->cash(), $this->admin);
+        foreach ([$this->panitia, $this->admin] as $user) {
+            $this->submission->forceFill(['approved_by' => $user->id, 'processing_by' => null])->save();
+            $this->assertRejected(fn () => $this->start($user), 'menyetujui');
 
-        $this->assertTrue($this->submission->activityLogs()->latest('id')->first()->data['disetujui_sendiri']);
+            $this->submission->forceFill(['processing_by' => $user->id, 'processing_at' => now()])->save();
+            $this->assertRejected(fn () => $this->pay($this->cash(), $user), 'menyetujui');
+        }
+
+        $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_nota_asli_wajib_untuk_tunai_dan_transfer(): void
+    {
+        $this->start();
+
+        foreach (PaymentMethod::cases() as $method) {
+            $this->assertRejected(fn () => $this->pay(new PaymentDetails($method, 'bukti/a.jpg', false, 'Budi', '0123')), 'Nota asli');
+        }
+
+        $this->assertTrue($this->pay($this->cash())->fresh()->nota_asli_diterima);
+    }
+
+    public function test_pengambil_harus_perwakilan_terdaftar_atau_pengganti_dengan_izin(): void
+    {
+        $this->start();
+        $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', true, 'Budi', '9999')), 'NIM');
+
+        $payment = $this->pay(new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', true, 'Citra', '9999', isPengganti: true, izinPath: 'izin/a.jpg'));
+        $this->assertSame('9999', $payment->pengambil_nim);
     }
 
     public function test_pembatalan_menyimpan_salinan_dan_bisa_dibayar_ulang(): void
@@ -185,7 +212,7 @@ class PaymentTest extends TestCase
         $this->assertSame('Salah kelompok', $log->alasan);
         $this->assertEquals($payment->fresh()?->getAttributes() ?? [], []);
         foreach (['id' => $payment->id, 'nominal' => 70000, 'metode' => 'tunai', 'pengambil_nama' => 'Budi',
-            'pengambil_nim' => '0123', 'bukti_path' => 'bukti/a.jpg', 'dibayar_oleh' => $this->bendahara->id] as $key => $value) {
+            'pengambil_nim' => '0123', 'bukti_path' => 'bukti/a.jpg', 'dibayar_oleh' => $this->panitia->id] as $key => $value) {
             $this->assertSame($value, $log->data['pembayaran'][$key]);
         }
         $this->assertDatabaseCount('payments', 0);
@@ -199,17 +226,17 @@ class PaymentTest extends TestCase
 
     private function start(?User $user = null): void
     {
-        app(StartPayment::class)->handle($this->submission, $user ?? $this->bendahara);
+        app(StartPayment::class)->handle($this->submission, $user ?? $this->panitia);
     }
 
     private function cash(?string $alasanTelat = null): PaymentDetails
     {
-        return new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', 'Budi', '0123', alasanTelat: $alasanTelat);
+        return new PaymentDetails(PaymentMethod::Tunai, 'bukti/a.jpg', true, 'Budi', '0123', alasanTelat: $alasanTelat);
     }
 
     private function pay(PaymentDetails $details, ?User $user = null): Payment
     {
-        return app(RecordPayment::class)->handle($this->submission, $user ?? $this->bendahara, $details);
+        return app(RecordPayment::class)->handle($this->submission, $user ?? $this->panitia, $details);
     }
 
     private function assertRejected(callable $callback, string $contains = ''): void

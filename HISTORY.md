@@ -2,6 +2,28 @@
 
 Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROADMAP.md), aturan di [PANDUAN.md](PANDUAN.md). Tambahkan entri baru setiap selesai satu pekerjaan: tanggal, apa yang dikerjakan, masalah, dan cara mengatasinya.
 
+## Rabu 23 Des 2026: penyederhanaan peran dan pencegahan kecurangan
+
+Keputusan dan alasannya ada di [ALUR.md](ALUR.md). PANDUAN sudah disesuaikan.
+
+- Peran verifikator, bendahara, dan pencatat digabung menjadi `panitia`. Akun lama diubah otomatis oleh migrasi.
+- Penyetuju tidak bisa membayar pengajuan yang sama, termasuk admin.
+- Perwakilan (nama dan NIM) didaftarkan admin per kelompok. Saat tunai, NIM pengambil harus sama, kecuali pengganti dengan pesan izin.
+- Kolom nomor nota, dan pendeteksi nota yang sama berdasarkan nomor atau file foto. Peringatannya tampil di Tahap 6.
+- Nota asli wajib diterima sebelum pembayaran tunai maupun transfer dicatat.
+- Peserta tetap tanpa login.
+- Pengujian: 113 lulus.
+
+## Rabu 23 Des 2026: Fase 2, Tahap 4 (hak akses, pengaturan, akun, kelompok)
+
+- Panel `/panitia` mendapat halaman Pengaturan, Akun panitia, dan Kelompok, semuanya hanya untuk admin. Hak akses seluruh tabel peran ada di `app/Policies`.
+- Kelompok: tempel daftar nama dengan pratinjau, salin tautan, ganti tautan, unduh daftar tautan (xlsx, sel teks).
+- Plafon terkunci setelah ada persetujuan, dijaga di server lewat `UpdateSettings`.
+- Admin pertama dibuat dengan `php artisan panitia:admin`. Admin tidak bisa menurunkan peran atau menonaktifkan akunnya sendiri, dan akun tidak bisa dihapus.
+- Pesan validasi bahasa Indonesia di `lang/id/validation.php`.
+- Diperiksa di browser (Edge) sebagai admin: login, Kelompok, pratinjau impor, dan Pengaturan.
+- Tautan kelompok `/k/{token}` masih 404 sampai Tahap 5.
+
 ## Rabu 23 Des 2026: vendor dipindah ke volume Docker
 
 - Halaman panel butuh sekitar 10 detik karena PHP membaca ribuan file dari drive Windows. `vendor` dipindah ke volume Docker `vendor` (`compose.yaml`, `Dockerfile`). Halaman login menjadi sekitar 0,3 detik.

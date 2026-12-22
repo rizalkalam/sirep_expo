@@ -7,9 +7,7 @@ use Filament\Support\Contracts\HasLabel;
 enum UserRole: string implements HasLabel
 {
     case Admin = 'admin';
-    case Verifikator = 'verifikator';
-    case Bendahara = 'bendahara';
-    case Pencatat = 'pencatat';
+    case Panitia = 'panitia';
 
     public function getLabel(): string
     {

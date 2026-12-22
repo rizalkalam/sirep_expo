@@ -43,8 +43,7 @@ class TransitionTest extends TestCase
     /** @return array<string, array{string, list<S>, list<S>, list<R>|null}> aksi, status awal yang sah, status akhir, peran */
     public static function actions(): array
     {
-        $review = [R::Admin, R::Verifikator];
-        $pay = [R::Admin, R::Bendahara];
+        $review = $pay = [R::Admin, R::Panitia];
 
         return [
             'resubmit' => ['resubmit', [S::PerluRevisi], [S::Diajukan], null],
@@ -172,10 +171,10 @@ class TransitionTest extends TestCase
             'start' => app(StartPayment::class)->handle($submission, $user),
             'release' => app(ReleasePayment::class)->handle($submission, $user),
             'cash' => app(RecordPayment::class)->handle($submission, $user, new PaymentDetails(
-                PaymentMethod::Tunai, 'bukti/ttd.jpg', 'Budi', '0123',
+                PaymentMethod::Tunai, 'bukti/ttd.jpg', true, 'Budi', $submission->perwakilan_nim,
             )),
             'transfer' => app(RecordPayment::class)->handle($submission, $user, new PaymentDetails(
-                PaymentMethod::Transfer, 'bukti/ttd.jpg',
+                PaymentMethod::Transfer, 'bukti/ttd.jpg', true,
             )),
             'void' => app(VoidPayment::class)->handle($submission, $user, $reason),
         };

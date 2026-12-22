@@ -23,47 +23,40 @@ class DemoSeeder extends Seeder
             throw new RuntimeException('Data contoh hanya boleh dibuat di lingkungan lokal.');
         }
 
-        $users = [];
-        foreach (UserRole::cases() as $role) {
-            $users[$role->value] = User::factory()->role($role)->create([
-                'name' => $role->getLabel().' Contoh',
-                'email' => $role->value.'@contoh.test',
-            ]);
-        }
+        User::factory()->role(UserRole::Admin)->create(['name' => 'Admin Contoh', 'email' => 'admin@contoh.test']);
+        $pemeriksa = User::factory()->role(UserRole::Panitia)->create(['name' => 'Panitia Satu', 'email' => 'panitia1@contoh.test']);
+        $pembayar = User::factory()->role(UserRole::Panitia)->create(['name' => 'Panitia Dua', 'email' => 'panitia2@contoh.test']);
 
         Setting::factory()->create();
 
-        $verifikator = $users['verifikator'];
-        $bendahara = $users['bendahara'];
-
         // Plafon 75.000: nota 85.000 dikurangi 15.000 menghasilkan 70.000.
         $this->submission(1, Submission::factory());
-        $this->submission(2, Submission::factory()->perluRevisi(), [[$verifikator, 'request_revision']]);
-        $this->submission(3, Submission::factory()->ditolak(), [[$verifikator, 'reject_claim']]);
+        $this->submission(2, Submission::factory()->perluRevisi(), [[$pemeriksa, 'request_revision']]);
+        $this->submission(3, Submission::factory()->ditolak(), [[$pemeriksa, 'reject_claim']]);
         $this->submission(4, Submission::factory()->disetujui(70000)->state([
             'biaya_tidak_diganti' => 15000,
-            'approved_by' => $verifikator->id,
-        ]), [[$verifikator, 'approve_claim']]);
+            'approved_by' => $pemeriksa->id,
+        ]), [[$pemeriksa, 'approve_claim']]);
 
-        $tunai = $this->submission(5, Submission::factory()->sudahDiambil()->state(['approved_by' => $verifikator->id]), [
-            [$verifikator, 'approve_claim'],
-            [$bendahara, 'record_payment'],
+        $tunai = $this->submission(5, Submission::factory()->sudahDiambil()->state(['approved_by' => $pemeriksa->id]), [
+            [$pemeriksa, 'approve_claim'],
+            [$pembayar, 'record_payment'],
         ]);
         Payment::factory()->create([
             'submission_id' => $tunai->id,
-            'dibayar_oleh' => $bendahara->id,
+            'dibayar_oleh' => $pembayar->id,
             'pengambil_nama' => $tunai->perwakilan_nama,
             'pengambil_nim' => $tunai->perwakilan_nim,
             'bukti_path' => $this->image('tanda-terima-5', 'TANDA TERIMA CONTOH 5'),
         ]);
 
-        $transfer = $this->submission(6, Submission::factory()->sudahDitransfer()->state(['approved_by' => $verifikator->id]), [
-            [$verifikator, 'approve_claim'],
-            [$bendahara, 'record_payment'],
+        $transfer = $this->submission(6, Submission::factory()->sudahDitransfer()->state(['approved_by' => $pemeriksa->id]), [
+            [$pemeriksa, 'approve_claim'],
+            [$pembayar, 'record_payment'],
         ]);
         Payment::factory()->transfer()->create([
             'submission_id' => $transfer->id,
-            'dibayar_oleh' => $bendahara->id,
+            'dibayar_oleh' => $pembayar->id,
             'bukti_path' => $this->image('transfer-6', 'BUKTI TRANSFER CONTOH 6'),
         ]);
     }

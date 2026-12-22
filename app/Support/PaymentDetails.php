@@ -10,6 +10,7 @@ final readonly class PaymentDetails
     public function __construct(
         public PaymentMethod $metode,
         public string $buktiPath,
+        public bool $notaAsliDiterima,
         public ?string $pengambilNama = null,
         public ?string $pengambilNim = null,
         public bool $isPengganti = false,

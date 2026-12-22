@@ -9,6 +9,8 @@ Dokumen proyek:
 | File | Isi |
 | --- | --- |
 | [PANDUAN.md](PANDUAN.md) | Aturan bisnis, skema data, prompt per tahap, pemasangan server |
+| [ALUR.md](ALUR.md) | Alur reimburse, peran, dan pencegahan kecurangan |
+| [DESIGN.md](DESIGN.md) | Warna dan font |
 | [ROADMAP.md](ROADMAP.md) | Fase dan jadwal (target tes menyeluruh Senin 28 Des 2026) |
 | [HISTORY.md](HISTORY.md) | Riwayat pengerjaan |
 
@@ -38,7 +40,7 @@ phpMyAdmin hanya untuk melihat data. Jangan mengubah status atau pembayaran dari
 docker compose exec app php artisan migrate:fresh --seed   # menghapus semua data lokal
 ```
 
-Akun: `admin@contoh.test`, `verifikator@contoh.test`, `bendahara@contoh.test`, `pencatat@contoh.test`, semuanya dengan kata sandi `password`. Hanya untuk laptop pengembangan; seeder menolak berjalan jika `APP_ENV=production`.
+Akun: `admin@contoh.test`, `panitia1@contoh.test`, `panitia2@contoh.test`, semuanya dengan kata sandi `password`. Hanya untuk laptop pengembangan; seeder menolak berjalan jika `APP_ENV=production`.
 
 ## Perintah harian
 
@@ -116,7 +118,7 @@ docker compose ps
 
 ### 2. Buat admin pertama
 
-Setelah tahap 4 selesai, jalankan perintah artisan pembuat admin lewat `docker compose exec app`. Jangan menjalankan seeder contoh di server (seeder itu menolak berjalan di production).
+Jalankan `docker compose exec app php artisan panitia:admin`, lalu isi nama, email, dan kata sandi. Setelah itu buat akun untuk setiap panitia dari panel. Minimal dua orang, karena penyetuju tidak boleh membayar pengajuan yang sama. Jangan menjalankan seeder contoh di server (seeder itu menolak berjalan di production).
 
 ### 3. Hal penting
 
