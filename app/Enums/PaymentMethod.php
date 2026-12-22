@@ -2,15 +2,13 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasLabel;
-
 /** Metode yang benar-benar dipakai pada satu pembayaran. */
-enum PaymentMethod: string implements HasLabel
+enum PaymentMethod: string
 {
     case Tunai = 'tunai';
     case Transfer = 'transfer';
 
-    public function getLabel(): string
+    public function label(): string
     {
         return ucfirst($this->value);
     }

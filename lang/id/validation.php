@@ -1,9 +1,15 @@
 <?php
 
 return [
+    'between' => [
+        'numeric' => ':Attribute harus antara :min dan :max.',
+    ],
+    'boolean' => ':Attribute tidak valid.',
     'confirmed' => 'Konfirmasi :attribute tidak sama.',
     'date' => ':Attribute bukan tanggal yang benar.',
+    'date_format' => ':Attribute bukan tanggal yang benar.',
     'email' => ':Attribute harus berupa alamat email yang benar.',
+    'enum' => ':Attribute tidak valid.',
     'file' => ':Attribute harus berupa file.',
     'in' => ':Attribute tidak valid.',
     'integer' => ':Attribute harus berupa bilangan bulat.',
@@ -24,7 +30,14 @@ return [
     'unique' => ':Attribute sudah dipakai.',
     'uploaded' => ':Attribute gagal diunggah.',
     'attributes' => [
+        'daftar' => 'daftar kelompok',
+        'is_active' => 'status akun',
+        'metode_bayar' => 'metode bayar',
         'name' => 'nama',
         'password' => 'kata sandi',
+        'kas_awal' => 'kas awal',
+        'perwakilan_nama' => 'nama perwakilan',
+        'perwakilan_nim' => 'NIM perwakilan',
+        'role' => 'peran',
     ],
 ];

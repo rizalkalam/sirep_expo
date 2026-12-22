@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+/* Kelas label status ditulis di enum. */
+@source '../../app/Enums';
+
 
 /* Acuan: DESIGN.md. Font Poppins dimuat dari public/fonts/poppins/index.css. */
 @theme {
@@ -16,4 +17,53 @@
     --color-teks-redup: #566076;
     --color-garis: #7a8499;
     --color-latar: #f6f8fc;
+}
+
+@layer base {
+    body {
+        @apply bg-latar text-base text-teks antialiased;
+    }
+
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary {
+        @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-utama;
+    }
+}
+
+@layer components {
+    .tombol {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium;
+    }
+
+    .tombol-utama {
+        @apply bg-utama text-white hover:bg-utama-gelap;
+    }
+
+    .tombol-biasa {
+        @apply border border-slate-300 bg-white text-teks hover:bg-utama-muda;
+    }
+
+    .tautan {
+        @apply cursor-pointer text-sm font-medium text-utama hover:underline;
+    }
+
+    .tautan-bahaya {
+        @apply cursor-pointer text-sm font-medium text-[#a61b1b] hover:underline;
+    }
+
+    .kartu {
+        @apply relative rounded-xl border border-slate-200 bg-white;
+    }
+
+    .isian {
+        @apply block min-h-11 w-full rounded-lg border border-garis bg-white px-3 py-2 text-base disabled:border-slate-300 disabled:bg-slate-100 disabled:text-teks-redup;
+    }
+}
+
+.turbo-progress-bar {
+    background-color: var(--color-kedua);
 }

@@ -34,13 +34,13 @@ Tidak termasuk versi pertama: transfer otomatis, WhatsApp API, akun peserta, OCR
 
 ### Teknologi
 
-- Laravel 13, PHP 8.5, Filament 5 untuk panitia, Livewire 4 dan Blade untuk kelompok, Tailwind untuk tampilan
+- Laravel 13, PHP 8.5, MVC biasa dengan Blade untuk panitia dan kelompok, Hotwire Turbo untuk perpindahan halaman yang cepat, Tailwind untuk tampilan. Tidak memakai Filament atau Livewire.
 - Docker Compose di laptop dan VPS. MySQL 8.4 di semua lingkungan, termasuk pengujian. Jangan memakai SQLite.
 - phpMyAdmin hanya untuk melihat data. Status dan pembayaran tidak boleh diubah dari sana karena melewati pemeriksaan dan riwayat.
 - PHPUnit untuk pengujian, Pint untuk format kode
 - `QUEUE_CONNECTION=sync`. Tidak ada queue worker, Redis, atau layanan pihak ketiga.
-- Jangan menambah paket Composer atau npm tanpa meminta izin. Ekspor Excel memakai `openspout/openspout`, yang sudah ikut terpasang bersama Filament.
-- Ikuti API Filament 5 dan Livewire 4 dari dokumentasi di `vendor/filament/*/docs` atau pencarian dokumentasi Boost. Jangan memakai contoh Filament 3.
+- Jangan menambah paket Composer atau npm tanpa meminta izin. Ekspor Excel memakai `openspout/openspout`.
+- Turbo: formulir yang berhasil harus diakhiri `redirect()`. Tautan unduhan dan halaman cetak diberi `data-turbo="false"`. Pasang listener JavaScript di `document`, bukan `DOMContentLoaded`.
 
 ### Bahasa dan format
 
@@ -62,8 +62,8 @@ Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun p
 | Pengaturan, kelompok, akun | ya | tidak |
 
 - Orang yang menyetujui tidak boleh memproses atau mencatat pembayaran pengajuan yang sama, termasuk admin. Jadi minimal harus ada dua akun aktif milik dua orang.
-- Panel panitia ada di `/panitia`. Model `User` wajib mengimplementasikan `FilamentUser`, dan `canAccessPanel()` hanya menerima akun dengan `is_active = true`.
-- Hak akses dijaga dengan Policy atau Gate di server. Menyembunyikan tombol saja tidak cukup.
+- Panel panitia ada di `/panitia`. Semua route-nya memakai middleware `auth`, `auth.session`, dan `aktif` (`EnsureUserIsActive`), sehingga akun nonaktif langsung dikeluarkan.
+- Hak akses dijaga dengan Policy di server, dipasang pada route lewat `->can()`. Menyembunyikan tombol saja tidak cukup.
 
 ### Status
 
@@ -117,7 +117,7 @@ Sediakan tombol Batal untuk melepas proses. Unique index di `payments.submission
 
 - `users`: name, email unik, password, role, is_active
 - `settings`: satu baris; plafon, metode_bayar, kas_awal, batas_pengajuan, jadwal_pengambilan (teks), tempat_pengambilan, batas_pengambilan, batas_sanggahan, kontak
-- `groups`: nama unik, perwakilan_nama, perwakilan_nim, token unik (40 karakter dari `Str::random(40)`)
+- `groups`: angkatan (tahun, misalnya 2024), nama unik di dalam satu angkatan, perwakilan_nama, perwakilan_nim, token unik (40 karakter dari `Str::random(40)`)
 - `submissions`: group_id unik, no_bukti unik, judul_poster, perwakilan_nama, perwakilan_nim, whatsapp, tanggal_cetak, percetakan, nomor_nota nullable, nominal_nota, biaya_tidak_diganti (awal 0), nominal_disetujui nullable, status, catatan nullable, bank nullable, no_rekening nullable dan terenkripsi, pemilik_rekening nullable, nota_path, nota_hash (SHA-256), poster_path, setuju_aturan_pada, approved_by, approved_at, processing_by, processing_at
 - `payments`: submission_id unik, metode, nominal, nota_asli_diterima, dibayar_pada, dibayar_oleh, pengambil_nama, pengambil_nim, is_pengganti, bukti_path, izin_path, alasan_telat
 - `disputes`: submission_id, isi, balasan, dijawab_oleh, dijawab_pada
@@ -131,16 +131,16 @@ Batas tanggal berlaku sampai akhir hari tersebut. NIM, nomor WhatsApp, dan nomor
 ### Susunan kode
 
 - Setiap perubahan status ada di kelas aksi `app/Actions/`: `SubmitClaim`, `ResubmitClaim`, `RequestRevision`, `RejectClaim`, `ApproveClaim`, `CancelApproval`, `ReopenRejectedClaim`, `StartPayment`, `ReleasePayment`, `RecordPayment`, `VoidPayment`.
-- Filament dan Livewire hanya memanggil kelas aksi. Jangan mengubah `status` langsung dari halaman, dan jangan menyediakan kolom status di formulir edit.
+- Alurnya: `routes/web.php`, Form Request (validasi), Controller, kelas aksi, Model, lalu Blade. Controller panitia ada di `app/Http/Controllers/Panitia`, dan komponen Blade di `resources/views/components`.
+- Controller hanya memanggil kelas aksi. Jangan mengubah `status` langsung dari Controller, dan jangan menyediakan kolom status di formulir edit.
 - Setiap kelas aksi memeriksa hak akses, memeriksa status awal, memakai transaksi, dan menulis `activity_logs`.
 
 ### File dan keamanan
 
 - Semua unggahan masuk ke disk `local` yang privat. Jangan memakai disk `public` atau `storage:link` untuk bukti.
 - Terima JPG, PNG, WebP, dan PDF, maksimal 10 MB. Periksa jenis file di server dan pakai nama acak.
-- Pada `FileUpload` Filament, panggil `acceptedFileTypes()` dan `preventFilePathTampering()`.
 - File dibuka lewat route yang menerima ID pengajuan dan jenis file, bukan path. Panitia diperiksa lewat Policy. Kelompok hanya bisa membuka file miliknya sendiri lewat token.
-- Halaman kelompok ada di `/k/{token}`. Token salah menghasilkan 404. Pasang rate limit, `noindex`, dan `Referrer-Policy: no-referrer`.
+- Halaman kelompok ada di `/k/{token}`. Token salah menghasilkan 404. Pasang rate limit per token, bukan hanya per IP, karena Wi-Fi kampus memakai satu IP bersama. Pasang juga `noindex`, dan `Referrer-Policy: no-referrer`.
 - Jangan menulis token, nomor rekening, atau isi unggahan ke log aplikasi.
 - Saat mengekspor, tulis NIM, WhatsApp, dan rekening sebagai sel teks. Jangan mengubah masukan pengguna menjadi formula Excel.
 
@@ -255,6 +255,7 @@ RUN sed -i 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available
     && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf
 ARG APP_UID=1000
 RUN groupmod -o -g "$APP_UID" www-data && usermod -o -u "$APP_UID" www-data \
+    && mkdir -p /var/www/html/vendor \
     && chown -R www-data:www-data /var/www
 WORKDIR /var/www/html
 USER www-data
@@ -289,6 +290,7 @@ services:
       - "8000:8080"
     volumes:
       - .:/var/www/html
+      - vendor:/var/www/html/vendor
     depends_on:
       mysql:
         condition: service_healthy
@@ -301,6 +303,7 @@ services:
       HOME: /tmp
     volumes:
       - .:/app
+      - vendor:/app/vendor:ro
     command: sh -c "npm install && npm run build -- --watch"
     tty: true
 
@@ -333,6 +336,7 @@ services:
 
 volumes:
   mysql:
+  vendor:
 ```
 
 `compose.prod.yaml`
@@ -522,7 +526,7 @@ Baca PANDUAN.md sampai selesai. Sebutkan singkat bagian yang menurutmu bertentan
 3. Di phpunit.xml, pakai DB_CONNECTION=mysql dan DB_DATABASE=reimburse_test, keduanya dengan force="true", supaya pengujian tidak pernah menyentuh database utama.
 4. Di config/app.php, isi timezone dengan env('APP_TIMEZONE', 'Asia/Jakarta'). Di bootstrap/app.php, tambahkan $middleware->trustProxies(at: '*') karena HTTPS ditangani Caddy.
 5. Hapus font Bunny dari vite.config.js dan pakai font sistem, supaya build tidak bergantung pada situs lain.
-6. Jalankan docker compose up -d --build, lalu lewat docker compose exec app: key:generate, composer require filament/filament:"^5.0", filament:install --panels dengan ID panitia, dan migrate.
+6. Jalankan docker compose up -d --build, lalu lewat docker compose exec app: key:generate, composer require openspout/openspout, dan migrate. Lewat docker compose exec assets: npm install --save-dev @hotwired/turbo.
 7. Pasang laravel/boost sebagai paket dev. Buat .ai/guidelines/reimburse.md yang berisi: wajib membaca PANDUAN.md sebelum setiap tugas, semua perintah lewat docker compose exec, dan status hanya boleh diubah lewat kelas aksi.
 8. Jalankan semua pengujian, pastikan database reimburse_test yang dipakai, lalu buktikan website, /panitia, dan phpMyAdmin bisa dibuka.
 ```
@@ -580,7 +584,7 @@ Cek: semua pengujian lulus. Jangan lanjut jika ada yang gagal.
 ```text
 Baca PANDUAN.md, lalu kerjakan tahap 4: panel panitia di /panitia.
 Buat hak akses sesuai tabel peran, halaman Pengaturan, pengelolaan akun, dan pengelolaan kelompok.
-Admin bisa menempel daftar kelompok, satu per baris: nama kelompok; nama perwakilan; NIM. Tampilkan pratinjau, lewati nama yang sudah ada, lalu buat token otomatis.
+Admin bisa menempel daftar kelompok, satu per baris: angkatan; nama kelompok; nama perwakilan; NIM. Tampilkan pratinjau, lewati nama yang sudah ada, lalu buat token otomatis.
 Sediakan tombol salin tautan kelompok, ganti token, dan unduh daftar tautan.
 Plafon terkunci sesuai aturan uang. Buat perintah artisan untuk membuat admin pertama dengan kata sandi yang diketik tersembunyi.
 Tulis pengujian hak akses untuk setiap peran, termasuk akun nonaktif.

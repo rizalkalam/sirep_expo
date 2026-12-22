@@ -2,7 +2,7 @@
 
 Website untuk panitia kampus yang mengganti biaya cetak satu poster A1 per kelompok. Setiap kelompok dibayar tepat satu kali dan setiap pembayaran punya bukti.
 
-Stack: Laravel 13, PHP 8.5, Filament 5 (panel panitia), Livewire 4 + Blade (halaman kelompok), Tailwind, MySQL 8.4, Docker Compose.
+Stack: Laravel 13, PHP 8.5, Blade + Hotwire Turbo, Tailwind, MySQL 8.4, Docker Compose.
 
 Dokumen proyek:
 
@@ -13,6 +13,20 @@ Dokumen proyek:
 | [DESIGN.md](DESIGN.md) | Warna dan font |
 | [ROADMAP.md](ROADMAP.md) | Fase dan jadwal (target tes menyeluruh Senin 28 Des 2026) |
 | [HISTORY.md](HISTORY.md) | Riwayat pengerjaan |
+
+## Susunan kode
+
+MVC Laravel biasa. Semua alamat tertulis di `routes/web.php`.
+
+| Folder | Isi |
+| --- | --- |
+| `app/Http/Controllers` | Menerima permintaan dan memilih halaman |
+| `app/Http/Requests` | Validasi formulir |
+| `app/Actions` | Aturan uang dan status. Controller tidak boleh mengubah status langsung |
+| `app/Policies` | Hak akses admin dan panitia |
+| `app/Models`, `app/Enums` | Data dan pilihan tetap |
+| `app/Support` | Rumus nominal, terbilang, impor, ekspor |
+| `resources/views` | Blade. Bagian yang berulang ada di `components` |
 
 ## Menjalankan di laptop
 

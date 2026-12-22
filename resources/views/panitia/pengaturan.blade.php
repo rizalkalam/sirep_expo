@@ -1,0 +1,35 @@
+<x-layouts.panitia title="Pengaturan">
+    <form method="post" action="{{ route('panitia.pengaturan.update') }}" class="space-y-6">
+        @csrf
+        @method('put')
+
+        <section class="kartu p-5">
+            <h2 class="mb-4 text-lg font-semibold">Uang</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <x-isian name="plafon" label="Plafon per kelompok (rupiah)" type="number" min="0" :value="$setting->plafon" required :disabled="$isPlafonLocked"
+                    :hint="$isPlafonLocked ? 'Terkunci karena sudah ada pengajuan yang disetujui atau dibayar.' : null" />
+                <x-isian name="kas_awal" label="Kas awal (rupiah)" type="number" min="0" :value="$setting->kas_awal" required />
+                <x-isian name="metode_bayar" label="Metode bayar" type="select">
+                    @foreach ($methods as $method)
+                        <option value="{{ $method->value }}" @selected(old('metode_bayar', $setting->metode_bayar->value) === $method->value)>{{ $method->label() }}</option>
+                    @endforeach
+                </x-isian>
+            </div>
+        </section>
+
+        <section class="kartu p-5">
+            <h2 class="text-lg font-semibold">Jadwal</h2>
+            <p class="mb-4 text-sm text-teks-redup">Batas tanggal berlaku sampai akhir hari tersebut.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <x-isian name="batas_pengajuan" label="Batas pengajuan" type="date" :value="$setting->batas_pengajuan?->format('Y-m-d')" />
+                <x-isian name="batas_pengambilan" label="Batas pengambilan" type="date" :value="$setting->batas_pengambilan?->format('Y-m-d')" />
+                <x-isian name="batas_sanggahan" label="Batas sanggahan" type="date" :value="$setting->batas_sanggahan?->format('Y-m-d')" />
+                <x-isian name="tempat_pengambilan" label="Tempat pengambilan" maxlength="255" :value="$setting->tempat_pengambilan" />
+                <x-isian name="jadwal_pengambilan" label="Jadwal pengambilan" type="textarea" rows="3" maxlength="1000" :value="$setting->jadwal_pengambilan" />
+                <x-isian name="kontak" label="Kontak panitia" maxlength="255" :value="$setting->kontak" />
+            </div>
+        </section>
+
+        <button class="tombol tombol-utama">Simpan</button>
+    </form>
+</x-layouts.panitia>

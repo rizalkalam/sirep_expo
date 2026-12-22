@@ -2,6 +2,17 @@
 
 Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROADMAP.md), aturan di [PANDUAN.md](PANDUAN.md). Tambahkan entri baru setiap selesai satu pekerjaan: tanggal, apa yang dikerjakan, masalah, dan cara mengatasinya.
 
+## Rabu 23 Des 2026: panel diganti dari Filament ke Blade dan Turbo
+
+- Alasan: pemilik proyek menguasai Laravel MVC dan Blade, dan akan merawat kodenya sendiri. Diganti sebelum Tahap 6 selagi baru ada tiga halaman panel.
+- Panel ditulis ulang dengan route, Controller, Form Request, dan Blade. Versi Filament terakhir ada di commit `1aea28b`.
+- Login dibuat sendiri: maksimal 5 percobaan gagal per menit untuk tiap email dan IP, dan akun nonaktif langsung dikeluarkan.
+- Paket: `filament/filament` dan Livewire dihapus, `openspout/openspout` dan `@hotwired/turbo` dipasang.
+- Kelompok mendapat kolom angkatan. Nama kelompok unik per angkatan, dan daftarnya bisa disaring. Format tempel daftar: `24; Kelompok 1; Budi Santoso; 0123456789`.
+- Kelas aksi, model, dan aturan uang tidak berubah.
+- Masalah: setelah Livewire dihapus, halaman depan error karena view lama masih tersimpan. Solusi: `php artisan view:clear`.
+- Diperiksa di browser (Edge) sebagai admin, termasuk ukuran HP. Pengujian: 117 lulus.
+
 ## Rabu 23 Des 2026: penyederhanaan peran dan pencegahan kecurangan
 
 Keputusan dan alasannya ada di [ALUR.md](ALUR.md). PANDUAN sudah disesuaikan.

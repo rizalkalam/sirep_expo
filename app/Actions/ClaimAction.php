@@ -40,7 +40,7 @@ abstract class ClaimAction
 
             if (! in_array($locked->status, $from, true)) {
                 throw new ActionNotAllowed(
-                    "Aksi ini tidak bisa dilakukan karena pengajuan {$locked->no_bukti} sudah berstatus {$locked->status->getLabel()}."
+                    "Aksi ini tidak bisa dilakukan karena pengajuan {$locked->no_bukti} sudah berstatus {$locked->status->label()}."
                 );
             }
 

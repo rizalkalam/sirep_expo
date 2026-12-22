@@ -15,10 +15,10 @@ class GroupLinksFile
         $path = tempnam(sys_get_temp_dir(), 'tautan');
         $writer = new Writer;
         $writer->openToFile($path);
-        $writer->addRow(self::row('Kelompok', 'Perwakilan', 'NIM', 'Tautan'));
+        $writer->addRow(self::row('Angkatan', 'Kelompok', 'Perwakilan', 'NIM', 'Tautan'));
 
-        foreach (Group::query()->orderBy('id')->lazy() as $group) {
-            $writer->addRow(self::row($group->nama, (string) $group->perwakilan_nama, (string) $group->perwakilan_nim, $group->link()));
+        foreach (Group::query()->orderBy('angkatan')->orderBy('id')->lazy() as $group) {
+            $writer->addRow(self::row((string) $group->angkatan, $group->nama, (string) $group->perwakilan_nama, (string) $group->perwakilan_nim, $group->link()));
         }
 
         $writer->close();

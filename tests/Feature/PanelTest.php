@@ -4,22 +4,16 @@ namespace Tests\Feature;
 
 use App\Actions\UpdateSettings;
 use App\Enums\UserRole;
-use App\Exceptions\ActionNotAllowed;
-use App\Filament\Pages\Pengaturan;
-use App\Filament\Resources\Groups\Pages\ManageGroups;
-use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\Group;
 use App\Models\Setting;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\GroupImport;
 use App\Support\GroupLinksFile;
-use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
-use Livewire\Livewire;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -60,63 +54,113 @@ class PanelTest extends TestCase
         }
     }
 
-    public function test_halaman_admin_hanya_bisa_dibuka_admin(): void
+    public function test_halaman_admin_hanya_bisa_dipakai_admin(): void
     {
-        foreach (UserRole::cases() as $role) {
-            $this->actingAs(User::factory()->role($role)->create());
-            $status = $role === UserRole::Admin ? 200 : 403;
+        $group = Group::factory()->create();
+        $account = User::factory()->create();
+        $routes = [
+            ['get', '/panitia/pengaturan'], ['put', '/panitia/pengaturan'],
+            ['get', '/panitia/kelompok'], ['post', '/panitia/kelompok'], ['get', '/panitia/kelompok/tambah'],
+            ['get', '/panitia/kelompok/impor'], ['post', '/panitia/kelompok/impor'], ['get', '/panitia/kelompok/tautan'],
+            ['get', "/panitia/kelompok/{$group->id}/ubah"], ['put', "/panitia/kelompok/{$group->id}"],
+            ['put', "/panitia/kelompok/{$group->id}/tautan"], ['delete', "/panitia/kelompok/{$group->id}"],
+            ['get', '/panitia/akun'], ['post', '/panitia/akun'], ['get', '/panitia/akun/tambah'],
+            ['get', "/panitia/akun/{$account->id}/ubah"], ['put', "/panitia/akun/{$account->id}"],
+        ];
 
-            $this->get('/panitia')->assertOk();
-            $this->get('/panitia/pengaturan')->assertStatus($status);
-            $this->get('/panitia/kelompok')->assertStatus($status);
-            $this->get('/panitia/akun')->assertStatus($status);
+        foreach ($routes as [$method, $url]) {
+            $this->app['auth']->forgetGuards();
+            $this->{$method}($url)->assertRedirect('/panitia/login');
+        }
+
+        $this->actingAs(User::factory()->role(UserRole::Panitia)->create());
+        $this->get('/panitia')->assertOk()->assertDontSee('Pengaturan');
+        foreach ($routes as [$method, $url]) {
+            $this->{$method}($url)->assertForbidden();
+        }
+        $this->assertModelExists($group);
+
+        $this->actingAs(User::factory()->create());
+        $this->get('/panitia')->assertOk()->assertSee('Pengaturan');
+        foreach ($routes as [$method, $url]) {
+            if ($method === 'get') {
+                $this->get($url)->assertOk();
+            }
         }
     }
 
-    public function test_akun_nonaktif_tidak_bisa_masuk_panel(): void
+    public function test_login_logout_dan_sandi_salah(): void
     {
-        foreach (UserRole::cases() as $role) {
-            $this->actingAs(User::factory()->role($role)->inactive()->create());
+        $user = User::factory()->create(['email' => 'a@contoh.test']);
 
-            $this->get('/panitia')->assertForbidden();
-            $this->get('/panitia/kelompok')->assertForbidden();
-        }
+        $this->post('/panitia/login', ['email' => 'a@contoh.test', 'password' => 'salah'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->get('/panitia/kelompok');
+        $this->post('/panitia/login', ['email' => 'a@contoh.test', 'password' => 'password'])->assertRedirect('/panitia/kelompok');
+        $this->assertAuthenticatedAs($user);
+        $this->get('/panitia/login')->assertRedirect('/panitia');
+
+        $this->post('/panitia/logout')->assertRedirect('/panitia/login');
+        $this->assertGuest();
     }
 
-    public function test_tamu_diarahkan_ke_login(): void
+    public function test_login_dibatasi_lima_percobaan_per_email(): void
     {
-        $this->get('/panitia/pengaturan')->assertRedirect('/panitia/login');
+        User::factory()->create(['email' => 'a@contoh.test']);
+        User::factory()->create(['email' => 'b@contoh.test']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/panitia/login', ['email' => 'a@contoh.test', 'password' => 'salah']);
+        }
+
+        $this->post('/panitia/login', ['email' => 'a@contoh.test', 'password' => 'password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Akun lain dari Wi-Fi yang sama tidak ikut terblokir.
+        $this->post('/panitia/login', ['email' => 'b@contoh.test', 'password' => 'password'])->assertRedirect('/panitia');
+    }
+
+    public function test_akun_nonaktif_tidak_bisa_masuk_dan_langsung_dikeluarkan(): void
+    {
+        $user = User::factory()->inactive()->create(['email' => 'a@contoh.test']);
+        $this->post('/panitia/login', ['email' => 'a@contoh.test', 'password' => 'password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Dinonaktifkan ketika sedang masuk.
+        $this->actingAs($user)->get('/panitia')->assertRedirect('/panitia/login');
+        $this->assertGuest();
     }
 
     public function test_admin_menyimpan_pengaturan(): void
     {
         $this->actingAs(User::factory()->create());
+        $data = ['plafon' => '80000', 'kas_awal' => '500000', 'metode_bayar' => 'transfer', 'batas_pengajuan' => '2027-01-15', 'kontak' => '0812'];
 
-        Livewire::test(Pengaturan::class)
-            ->fillForm(['plafon' => 80000, 'kas_awal' => 500000, 'metode_bayar' => 'transfer', 'kontak' => '0812'])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $this->assertSame([80000, 500000, 'transfer'], [
-            Setting::current()->plafon, Setting::current()->kas_awal, Setting::current()->metode_bayar->value,
+        $this->put('/panitia/pengaturan', $data)->assertSessionHasNoErrors()->assertSessionHas('success');
+        $setting = Setting::current();
+        $this->assertSame([80000, 500000, 'transfer', '2027-01-15'], [
+            $setting->plafon, $setting->kas_awal, $setting->metode_bayar->value, $setting->batas_pengajuan->format('Y-m-d'),
         ]);
+
+        $this->put('/panitia/pengaturan', ['plafon' => '-1', 'metode_bayar' => 'cek'] + $data)->assertSessionHasErrors(['plafon', 'metode_bayar']);
+        $this->put('/panitia/pengaturan', ['plafon' => ''] + $data)->assertSessionHasErrors('plafon');
     }
 
     public function test_plafon_terkunci_setelah_ada_persetujuan(): void
     {
-        $admin = User::factory()->create();
         Setting::factory()->create();
         Submission::factory()->disetujui()->create();
+        $this->actingAs(User::factory()->create());
+        $data = ['kas_awal' => '1', 'metode_bayar' => 'tunai', 'kontak' => 'baru'];
 
-        $this->actingAs($admin);
-        Livewire::test(Pengaturan::class)
-            ->assertFormFieldIsDisabled('plafon')
-            ->fillForm(['kontak' => 'baru'])
-            ->call('save');
+        $this->get('/panitia/pengaturan')->assertSee('Terkunci');
+        $this->put('/panitia/pengaturan', $data)->assertSessionHas('success');
         $this->assertSame([75000, 'baru'], [Setting::current()->plafon, Setting::current()->kontak]);
 
-        $this->expectException(ActionNotAllowed::class);
-        app(UpdateSettings::class)->handle($admin, ['plafon' => 90000]);
+        $this->from('/panitia/pengaturan')->put('/panitia/pengaturan', ['plafon' => '90000', 'kontak' => 'lain'] + $data)
+            ->assertRedirect('/panitia/pengaturan')->assertSessionHas('error');
+        $this->assertSame([75000, 'baru'], [Setting::current()->plafon, Setting::current()->kontak]);
     }
 
     public function test_bukan_admin_tidak_bisa_mengubah_pengaturan_lewat_aksi(): void
@@ -125,51 +169,74 @@ class PanelTest extends TestCase
         app(UpdateSettings::class)->handle(User::factory()->role(UserRole::Panitia)->create(), ['plafon' => 1]);
     }
 
-    public function test_tempel_daftar_melewati_nama_yang_sudah_ada_dan_membuat_token(): void
+    public function test_nama_kelompok_unik_per_angkatan(): void
     {
-        Group::factory()->create(['nama' => 'Kelompok 1']);
-        $text = "kelompok 1;Ani;01\n  Kelompok   2 ; Budi ;0123\n\nKelompok 2;Lain;02\r\nKelompok 3\tCitra\t0456\nKelompok 4;Dewi";
-
-        $this->assertSame(
-            [
-                'new' => [
-                    ['nama' => 'Kelompok 2', 'perwakilan_nama' => 'Budi', 'perwakilan_nim' => '0123'],
-                    ['nama' => 'Kelompok 3', 'perwakilan_nama' => 'Citra', 'perwakilan_nim' => '0456'],
-                ],
-                'skipped' => ['kelompok 1', 'Kelompok 2'],
-                'invalid' => ['Kelompok 4;Dewi'],
-            ],
-            GroupImport::preview($text),
-        );
-
         $this->actingAs(User::factory()->create());
-        Livewire::test(ManageGroups::class)->callAction('impor', ['daftar' => $text])->assertHasNoFormErrors();
+        $data = ['angkatan' => '24', 'nama' => 'Kelompok 1', 'perwakilan_nama' => 'Ani', 'perwakilan_nim' => '0123'];
 
+        $this->post('/panitia/kelompok', $data)->assertSessionHasNoErrors();
+        $this->post('/panitia/kelompok', ['angkatan' => '2024'] + $data)->assertSessionHasErrors('nama');
+        $this->post('/panitia/kelompok', ['angkatan' => '25'] + $data)->assertSessionHasNoErrors();
+        $this->post('/panitia/kelompok', ['angkatan' => 'abc'] + $data)->assertSessionHasErrors('angkatan');
+
+        $this->assertSame([2024, 2025], Group::orderBy('angkatan')->pluck('angkatan')->all());
+        $this->assertSame('0123', Group::first()->perwakilan_nim);
+        $this->assertSame(40, strlen(Group::first()->token));
+    }
+
+    public function test_daftar_kelompok_bisa_dicari_dan_disaring(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Group::factory()->create(['angkatan' => 2024, 'nama' => 'Alfa', 'perwakilan_nama' => 'Ani']);
+        Group::factory()->create(['angkatan' => 2025, 'nama' => 'Beta', 'perwakilan_nama' => 'Budi']);
+
+        $this->get('/panitia/kelompok?angkatan=2024')->assertSee('Alfa')->assertDontSee('Beta');
+        $this->get('/panitia/kelompok?cari=budi')->assertSee('Beta')->assertDontSee('Alfa');
+        $this->get('/panitia/kelompok?cari=%25')->assertDontSee('Alfa')->assertDontSee('Beta');
+    }
+
+    public function test_tempel_daftar_dengan_pratinjau(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Group::factory()->create(['angkatan' => 2024, 'nama' => 'Kelompok 1']);
+        $text = "24;kelompok 1;Ani;01\n 2025 ; Kelompok   1 ; Budi ;0123\n\n25;Kelompok 1;Lain;02\r\n26\tKelompok 3\tCitra\t0456\n24;Kelompok 4;Dewi\nxx;Kelompok 5;Eka;05";
+
+        $this->assertSame([
+            'new' => [
+                ['angkatan' => 2025, 'nama' => 'Kelompok 1', 'perwakilan_nama' => 'Budi', 'perwakilan_nim' => '0123'],
+                ['angkatan' => 2026, 'nama' => 'Kelompok 3', 'perwakilan_nama' => 'Citra', 'perwakilan_nim' => '0456'],
+            ],
+            'skipped' => ['kelompok 1 (2024)', 'Kelompok 1 (2025)'],
+            'invalid' => ['24;Kelompok 4;Dewi', 'xx;Kelompok 5;Eka;05'],
+        ], GroupImport::preview($text));
+
+        $this->followingRedirects()->post('/panitia/kelompok/impor', ['daftar' => $text, 'aksi' => 'pratinjau'])
+            ->assertSee('2 kelompok akan dibuat')->assertSee('24;Kelompok 4;Dewi');
+        $this->assertSame(1, Group::count());
+
+        $this->followingRedirects()->post('/panitia/kelompok/impor', ['daftar' => $text, 'aksi' => 'buat'])->assertSee('2 kelompok dibuat');
         $this->assertSame(3, Group::count());
-        $this->assertSame('0123', Group::where('nama', 'Kelompok 2')->sole()->perwakilan_nim);
-        $this->assertSame([40, 40, 40], Group::all()->map(fn (Group $g) => strlen($g->token))->all());
+        $this->assertSame('0123', Group::where('angkatan', 2025)->sole()->perwakilan_nim);
     }
 
     public function test_ganti_tautan_membuat_tautan_lama_tidak_berlaku(): void
     {
         $group = Group::factory()->create();
-        $old = $group->link();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create())->put("/panitia/kelompok/{$group->id}/tautan")->assertRedirect();
 
-        Livewire::test(ManageGroups::class)->callAction(TestAction::make('gantiToken')->table($group));
-
-        $this->assertNotSame($old, $group->fresh()->link());
+        $this->assertNotSame($group->link(), $group->fresh()->link());
     }
 
-    public function test_kelompok_yang_sudah_mengajukan_tidak_bisa_dihapus_dari_panel(): void
+    public function test_kelompok_yang_sudah_mengajukan_tidak_bisa_dihapus(): void
     {
         $submitted = Submission::factory()->create()->group;
         $empty = Group::factory()->create();
         $this->actingAs(User::factory()->create());
 
-        Livewire::test(ManageGroups::class)
-            ->assertActionHidden(TestAction::make('delete')->table($submitted))
-            ->assertActionVisible(TestAction::make('delete')->table($empty));
+        $this->delete("/panitia/kelompok/{$submitted->id}")->assertForbidden();
+        $this->delete("/panitia/kelompok/{$empty->id}")->assertRedirect('/panitia/kelompok');
+        $this->assertModelExists($submitted);
+        $this->assertModelMissing($empty);
     }
 
     public function test_perwakilan_terkunci_setelah_mengajukan_kecuali_perlu_revisi(): void
@@ -179,17 +246,19 @@ class PanelTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         foreach ([$locked, $revision] as $group) {
-            Livewire::test(ManageGroups::class)
-                ->callAction(TestAction::make('edit')->table($group), ['nama' => $group->nama, 'perwakilan_nama' => 'Baru', 'perwakilan_nim' => '0999']);
+            $this->put("/panitia/kelompok/{$group->id}", [
+                'angkatan' => '2024', 'nama' => 'Baru '.$group->id, 'perwakilan_nama' => 'Baru', 'perwakilan_nim' => '0999',
+            ])->assertSessionHasNoErrors();
         }
 
+        $this->assertSame('Baru '.$locked->id, $locked->fresh()->nama);
         $this->assertNotSame('0999', $locked->fresh()->perwakilan_nim);
         $this->assertSame('0999', $revision->fresh()->perwakilan_nim);
     }
 
     public function test_daftar_tautan_berisi_sel_teks(): void
     {
-        $group = Group::factory()->create(['nama' => '=1+1']);
+        $group = Group::factory()->create(['nama' => '=1+1', 'perwakilan_nim' => '0123']);
         $path = GroupLinksFile::create();
         $zip = new ZipArchive;
         $zip->open($path);
@@ -198,28 +267,45 @@ class PanelTest extends TestCase
         unlink($path);
 
         $this->assertStringContainsString('t="inlineStr"><is><t>=1+1</t>', $sheet);
+        $this->assertStringContainsString('t="inlineStr"><is><t>0123</t>', $sheet);
         $this->assertStringContainsString($group->link(), $sheet);
         $this->assertStringNotContainsString('<f>', $sheet);
+
+        $this->actingAs(User::factory()->create())->get('/panitia/kelompok/tautan')->assertDownload('tautan-kelompok.xlsx');
     }
 
-    public function test_admin_mengelola_akun_tanpa_bisa_mengunci_diri_sendiri(): void
+    public function test_admin_mengelola_akun(): void
     {
-        $admin = User::factory()->create();
-        $this->actingAs($admin);
+        $this->actingAs(User::factory()->create());
+        $data = ['name' => 'Sari', 'email' => 'sari@contoh.test', 'password' => 'rahasia123', 'role' => 'panitia', 'is_active' => '1'];
 
-        Livewire::test(ManageUsers::class)
-            ->callAction('create', ['name' => 'Sari', 'email' => 'sari@contoh.test', 'password' => 'rahasia123', 'role' => 'panitia'])
-            ->assertHasNoFormErrors()
-            ->callAction(TestAction::make('edit')->table($admin), ['role' => 'panitia', 'is_active' => false]);
+        $this->post('/panitia/akun', $data)->assertSessionHasNoErrors();
+        $this->post('/panitia/akun', $data)->assertSessionHasErrors('email');
+        $this->post('/panitia/akun', ['email' => 'x@contoh.test', 'password' => 'pendek'] + $data)->assertSessionHasErrors('password');
 
         $sari = User::where('email', 'sari@contoh.test')->sole();
         $this->assertSame(UserRole::Panitia, $sari->role);
-        $this->assertTrue(Hash::check('rahasia123', $sari->password));
-        $this->assertSame([UserRole::Admin, true], [$admin->fresh()->role, $admin->fresh()->is_active]);
 
-        Livewire::test(ManageUsers::class)->callAction(TestAction::make('edit')->table($sari), ['is_active' => false, 'password' => '']);
+        $this->put("/panitia/akun/{$sari->id}", ['password' => '', 'is_active' => '0'] + $data)->assertSessionHasNoErrors();
         $this->assertFalse($sari->fresh()->is_active);
         $this->assertTrue(Hash::check('rahasia123', $sari->fresh()->password));
+    }
+
+    public function test_admin_tidak_bisa_mengunci_diri_sendiri_dan_tetap_masuk_setelah_ganti_sandi(): void
+    {
+        $admin = User::factory()->create(['email' => 'a@contoh.test']);
+        $this->post('/panitia/login', ['email' => 'a@contoh.test', 'password' => 'password']);
+
+        $this->put("/panitia/akun/{$admin->id}", [
+            'name' => 'Ketua', 'email' => 'a@contoh.test', 'password' => 'sandi-baru', 'role' => 'panitia', 'is_active' => '0',
+        ])->assertSessionHasNoErrors();
+
+        $admin->refresh();
+        $this->assertSame([UserRole::Admin, true, 'Ketua'], [$admin->role, $admin->is_active, $admin->name]);
+        $this->assertTrue(Hash::check('sandi-baru', $admin->password));
+
+        $this->app['auth']->forgetGuards();
+        $this->get('/panitia')->assertOk();
     }
 
     public function test_perintah_membuat_admin(): void

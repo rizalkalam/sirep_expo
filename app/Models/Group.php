@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SubmissionStatus;
 use Database\Factories\GroupFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -10,23 +11,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
-#[Fillable(['nama', 'perwakilan_nama', 'perwakilan_nim', 'token'])]
+#[Fillable(['angkatan', 'nama', 'perwakilan_nama', 'perwakilan_nim', 'token'])]
 #[Hidden(['token'])]
 class Group extends Model
 {
     /** @use HasFactory<GroupFactory> */
     use HasFactory;
-
-    public static function newToken(): string
-    {
-        return Str::random(40);
-    }
-
-    /** Alamat halaman kelompok. */
-    public function link(): string
-    {
-        return url("/k/{$this->token}");
-    }
 
     protected static function booted(): void
     {
@@ -35,9 +25,42 @@ class Group extends Model
         });
     }
 
+    public static function newToken(): string
+    {
+        return Str::random(40);
+    }
+
+    /** Mengubah "24" atau "2024" menjadi 2024. Isian lain menghasilkan null. */
+    public static function parseAngkatan(?string $value): ?int
+    {
+        return preg_match('/^(?:20)?(\d{2})$/', trim((string) $value), $match) ? 2000 + (int) $match[1] : null;
+    }
+
+    /** Alamat halaman kelompok. */
+    public function link(): string
+    {
+        return url("/k/{$this->token}");
+    }
+
+    /** Setelah mengajukan, perwakilan hanya bisa diganti selama pengajuan perlu revisi. */
+    public function isRepresentativeLocked(): bool
+    {
+        return $this->submission !== null && $this->submission->status !== SubmissionStatus::PerluRevisi;
+    }
+
     /** @return HasOne<Submission, $this> */
     public function submission(): HasOne
     {
         return $this->hasOne(Submission::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'angkatan' => 'integer',
+        ];
     }
 }

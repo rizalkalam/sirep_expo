@@ -2,10 +2,7 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasColor;
-use Filament\Support\Contracts\HasLabel;
-
-enum SubmissionStatus: string implements HasColor, HasLabel
+enum SubmissionStatus: string
 {
     case Diajukan = 'diajukan';
     case PerluRevisi = 'perlu_revisi';
@@ -14,7 +11,7 @@ enum SubmissionStatus: string implements HasColor, HasLabel
     case SudahDiambil = 'sudah_diambil';
     case SudahDitransfer = 'sudah_ditransfer';
 
-    public function getLabel(): string
+    public function label(): string
     {
         return match ($this) {
             self::Diajukan => 'Diajukan',
@@ -26,13 +23,15 @@ enum SubmissionStatus: string implements HasColor, HasLabel
         };
     }
 
-    public function getColor(): string
+    /** Kelas Tailwind untuk label status, mengikuti DESIGN.md. */
+    public function classes(): string
     {
         return match ($this) {
-            self::PerluRevisi => 'warning',
-            self::Ditolak => 'danger',
-            self::Disetujui => 'success',
-            default => 'primary',
+            self::Diajukan => 'bg-[#e3ebfa] text-utama',
+            self::PerluRevisi => 'bg-[#fdf3c7] text-[#7a4b00]',
+            self::Ditolak => 'bg-[#fde8e8] text-[#a61b1b]',
+            self::Disetujui => 'bg-[#dcfce7] text-[#166534]',
+            self::SudahDiambil, self::SudahDitransfer => 'bg-utama text-white',
         };
     }
 }

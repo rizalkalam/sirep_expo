@@ -18,7 +18,7 @@ Sistem ini tidak bisa menjamin nol protes atau nol penipuan. Yang dijaga: satu k
 
 ## Alur
 
-1. **Persiapan.** Admin mengisi pengaturan, lalu mendaftarkan kelompok beserta nama dan NIM perwakilannya. Setiap kelompok dikirimi tautannya sendiri.
+1. **Persiapan.** Admin mengisi pengaturan, lalu mendaftarkan kelompok beserta angkatan, nama perwakilan, dan NIM-nya. Satu kelompok berisi satu angkatan, dan nama kelompok cukup unik di angkatannya. Setiap kelompok dikirimi tautannya sendiri.
 2. **Pengajuan.** Kelompok mencetak poster, lalu mengirim foto nota, nomor nota, foto poster, dan persetujuan aturan. Nama perwakilan tidak bisa diubah dari halaman ini.
 3. **Pemeriksaan.** Seorang panitia menyetujui, meminta revisi, atau menolak dengan alasan. Nominal dihitung sistem dari nota, potongan, dan plafon.
 4. **Pembayaran oleh panitia lain.** Nota asli diterima dan dicap SUDAH DIREIMBURSE, untuk tunai maupun transfer.

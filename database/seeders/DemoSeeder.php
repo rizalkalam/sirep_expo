@@ -69,7 +69,10 @@ class DemoSeeder extends Seeder
         $nota = $this->image("nota-{$number}", "NOTA CONTOH {$number}");
 
         $submission = $factory
-            ->for(Group::factory()->state(['nama' => "Kelompok {$number}"]))
+            ->for(Group::factory()->state([
+                'angkatan' => 2024 + intdiv($number - 1, 2),
+                'nama' => "Kelompok {$number}",
+            ]))
             ->create([
                 'no_bukti' => sprintf('RB-%03d', $number),
                 'nota_path' => $nota,

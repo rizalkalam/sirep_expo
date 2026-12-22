@@ -7,7 +7,7 @@ Acuan warna dan font untuk halaman kelompok, panel panitia, dan tanda terima. An
 | Nama | Kode | Dipakai untuk |
 | --- | --- | --- |
 | Utama | `#093697` | Tombol utama, tautan, header, menu aktif |
-| Utama gelap | `#072B78` | Tombol utama saat disentuh atau ditekan (panel panitia memakai `#2A5BC0`, bawaan Filament lebih terang) |
+| Utama gelap | `#072B78` | Tombol utama saat disentuh atau ditekan |
 | Utama muda | `#EEF3FC` | Latar kotak informasi, baris terpilih |
 | Kedua | `#ECCA2E` | Aksen: sorotan nominal, garis penanda, tombol di atas latar biru |
 | Teks | `#1A2233` | Judul dan isi |
@@ -63,6 +63,7 @@ Poppins, dengan cadangan `ui-sans-serif, system-ui, sans-serif`.
 
 ## Penerapan
 
-- Halaman kelompok: warna dan font didaftarkan di `@theme` pada `resources/css/app.css`.
-- Panel panitia: `primary` diatur lewat `->colors()` dan Poppins lokal lewat `->font()` di `PanitiaPanelProvider`.
+- Warna dan font didaftarkan di `@theme` pada `resources/css/app.css`, lalu dipakai sebagai kelas Tailwind seperti `bg-utama` dan `text-teks-redup`. Berlaku untuk halaman kelompok dan panel panitia.
+- Bentuk yang berulang ada di kelas `tombol`, `kartu`, `isian`, dan `tautan`, serta komponen di `resources/views/components`.
+- Warna label status ada di `SubmissionStatus::classes()`.
 - Tanda terima: hitam di atas putih supaya jelas di printer hitam putih. Biru hanya untuk judul.

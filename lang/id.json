@@ -1,0 +1,9 @@
+{
+    "Forbidden": "Anda tidak punya akses ke halaman ini",
+    "Not Found": "Halaman tidak ditemukan",
+    "Page Expired": "Halaman kedaluwarsa, muat ulang lalu coba lagi",
+    "Server Error": "Terjadi kesalahan di server",
+    "Service Unavailable": "Website sedang diperbarui",
+    "Too Many Requests": "Terlalu banyak permintaan, coba lagi sebentar lagi",
+    "Unauthorized": "Silakan masuk lebih dulu"
+}

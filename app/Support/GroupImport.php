@@ -7,22 +7,25 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Impor kelompok dari teks. Setiap baris berisi nama kelompok, nama perwakilan, dan NIM,
- * dipisah titik koma atau tab (hasil salin tiga kolom dari Excel).
+ * Impor kelompok dari teks. Setiap baris berisi angkatan, nama kelompok, nama perwakilan,
+ * dan NIM, dipisah titik koma atau tab (hasil salin empat kolom dari Excel).
  */
 class GroupImport
 {
     /**
      * @return array{
-     *     new: list<array{nama: string, perwakilan_nama: string, perwakilan_nim: string}>,
+     *     new: list<array{angkatan: int, nama: string, perwakilan_nama: string, perwakilan_nim: string}>,
      *     skipped: list<string>,
      *     invalid: list<string>,
      * }
      */
     public static function preview(?string $text): array
     {
-        // Database tidak membedakan huruf besar dan kecil pada nama, jadi perbandingan di sini juga tidak.
-        $seen = Group::query()->pluck('nama')->mapWithKeys(fn (string $nama): array => [mb_strtolower($nama) => true])->all();
+        $seen = [];
+        foreach (Group::query()->get(['angkatan', 'nama']) as $group) {
+            $seen[self::key($group->angkatan, $group->nama)] = true;
+        }
+
         $result = ['new' => [], 'skipped' => [], 'invalid' => []];
 
         foreach (preg_split('/\R/u', (string) $text) as $line) {
@@ -31,20 +34,22 @@ class GroupImport
             }
 
             $columns = array_map(Str::squish(...), preg_split('/[;\t]/', $line));
+            $angkatan = Group::parseAngkatan($columns[0]);
 
-            if (count($columns) !== 3 || in_array('', $columns, true)
-                || mb_strlen($columns[0]) > 255 || mb_strlen($columns[1]) > 255 || mb_strlen($columns[2]) > 30) {
+            if (count($columns) !== 4 || $angkatan === null || in_array('', $columns, true)
+                || mb_strlen($columns[1]) > 255 || mb_strlen($columns[2]) > 255 || mb_strlen($columns[3]) > 30) {
                 $result['invalid'][] = Str::squish($line);
 
                 continue;
             }
 
-            $key = mb_strtolower($columns[0]);
+            $row = ['angkatan' => $angkatan, 'nama' => $columns[1], 'perwakilan_nama' => $columns[2], 'perwakilan_nim' => $columns[3]];
+            $key = self::key($row['angkatan'], $row['nama']);
 
             if (isset($seen[$key])) {
-                $result['skipped'][] = $columns[0];
+                $result['skipped'][] = "{$row['nama']} ({$row['angkatan']})";
             } else {
-                $result['new'][] = array_combine(['nama', 'perwakilan_nama', 'perwakilan_nim'], $columns);
+                $result['new'][] = $row;
             }
 
             $seen[$key] = true;
@@ -57,8 +62,14 @@ class GroupImport
     public static function run(?string $text): int
     {
         return DB::transaction(fn (): int => collect(self::preview($text)['new'])
-            ->map(fn (array $row): Group => Group::query()->firstOrCreate(['nama' => $row['nama']], $row))
+            ->map(fn (array $row): Group => Group::query()->firstOrCreate(['angkatan' => $row['angkatan'], 'nama' => $row['nama']], $row))
             ->filter(fn (Group $group): bool => $group->wasRecentlyCreated)
             ->count());
+    }
+
+    /** Database tidak membedakan huruf besar dan kecil pada nama, jadi perbandingan di sini juga tidak. */
+    private static function key(?int $angkatan, string $nama): string
+    {
+        return $angkatan.'|'.mb_strtolower($nama);
     }
 }

@@ -58,7 +58,7 @@ class RecordPayment extends ClaimAction
     private function build(Submission $submission, User $user, PaymentDetails $details, Setting $setting): Payment
     {
         if ($setting->metode_bayar !== PaymentMethodOption::Keduanya && $setting->metode_bayar->value !== $details->metode->value) {
-            throw new ActionNotAllowed("Metode bayar yang berlaku hanya {$setting->metode_bayar->getLabel()}.");
+            throw new ActionNotAllowed("Metode bayar yang berlaku hanya {$setting->metode_bayar->label()}.");
         }
 
         if (! $details->notaAsliDiterima) {
