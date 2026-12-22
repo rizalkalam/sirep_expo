@@ -49,6 +49,40 @@ docker compose exec app vendor/bin/pint               # format kode
 
 Jangan menjalankan `docker compose down -v`: opsi `-v` menghapus database dan semua foto bukti.
 
+## Tes di laptop Linux lewat Tailscale
+
+Laptop Linux menjalankan versi produksi, lalu dibuka dari perangkat lain di tailnet yang sama. Laptop Linux harus sudah memiliki Docker, Git, dan Tailscale yang aktif.
+
+```bash
+git clone https://github.com/rizalkalam/sirep_expo.git
+cd sirep_expo
+cp .env.production.example .env
+chmod 600 .env
+nano .env
+```
+
+Isi di `.env`:
+
+```dotenv
+COMPOSE_PROFILES=
+APP_URL=https://NAMA-LAPTOP.NAMA-TAILNET.ts.net
+DB_PASSWORD=hasil-openssl-rand-hex-24
+DB_ROOT_PASSWORD=hasil-openssl-rand-hex-24
+```
+
+`COMPOSE_PROFILES` dikosongkan karena HTTPS ditangani Tailscale, bukan Caddy. Nama alamat bisa dilihat dengan `tailscale status` atau di konsol admin Tailscale.
+
+```bash
+docker compose build
+docker compose run --rm --no-deps app php artisan key:generate --show   # tempel ke APP_KEY di .env
+docker compose up -d
+sudo tailscale serve --bg 8000
+```
+
+Buka alamat `https://...ts.net` tadi dari perangkat yang terhubung ke Tailscale. MagicDNS dan HTTPS harus aktif di konsol admin Tailscale. Untuk memperbarui: `git pull`, lalu `docker compose up -d --build`.
+
+`tailscale serve` hanya bisa dibuka dari tailnet. Jangan memakai `tailscale funnel` untuk tes biasa karena itu membuka website ke internet.
+
 ## Pemasangan di server publik (VPS)
 
 Syarat: server Linux dengan [Docker Engine](https://docs.docker.com/engine/install/) dan Git, domain yang mengarah ke IP server, dan port 80 serta 443 terbuka ke internet (untuk HTTPS otomatis lewat Caddy). Untuk repositori privat, daftarkan kunci SSH server sebagai deploy key GitHub.

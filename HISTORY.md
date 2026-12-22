@@ -2,6 +2,14 @@
 
 Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROADMAP.md), aturan di [PANDUAN.md](PANDUAN.md). Tambahkan entri baru setiap selesai satu pekerjaan: tanggal, apa yang dikerjakan, masalah, dan cara mengatasinya.
 
+## Selasa 22 Des 2026: rencana tes lewat Tailscale
+
+- Pengembangan di Docker (Windows), tes di laptop Linux lewat Tailscale. Langkahnya ditulis di [README.md](README.md). Build produksi dan langkah ini belum pernah dicoba.
+
+## Selasa 22 Des 2026: arahan desain
+
+- Menetapkan warna utama `#093697`, warna kedua `#ECCA2E`, dan font Poppins. Aturan pemakaiannya ada di [DESIGN.md](DESIGN.md). Belum diterapkan ke kode.
+
 ## Selasa 22 Des 2026: Fase 1, Tahap 1 (siapkan proyek)
 
 Dikerjakan:
