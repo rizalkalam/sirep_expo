@@ -1,8 +1,38 @@
-# Riwayat pengembangan
+# Memory
 
-Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROADMAP.md), aturan di [PANDUAN.md](PANDUAN.md). Tambahkan entri baru setiap selesai satu pekerjaan: tanggal, apa yang dikerjakan, masalah, dan cara mengatasinya.
+Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan satu entri riwayat ditambahkan setiap selesai satu pekerjaan.
 
-## Rabu 23 Des 2026: Fase 3, Tahap 5 (beranda dan halaman kelompok)
+## Keadaan sekarang
+
+- Selesai: Tahap 1 sampai 5. Berikutnya: Tahap 6, pemeriksaan panitia ([Phases.md](Phases.md)).
+- Pengujian terakhir: 147 lulus.
+
+Belum beres:
+
+- Halaman kelompok belum dicoba dari HP dengan foto asli.
+- Teks aturan di `resources/views/components/aturan.blade.php` belum diperiksa panitia.
+- Log akses Apache mencatat token kelompok. Bereskan sebelum dipasang di server.
+- Build produksi dan langkah Tailscale belum pernah dicoba.
+
+## Keputusan
+
+- Panel memakai MVC, Blade, dan Turbo, bukan Filament, karena pemilik proyek merawat kodenya sendiri.
+- Peran hanya admin dan panitia. Penyetuju tidak bisa membayar pengajuan yang sama, termasuk admin.
+- Peserta tidak login. Perwakilan didaftarkan admin.
+- Batas pengambilan berlaku untuk tunai dan transfer.
+- Hanya orang yang memulai proses bayar yang bisa menekan Batal. Proses yang lewat 15 menit dianggap berhenti.
+- Jika metode bayar "keduanya", panitia boleh membayar tunai walau kelompok mengisi rekening.
+
+## Riwayat
+
+Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Rabu 23 Des 2026: dokumen disusun ulang
+
+- PANDUAN, ALUR, ROADMAP, dan HISTORY dipindahkan ke PRD, Architecture, Rule, Phases, dan Memory. DESIGN menjadi Design. Isi aturan tidak berubah.
+- Tidak dipindahkan: salinan file Docker (sudah ada di repositori), langkah server (sudah ada di README), dan prompt tahap 1 sampai 5.
+
+### Rabu 23 Des 2026: Fase 3, Tahap 5 (beranda dan halaman kelompok)
 
 - Beranda `/` berisi aturan, plafon, jadwal, tempat, dan kontak dari Pengaturan.
 - Halaman `/k/{token}`: formulir pengajuan, status, alasan revisi atau penolakan, jadwal pengambilan, kirim ulang, dan bukti bayar. Status hanya diubah lewat `SubmitClaim` dan `ResubmitClaim`.
@@ -15,7 +45,7 @@ Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROA
 - Pengujian: 147 lulus. Belum dicoba dari HP dengan foto asli.
 - Belum ditangani: log akses Apache mencatat alamat lengkap, termasuk token kelompok. Diperiksa di Tahap 10.
 
-## Rabu 23 Des 2026: panel diganti dari Filament ke Blade dan Turbo
+### Rabu 23 Des 2026: panel diganti dari Filament ke Blade dan Turbo
 
 - Alasan: pemilik proyek menguasai Laravel MVC dan Blade, dan akan merawat kodenya sendiri. Diganti sebelum Tahap 6 selagi baru ada tiga halaman panel.
 - Panel ditulis ulang dengan route, Controller, Form Request, dan Blade. Versi Filament terakhir ada di commit `1aea28b`.
@@ -26,9 +56,9 @@ Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROA
 - Masalah: setelah Livewire dihapus, halaman depan error karena view lama masih tersimpan. Solusi: `php artisan view:clear`.
 - Diperiksa di browser (Edge) sebagai admin, termasuk ukuran HP. Pengujian: 117 lulus.
 
-## Rabu 23 Des 2026: penyederhanaan peran dan pencegahan kecurangan
+### Rabu 23 Des 2026: penyederhanaan peran dan pencegahan kecurangan
 
-Keputusan dan alasannya ada di [ALUR.md](ALUR.md). PANDUAN sudah disesuaikan.
+Keputusan dan alasannya ada di ALUR.md. PANDUAN sudah disesuaikan.
 
 - Peran verifikator, bendahara, dan pencatat digabung menjadi `panitia`. Akun lama diubah otomatis oleh migrasi.
 - Penyetuju tidak bisa membayar pengajuan yang sama, termasuk admin.
@@ -38,7 +68,7 @@ Keputusan dan alasannya ada di [ALUR.md](ALUR.md). PANDUAN sudah disesuaikan.
 - Peserta tetap tanpa login.
 - Pengujian: 113 lulus.
 
-## Rabu 23 Des 2026: Fase 2, Tahap 4 (hak akses, pengaturan, akun, kelompok)
+### Rabu 23 Des 2026: Fase 2, Tahap 4 (hak akses, pengaturan, akun, kelompok)
 
 - Panel `/panitia` mendapat halaman Pengaturan, Akun panitia, dan Kelompok, semuanya hanya untuk admin. Hak akses seluruh tabel peran ada di `app/Policies`.
 - Kelompok: tempel daftar nama dengan pratinjau, salin tautan, ganti tautan, unduh daftar tautan (xlsx, sel teks).
@@ -48,12 +78,12 @@ Keputusan dan alasannya ada di [ALUR.md](ALUR.md). PANDUAN sudah disesuaikan.
 - Diperiksa di browser (Edge) sebagai admin: login, Kelompok, pratinjau impor, dan Pengaturan.
 - Tautan kelompok `/k/{token}` masih 404 sampai Tahap 5.
 
-## Rabu 23 Des 2026: vendor dipindah ke volume Docker
+### Rabu 23 Des 2026: vendor dipindah ke volume Docker
 
 - Halaman panel butuh sekitar 10 detik karena PHP membaca ribuan file dari drive Windows. `vendor` dipindah ke volume Docker `vendor` (`compose.yaml`, `Dockerfile`). Halaman login menjadi sekitar 0,3 detik.
 - Akibatnya `compose.yaml` dan `Dockerfile` berbeda dari PANDUAN Bagian B, dan folder `vendor` di Windows tidak lagi diperbarui.
 
-## Selasa 22 Des 2026: Fase 2, Tahap 3 (logika uang dan status)
+### Selasa 22 Des 2026: Fase 2, Tahap 3 (logika uang dan status)
 
 - Membuat 11 kelas aksi di `app/Actions`, rumus nominal (`App\Support\Reimbursement`), terbilang (`App\Support\Terbilang`), dan hak akses aksi (`SubmissionPolicy`).
 - Pelanggaran aturan melempar `ActionNotAllowed` dengan pesan yang siap ditampilkan ke pengguna.
@@ -61,19 +91,19 @@ Keputusan dan alasannya ada di [ALUR.md](ALUR.md). PANDUAN sudah disesuaikan.
 - Uji serentak (6 proses sungguhan, manual di `reimburse_test`): satu pembayaran, satu pemroses, satu pengajuan per kelompok, dan nomor bukti tidak kembar.
 - Tafsiran aturan: batas pengambilan berlaku untuk tunai dan transfer; proses bayar yang lewat 15 menit dianggap berhenti; hanya pemrosesnya yang bisa menekan Batal; jika metode "keduanya", bendahara boleh membayar tunai walau kelompok mengisi rekening.
 
-## Selasa 22 Des 2026: warna dan font dasar
+### Selasa 22 Des 2026: warna dan font dasar
 
 - Panel panitia memakai biru `#093697`, kuning `#ECCA2E`, dan Poppins. Mode gelap dimatikan karena DESIGN.md hanya punya palet terang.
 - Warna dan font didaftarkan di `resources/css/app.css` untuk halaman kelompok (Tahap 5).
 - File Poppins 400, 500, dan 600 beserta lisensi OFL disimpan di `public/fonts/poppins`.
 
-## Selasa 22 Des 2026: perbaikan tampilan panel tanpa CSS
+### Selasa 22 Des 2026: perbaikan tampilan panel tanpa CSS
 
 - Gejala: `/panitia/login` tampil sebagai HTML polos karena semua CSS dan JS Filament 404.
 - Penyebab: `filament:install` di Tahap 1 terhenti karena error izin `.gitignore`, sehingga aset tidak tersalin ke `public/`. Pemeriksaan Tahap 1 hanya melihat status halaman, bukan asetnya.
 - Solusi: `docker compose exec app php artisan filament:assets`, dan aset hasil salinan dimasukkan ke `.gitignore`. Di komputer lain aset tersalin otomatis saat `composer install`.
 
-## Selasa 22 Des 2026: Fase 1, Tahap 2 (database dan data contoh)
+### Selasa 22 Des 2026: Fase 1, Tahap 2 (database dan data contoh)
 
 - Membuat enum, migrasi, model, relasi, dan factory sesuai skema PANDUAN. `no_rekening` terenkripsi.
 - `status`, `nominal_disetujui`, serta kolom persetujuan dan proses bayar tidak bisa diisi massal. Riwayat (`activity_logs`) menolak diubah atau dihapus lewat model.
@@ -82,18 +112,18 @@ Keputusan dan alasannya ada di [ALUR.md](ALUR.md). PANDUAN sudah disesuaikan.
 - Bug yang ditemukan pengujian: pembayaran transfer contoh menempel ke pengajuan lain karena state factory `transfer()` menimpa `for()`. Diperbaiki dengan mengisi `submission_id` langsung.
 - Metode pilihan kelompok tidak punya kolom sendiri di skema. Pengajuan yang berisi data rekening dianggap memilih transfer.
 
-## Selasa 22 Des 2026: rencana tes lewat Tailscale
+### Selasa 22 Des 2026: rencana tes lewat Tailscale
 
-- Pengembangan di Docker (Windows), tes di laptop Linux lewat Tailscale. Langkahnya ditulis di [README.md](README.md). Build produksi dan langkah ini belum pernah dicoba.
+- Pengembangan di Docker (Windows), tes di laptop Linux lewat Tailscale. Langkahnya ditulis di README.md. Build produksi dan langkah ini belum pernah dicoba.
 
-## Selasa 22 Des 2026: arahan desain
+### Selasa 22 Des 2026: arahan desain
 
-- Menetapkan warna utama `#093697`, warna kedua `#ECCA2E`, dan font Poppins. Aturan pemakaiannya ada di [DESIGN.md](DESIGN.md). Belum diterapkan ke kode.
+- Menetapkan warna utama `#093697`, warna kedua `#ECCA2E`, dan font Poppins. Aturan pemakaiannya ada di DESIGN.md. Belum diterapkan ke kode.
 
-## Selasa 22 Des 2026: Fase 1, Tahap 1 (siapkan proyek)
+### Selasa 22 Des 2026: Fase 1, Tahap 1 (siapkan proyek)
 
 Dikerjakan:
-- Membuat [ROADMAP.md](ROADMAP.md): 7 fase, target semua fitur bisa dites Senin 28 Des 2026.
+- Membuat ROADMAP.md: 7 fase, target semua fitur bisa dites Senin 28 Des 2026.
 - Membuat proyek Laravel 13 dan memindahkannya ke folder utama.
 - Membuat file Docker dari PANDUAN Bagian B: `Dockerfile`, `compose.yaml`, `compose.prod.yaml`, `docker/php.ini`, `docker/Caddyfile`, `docker/mysql/01-database-test.sql`, `.dockerignore`, `.env.example`, `.env.production.example`.
 - `phpunit.xml` memakai MySQL `reimburse_test` (force) supaya pengujian tidak menyentuh database utama.

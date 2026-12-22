@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-/** Tabel perpindahan status dan tabel peran di PANDUAN.md, diuji untuk semua kombinasi. */
+/** Tabel perpindahan status dan tabel peran di Rule.md, diuji untuk semua kombinasi. */
 class TransitionTest extends TestCase
 {
     use RefreshDatabase;

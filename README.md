@@ -8,11 +8,12 @@ Dokumen proyek:
 
 | File | Isi |
 | --- | --- |
-| [PANDUAN.md](PANDUAN.md) | Aturan bisnis, skema data, prompt per tahap, pemasangan server |
-| [ALUR.md](ALUR.md) | Alur reimburse, peran, dan pencegahan kecurangan |
-| [DESIGN.md](DESIGN.md) | Warna dan font |
-| [ROADMAP.md](ROADMAP.md) | Fase dan jadwal (target tes menyeluruh Senin 28 Des 2026) |
-| [HISTORY.md](HISTORY.md) | Riwayat pengerjaan |
+| [PRD.md](PRD.md) | Tujuan, alur, halaman, isi formulir, tanda terima, template pesan |
+| [Architecture.md](Architecture.md) | Teknologi, susunan kode, skema data |
+| [Rule.md](Rule.md) | Aturan uang, status, peran, keamanan, cara kerja |
+| [Phases.md](Phases.md) | Fase, jadwal, dan prompt tahap berikutnya |
+| [Design.md](Design.md) | Warna dan font |
+| [Memory.md](Memory.md) | Keadaan sekarang, keputusan, riwayat |
 
 ## Susunan kode
 

@@ -67,3 +67,16 @@ Poppins, dengan cadangan `ui-sans-serif, system-ui, sans-serif`.
 - Bentuk yang berulang ada di kelas `tombol`, `kartu`, `isian`, dan `tautan`, serta komponen di `resources/views/components`.
 - Warna label status ada di `SubmissionStatus::classes()`.
 - Tanda terima: hitam di atas putih supaya jelas di printer hitam putih. Biru hanya untuk judul.
+
+## Spacing & Radius
+- **Base grid:** `4px` (gunakan kelipatan `4px` / `8px`: `8px`, `16px`, `24px`, `32px`).
+- **Border radius:**
+  - Tombol & input: `8px`
+  - Card & modal: `12px`–`16px`
+  - Pill / badge: `9999px`
+
+## Component & UX Standards
+- **Buttons:** Tinggi minimal `40px`–`44px` agar nyaman disentuh, wajib punya state `hover`, `focus-visible`, `disabled`, dan `loading`.
+- **Forms & Inputs:** Selalu sertakan `<label>` yang jelas, pesan error spesifik di bawah field, dan validasi yang tidak memblokir sebelum user selesai mengetik.
+- **States:** Setiap halaman/fitur data wajib menangani `loading`, `empty`, `error`, dan `success`.
+- **Responsive:** Mobile-first; hindari overflow horizontal di layar kecil.

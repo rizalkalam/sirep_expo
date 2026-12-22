@@ -4,7 +4,7 @@
 @source '../../app/Enums';
 
 
-/* Acuan: DESIGN.md. Font Poppins dimuat dari public/fonts/poppins/index.css. */
+/* Acuan: Design.md. Font Poppins dimuat dari public/fonts/poppins/index.css. */
 @theme {
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';

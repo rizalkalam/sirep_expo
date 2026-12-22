@@ -1,0 +1,88 @@
+# Phases: seluruh fitur bisa dites Senin 28 Des 2026
+
+Satu tahap = satu commit Git.
+
+| Fase | Tanggal | Tahap | Hasil yang bisa dites | Status |
+| --- | --- | --- | --- | --- |
+| 1. Fondasi | Selasa 22 Des | 1 + 2 | Website, /panitia, phpMyAdmin hidup. `migrate:fresh --seed` berhasil, data contoh ada | Selesai |
+| 2. Inti aturan | Rabu 23 Des | 3 + 4 | Semua pengujian logika uang/status lulus. Login admin dan panitia, Pengaturan, impor kelompok dan perwakilan, tautan kelompok | Selesai |
+| 3. Pengajuan | Kamis 24 Des | 5 + 6 | Kelompok mengisi formulir dari HP. Panitia menyetujui, merevisi, menolak | Tahap 5 selesai |
+| 4. Pembayaran | Jumat 25 Des | 7 | Proses bayar tunai/transfer, anti dobel bayar, tanda terima cetak | Belum |
+| 5. Pelengkap | Sabtu 26 Des | 8 + 9 | Pesan WhatsApp, sanggahan, dasbor, tutup kas, ekspor Excel | Belum |
+| 6. Pengerasan dan server | Minggu 27 Des | 10 + pemasangan server di README | Audit kode, perbaikan, pasang di VPS, HTTPS, cadangan | Belum |
+| 7. Uji menyeluruh | Senin 28 Des | simulasi | Tiga kelompok (tunai, transfer, ditolak lalu sanggah), angka dasbor = Excel = hitungan manual, data percobaan dibersihkan | Belum |
+
+## Aturan jadwal
+
+- Fase 1 dan 2 tidak boleh geser. Fase 3 sampai 5 adalah inti; jika terlambat, potong dari fase 5 dulu (pesan, ekspor), bukan dari pembayaran.
+- Jika hari Sabtu belum selesai, kerjakan tahap 1 sampai 7, lalu lompat ke tahap 10 dan pemasangan server di README, dan tahap 8 sampai 9 menyusul.
+- Setiap akhir fase: `docker compose exec app php artisan test` dan `vendor/bin/pint` harus bersih sebelum commit.
+- Senin hanya untuk menguji dan memperbaiki bug, tidak ada fitur baru.
+
+## Prompt tahap berikutnya
+
+Prompt tahap 1 sampai 5 yang sudah selesai ada di riwayat Git (`git show 958760e:PANDUAN.md`).
+
+### Tahap 6. Pemeriksaan panitia
+
+```text
+Baca Rule.md, PRD.md, dan Architecture.md, lalu kerjakan tahap 6: daftar dan detail pengajuan di panel.
+Daftar bisa dicari dan disaring menurut status. Detail menampilkan foto nota dan poster yang bisa diperbesar, data pengajuan, dan riwayat.
+Tombol Setujui meminta biaya tidak diganti dan langsung menampilkan nominal hasil hitungan sebelum dikonfirmasi.
+Tombol Minta revisi, Tolak, Batalkan persetujuan, dan Buka kembali wajib meminta alasan.
+Tampilkan peringatan dan tautan jika nota_hash atau nomor_nota sama dengan pengajuan lain (Submission::suspectedDuplicates()). Semua tombol memanggil kelas aksi.
+```
+
+Cek: setujui satu pengajuan, minta revisi satu, dan tolak satu. Riwayat ketiganya harus lengkap.
+
+### Tahap 7. Pembayaran dan tanda terima
+
+```text
+Baca Rule.md, PRD.md, dan Architecture.md, lalu kerjakan tahap 7: proses bayar dan tanda terima.
+Ikuti alur Proses bayar lalu Konfirmasi. Tampilkan status besar yang jelas: BOLEH DIBAYAR, SEDANG DIPROSES oleh siapa, atau SUDAH DIBAYAR beserta waktu dan pengambilnya.
+Untuk tunai, tampilkan daftar periksa: cocokkan KTM, terima nota asli, beri tanda SUDAH DIREIMBURSE, hitung uang bersama, tanda tangan dua rangkap. Untuk transfer, nota asli juga wajib diterima dan dicap.
+Jika pengguna adalah penyetujunya, tampilkan bahwa pembayaran harus dilakukan panitia lain.
+Unggahan bukti harus bisa langsung memakai kamera HP.
+Buat halaman cetak tanda terima sesuai bagian "Tanda terima" di PRD.md, dua rangkap di satu halaman A4, memakai CSS cetak browser tanpa paket PDF. Tanda terima bisa dicetak sebelum konfirmasi, tetapi hanya untuk pengajuan yang disetujui.
+Admin bisa membatalkan pencatatan dengan alasan.
+```
+
+Cek: buka pengajuan yang sama di dua browser dengan dua akun, lalu coba bayar dari keduanya. Hanya satu yang boleh berhasil.
+
+### Tahap 8. Pesan dan sanggahan
+
+```text
+Baca Rule.md, PRD.md, dan Architecture.md, lalu kerjakan tahap 8: pesan WhatsApp dan sanggahan.
+Buat empat pesan dari bagian "Template pesan" di PRD.md dengan data terisi otomatis. Sediakan tombol salin untuk grup dan tombol wa.me untuk nomor perwakilan. Ubah awalan 08 menjadi 628.
+Tampilkan peringatan jika ada data pesan yang belum diisi di Pengaturan.
+Kelompok bisa mengirim sanggahan dari tautannya sampai batas sanggahan, dan panitia atau admin membalas dari panel. Balasan muncul di halaman kelompok.
+```
+
+### Tahap 9. Rekap, tutup kas, dan ekspor
+
+```text
+Baca Rule.md, PRD.md, dan Architecture.md, lalu kerjakan tahap 9: dasbor, tutup kas, dan ekspor.
+Dasbor: jumlah dan nominal per status, kelompok yang belum mengajukan, total tunai, total transfer, disetujui tetapi belum dibayar, dan kas seharusnya (kas awal dikurangi total tunai).
+Tutup kas harian: bandingkan kas dan jumlah tanda terima secara kumulatif sampai hari itu. Selisih selain nol wajib diberi catatan.
+Ekspor Excel dengan openspout untuk admin dan panitia.
+Tulis pengujian yang mencocokkan angka dasbor, tutup kas, dan ekspor dari data yang sama.
+```
+
+### Tahap 10. Pemeriksaan akhir
+
+```text
+Baca Rule.md, PRD.md, dan Architecture.md, lalu kerjakan tahap 10: periksa seluruh kode sebelum dipasang di server. Jangan menambah fitur.
+Cari: akses file tanpa izin, aksi yang hanya dijaga dengan menyembunyikan tombol, perubahan status di luar kelas aksi, nominal dari browser, data pribadi di log, query berulang, dan pengujian yang kurang.
+Laporkan temuan dari yang paling berbahaya, perbaiki, lalu jalankan semua pengujian.
+```
+
+Lalu simulasikan tiga kelompok sendiri: satu tunai, satu transfer, dan satu ditolak lalu menyanggah. Pastikan angka di dasbor dan Excel cocok dengan hitungan manual.
+
+### Jika AI mulai melenceng
+
+```text
+Berhenti menambah kode. Bandingkan perubahan sejak commit terakhir dengan Rule.md dan PRD.md.
+Sebutkan apa yang di luar tahap ini, apa yang melanggar aturan, dan perbaikan terkecil yang dibutuhkan.
+```
+
+Untuk memperbaiki bug, tulis langkah kejadiannya, hasil yang muncul, hasil yang seharusnya, dan pesan error lengkap. Minta AI membuat pengujian yang gagal lebih dulu.
