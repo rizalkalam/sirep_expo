@@ -2,6 +2,14 @@
 
 Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROADMAP.md), aturan di [PANDUAN.md](PANDUAN.md). Tambahkan entri baru setiap selesai satu pekerjaan: tanggal, apa yang dikerjakan, masalah, dan cara mengatasinya.
 
+## Selasa 22 Des 2026: Fase 2, Tahap 3 (logika uang dan status)
+
+- Membuat 11 kelas aksi di `app/Actions`, rumus nominal (`App\Support\Reimbursement`), terbilang (`App\Support\Terbilang`), dan hak akses aksi (`SubmissionPolicy`).
+- Pelanggaran aturan melempar `ActionNotAllowed` dengan pesan yang siap ditampilkan ke pengguna.
+- Pengujian: 95 lulus, termasuk semua kombinasi aksi dengan status dan aksi dengan peran.
+- Uji serentak (6 proses sungguhan, manual di `reimburse_test`): satu pembayaran, satu pemroses, satu pengajuan per kelompok, dan nomor bukti tidak kembar.
+- Tafsiran aturan: batas pengambilan berlaku untuk tunai dan transfer; proses bayar yang lewat 15 menit dianggap berhenti; hanya pemrosesnya yang bisa menekan Batal; jika metode "keduanya", bendahara boleh membayar tunai walau kelompok mengisi rekening.
+
 ## Selasa 22 Des 2026: warna dan font dasar
 
 - Panel panitia memakai biru `#093697`, kuning `#ECCA2E`, dan Poppins. Mode gelap dimatikan karena DESIGN.md hanya punya palet terang.

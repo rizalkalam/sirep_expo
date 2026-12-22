@@ -32,6 +32,18 @@ class Setting extends Model
         return self::query()->firstOrCreate(['id' => 1]);
     }
 
+    /** Mengunci baris pengaturan. Panggil hanya di dalam transaksi, setelah current(). */
+    public static function locked(): self
+    {
+        return self::query()->lockForUpdate()->findOrFail(1);
+    }
+
+    /** Batas berlaku sampai akhir hari. Batas yang belum diisi dianggap belum lewat. */
+    public function isPast(string $column): bool
+    {
+        return $this->{$column} !== null && now()->gt($this->{$column}->copy()->endOfDay());
+    }
+
     /**
      * @return array<string, string>
      */
