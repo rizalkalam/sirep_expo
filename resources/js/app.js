@@ -16,6 +16,19 @@ document.addEventListener('click', async (event) => {
     setTimeout(() => (button.textContent = label), 1500);
 });
 
+// Foto terlalu besar ditolak sebelum diunggah, supaya tidak menunggu lama lalu gagal.
+document.addEventListener('change', (event) => {
+    const input = event.target.closest('input[type=file][data-maks]');
+
+    if (!input) {
+        return;
+    }
+
+    const tooBig = input.files[0]?.size > Number(input.dataset.maks);
+    input.setCustomValidity(tooBig ? 'Ukuran file maksimal 10 MB.' : '');
+    input.reportValidity();
+});
+
 async function copy(text) {
     // Clipboard API hanya tersedia di HTTPS dan localhost.
     if (navigator.clipboard) {

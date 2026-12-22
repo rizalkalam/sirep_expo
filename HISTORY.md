@@ -2,6 +2,19 @@
 
 Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROADMAP.md), aturan di [PANDUAN.md](PANDUAN.md). Tambahkan entri baru setiap selesai satu pekerjaan: tanggal, apa yang dikerjakan, masalah, dan cara mengatasinya.
 
+## Rabu 23 Des 2026: Fase 3, Tahap 5 (beranda dan halaman kelompok)
+
+- Beranda `/` berisi aturan, plafon, jadwal, tempat, dan kontak dari Pengaturan.
+- Halaman `/k/{token}`: formulir pengajuan, status, alasan revisi atau penolakan, jadwal pengambilan, kirim ulang, dan bukti bayar. Status hanya diubah lewat `SubmitClaim` dan `ResubmitClaim`.
+- File bukti dibuka lewat `/k/{token}/berkas/{nota|poster|bukti}`, hanya milik kelompok itu. Halaman bertoken memakai `noindex`, `no-referrer`, dan `no-store`.
+- Batas permintaan: 60 per menit per tautan, dan 600 per menit per IP.
+- Nominal boleh ditulis `85000` atau `85.000`. Koma dan desimal ditolak.
+- Teks aturan di `resources/views/components/aturan.blade.php` disusun dari PANDUAN dan ALUR. Panitia perlu memeriksanya.
+- Sanggahan belum ada (Tahap 8).
+- Masalah: `ExampleTest` tanpa `RefreshDatabase` meninggalkan baris Pengaturan di database uji setelah beranda membacanya. Solusi: tambahkan trait itu.
+- Pengujian: 147 lulus. Belum dicoba dari HP dengan foto asli.
+- Belum ditangani: log akses Apache mencatat alamat lengkap, termasuk token kelompok. Diperiksa di Tahap 10.
+
 ## Rabu 23 Des 2026: panel diganti dari Filament ke Blade dan Turbo
 
 - Alasan: pemilik proyek menguasai Laravel MVC dan Blade, dan akan merawat kodenya sendiri. Diganti sebelum Tahap 6 selagi baru ada tiga halaman panel.

@@ -1,0 +1,28 @@
+@php($belum = 'Belum diumumkan')
+
+<x-layouts.publik title="Aturan reimburse">
+    <h1 class="text-2xl font-semibold lg:text-3xl">Reimburse cetak poster A1</h1>
+
+    <p class="rounded-lg bg-utama-muda px-4 py-3 text-sm">
+        Pengajuan dilakukan lewat tautan khusus yang dikirim panitia ke setiap kelompok. Belum menerima tautan? Hubungi panitia.
+    </p>
+
+    <section class="kartu p-5">
+        <h2 class="mb-3 text-lg font-semibold">Aturan</h2>
+        <x-aturan :setting="$setting" />
+    </section>
+
+    <section class="kartu p-5">
+        <h2 class="mb-1 text-lg font-semibold">Jadwal dan tempat</h2>
+        <dl class="divide-y divide-slate-200 text-sm">
+            <x-rincian label="Plafon per kelompok">{{ $setting->plafon > 0 ? App\Support\Rupiah::format($setting->plafon) : $belum }}</x-rincian>
+            <x-rincian label="Metode bayar">{{ $setting->metode_bayar === App\Enums\PaymentMethodOption::Keduanya ? 'Tunai atau transfer' : $setting->metode_bayar->label() }}</x-rincian>
+            <x-rincian label="Batas pengajuan">{{ $setting->batas_pengajuan?->format('d/m/Y') ?? $belum }}</x-rincian>
+            <x-rincian label="Jadwal pengambilan"><span class="whitespace-pre-line">{{ $setting->jadwal_pengambilan ?? $belum }}</span></x-rincian>
+            <x-rincian label="Tempat">{{ $setting->tempat_pengambilan ?? $belum }}</x-rincian>
+            <x-rincian label="Batas pengambilan">{{ $setting->batas_pengambilan?->format('d/m/Y') ?? $belum }}</x-rincian>
+            <x-rincian label="Batas sanggahan">{{ $setting->batas_sanggahan?->format('d/m/Y') ?? $belum }}</x-rincian>
+            <x-rincian label="Kontak panitia">{{ $setting->kontak ?? $belum }}</x-rincian>
+        </dl>
+    </section>
+</x-layouts.publik>

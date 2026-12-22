@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\KelompokController;
 use App\Http\Controllers\Panitia\DashboardController;
 use App\Http\Controllers\Panitia\GroupController;
 use App\Http\Controllers\Panitia\GroupImportController;
@@ -8,14 +9,21 @@ use App\Http\Controllers\Panitia\GroupTokenController;
 use App\Http\Controllers\Panitia\LoginController;
 use App\Http\Controllers\Panitia\SettingController;
 use App\Http\Controllers\Panitia\UserController;
+use App\Http\Middleware\PrivateGroupPage;
 use App\Models\Group;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', fn () => view('beranda', ['setting' => Setting::current()]))->name('beranda');
+
+Route::controller(KelompokController::class)->prefix('k/{group:token}')->name('kelompok.')
+    ->middleware([PrivateGroupPage::class, 'throttle:kelompok'])->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('/', 'store')->name('store');
+        Route::put('/', 'update')->name('update');
+        Route::get('berkas/{jenis}', 'file')->name('berkas')->whereIn('jenis', ['nota', 'poster', 'bukti']);
+    });
 
 Route::prefix('panitia')->name('panitia.')->group(function () {
     Route::middleware('guest')->group(function () {

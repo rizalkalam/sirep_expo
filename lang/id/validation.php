@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'accepted' => ':Attribute harus dicentang.',
+    'before_or_equal' => ':Attribute tidak boleh setelah :date.',
+    'custom' => [
+        'tanggal_cetak' => ['before_or_equal' => 'Tanggal cetak tidak boleh setelah hari ini.'],
+    ],
     'between' => [
         'numeric' => ':Attribute harus antara :min dan :max.',
     ],
@@ -25,12 +30,26 @@ return [
         'string' => ':Attribute minimal :min karakter.',
     ],
     'numeric' => ':Attribute harus berupa angka.',
+    'regex' => ':Attribute tidak sesuai format.',
     'required' => ':Attribute wajib diisi.',
     'string' => ':Attribute harus berupa teks.',
     'unique' => ':Attribute sudah dipakai.',
     'uploaded' => ':Attribute gagal diunggah.',
     'attributes' => [
+        'bank' => 'nama bank atau e-wallet',
         'daftar' => 'daftar kelompok',
+        'judul_poster' => 'judul poster',
+        'metode' => 'metode penerimaan',
+        'nominal_nota' => 'nominal pada nota',
+        'nomor_nota' => 'nomor nota',
+        'no_rekening' => 'nomor rekening',
+        'nota' => 'foto nota',
+        'pemilik_rekening' => 'nama pemilik rekening',
+        'percetakan' => 'nama percetakan',
+        'poster' => 'foto poster',
+        'setuju_aturan' => 'persetujuan aturan',
+        'tanggal_cetak' => 'tanggal cetak',
+        'whatsapp' => 'nomor WhatsApp',
         'is_active' => 'status akun',
         'metode_bayar' => 'metode bayar',
         'name' => 'nama',

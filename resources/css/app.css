@@ -64,6 +64,11 @@
     }
 }
 
+/* Data rekening hanya tampil saat transfer dipilih. */
+form:has([name='metode']):not(:has([name='metode'][value='transfer']:checked)) [data-rekening] {
+    display: none;
+}
+
 .turbo-progress-bar {
     background-color: var(--color-kedua);
 }
