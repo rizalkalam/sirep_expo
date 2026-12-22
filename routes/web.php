@@ -8,10 +8,12 @@ use App\Http\Controllers\Panitia\GroupLinkController;
 use App\Http\Controllers\Panitia\GroupTokenController;
 use App\Http\Controllers\Panitia\LoginController;
 use App\Http\Controllers\Panitia\SettingController;
+use App\Http\Controllers\Panitia\SubmissionController;
 use App\Http\Controllers\Panitia\UserController;
 use App\Http\Middleware\PrivateGroupPage;
 use App\Models\Group;
 use App\Models\Setting;
+use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +36,17 @@ Route::prefix('panitia')->name('panitia.')->group(function () {
     Route::middleware(['auth', 'auth.session', 'aktif'])->group(function () {
         Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
         Route::get('/', DashboardController::class)->name('dasbor');
+
+        Route::controller(SubmissionController::class)->prefix('pengajuan')->name('pengajuan.')->group(function () {
+            Route::get('/', 'index')->name('index')->can('viewAny', Submission::class);
+            Route::get('{submission}', 'show')->name('show')->can('view', 'submission');
+            Route::get('{submission}/berkas/{jenis}', 'file')->name('berkas')->can('view', 'submission')->whereIn('jenis', ['nota', 'poster']);
+            Route::post('{submission}/setujui', 'approve')->name('setujui')->can('review', 'submission');
+            Route::post('{submission}/minta-revisi', 'revise')->name('minta-revisi')->can('review', 'submission');
+            Route::post('{submission}/tolak', 'reject')->name('tolak')->can('review', 'submission');
+            Route::post('{submission}/batalkan-persetujuan', 'cancelApproval')->name('batalkan-persetujuan')->can('review', 'submission');
+            Route::post('{submission}/buka-kembali', 'reopen')->name('buka-kembali')->can('review', 'submission');
+        });
 
         Route::controller(SettingController::class)->prefix('pengaturan')->name('pengaturan.')->can('update', Setting::class)->group(function () {
             Route::get('/', 'edit')->name('edit');

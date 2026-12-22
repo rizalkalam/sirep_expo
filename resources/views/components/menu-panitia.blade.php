@@ -1,5 +1,8 @@
 @php
-    $items = [['panitia.dasbor', 'panitia.dasbor', 'Dasbor', true]];
+    $items = [
+        ['panitia.dasbor', 'panitia.dasbor', 'Dasbor', true],
+        ['panitia.pengajuan.index', 'panitia.pengajuan.*', 'Pengajuan', auth()->user()->can('viewAny', App\Models\Submission::class)],
+    ];
 
     foreach ([
         ['panitia.kelompok.index', 'panitia.kelompok.*', 'Kelompok', auth()->user()->can('viewAny', App\Models\Group::class)],

@@ -4,8 +4,8 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 
 ## Keadaan sekarang
 
-- Selesai: Tahap 1 sampai 5. Berikutnya: Tahap 6, pemeriksaan panitia ([Phases.md](Phases.md)).
-- Pengujian terakhir: 147 lulus.
+- Selesai: Tahap 1 sampai 6. Berikutnya: Tahap 7, pembayaran dan tanda terima ([Phases.md](Phases.md)).
+- Pengujian terakhir: 151 lulus.
 
 Belum beres:
 
@@ -26,6 +26,14 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Rabu 23 Des 2026: Fase 3, Tahap 6 (pemeriksaan panitia)
+
+- Menambahkan daftar pengajuan dengan pencarian dan filter status.
+- Menambahkan detail pengajuan, foto nota dan poster privat, data pengajuan, peringatan nota sama, serta riwayat.
+- Menambahkan Setujui dengan hitungan preview dan biaya tidak diganti, Minta revisi, Tolak, Batalkan persetujuan, dan Buka kembali melalui kelas aksi.
+- Semua route pemeriksaan dilindungi Policy; semua perubahan status memakai kelas aksi dan riwayat.
+- Pengujian: 151 lulus. Pint bersih.
 
 ### Rabu 23 Des 2026: dokumen disusun ulang
 

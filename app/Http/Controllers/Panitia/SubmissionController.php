@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Http\Controllers\Panitia;
+
+use App\Actions\ApproveClaim;
+use App\Actions\CancelApproval;
+use App\Actions\RejectClaim;
+use App\Actions\ReopenRejectedClaim;
+use App\Actions\RequestRevision;
+use App\Enums\SubmissionStatus;
+use App\Exceptions\ActionNotAllowed;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\SubmissionReviewRequest;
+use App\Models\Setting;
+use App\Models\Submission;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class SubmissionController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $search = trim($request->string('cari')->value());
+        $status = $request->string('status')->value();
+        $validStatus = collect(SubmissionStatus::cases())->first(fn (SubmissionStatus $item): bool => $item->value === $status);
+
+        return view('panitia.pengajuan.index', [
+            'submissions' => Submission::query()
+                ->with('group')
+                ->when($validStatus, fn (Builder $query) => $query->where('status', $validStatus))
+                ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                    ->whereAny(['no_bukti', 'judul_poster', 'perwakilan_nama', 'perwakilan_nim', 'nomor_nota'], 'like', '%'.addcslashes($search, '%_\\').'%')
+                    ->orWhereHas('group', fn (Builder $group) => $group->whereAny(
+                        ['nama', 'perwakilan_nama', 'perwakilan_nim'],
+                        'like',
+                        '%'.addcslashes($search, '%_\\').'%',
+                    ))))
+                ->latest('id')
+                ->paginate(25)
+                ->withQueryString(),
+            'statuses' => SubmissionStatus::cases(),
+            'search' => $search,
+            'status' => $validStatus?->value,
+        ]);
+    }
+
+    public function show(Submission $submission): View
+    {
+        $submission->load([
+            'group',
+            'approver',
+            'processor',
+            'payment',
+            'activityLogs' => fn ($query) => $query->with('user')->latest('id'),
+        ]);
+
+        return view('panitia.pengajuan.show', [
+            'submission' => $submission,
+            'duplicates' => $submission->suspectedDuplicates()->with('group')->get(),
+            'setting' => Setting::current(),
+        ]);
+    }
+
+    public function file(Submission $submission, string $jenis): StreamedResponse
+    {
+        $path = match ($jenis) {
+            'nota' => $submission->nota_path,
+            'poster' => $submission->poster_path,
+        };
+
+        abort_unless($path !== null && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, "{$submission->no_bukti}-{$jenis}.".pathinfo($path, PATHINFO_EXTENSION), [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function approve(SubmissionReviewRequest $request, Submission $submission, ApproveClaim $action): RedirectResponse
+    {
+        return $this->review($request, $submission, fn () => $action->handle(
+            $submission,
+            $request->user(),
+            $request->nonClaimCost(),
+        ));
+    }
+
+    public function revise(SubmissionReviewRequest $request, Submission $submission, RequestRevision $action): RedirectResponse
+    {
+        return $this->review($request, $submission, fn () => $action->handle(
+            $submission,
+            $request->user(),
+            $request->reason(),
+        ));
+    }
+
+    public function reject(SubmissionReviewRequest $request, Submission $submission, RejectClaim $action): RedirectResponse
+    {
+        return $this->review($request, $submission, fn () => $action->handle(
+            $submission,
+            $request->user(),
+            $request->reason(),
+        ));
+    }
+
+    public function cancelApproval(SubmissionReviewRequest $request, Submission $submission, CancelApproval $action): RedirectResponse
+    {
+        return $this->review($request, $submission, fn () => $action->handle(
+            $submission,
+            $request->user(),
+            $request->reason(),
+        ));
+    }
+
+    public function reopen(SubmissionReviewRequest $request, Submission $submission, ReopenRejectedClaim $action): RedirectResponse
+    {
+        return $this->review($request, $submission, fn () => $action->handle(
+            $submission,
+            $request->user(),
+            $request->reason(),
+        ));
+    }
+
+    private function review(SubmissionReviewRequest $request, Submission $submission, callable $action): RedirectResponse
+    {
+        try {
+            $action();
+        } catch (ActionNotAllowed $exception) {
+            return redirect()->back()->withInput()->with('error', $exception->getMessage());
+        }
+
+        return redirect()->route('panitia.pengajuan.show', $submission)->with('success', 'Keputusan pengajuan disimpan.');
+    }
+}

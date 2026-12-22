@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\UpdateSettings;
+use App\Enums\SubmissionStatus;
 use App\Enums\UserRole;
 use App\Models\Group;
 use App\Models\Setting;
@@ -14,6 +15,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -272,6 +274,121 @@ class PanelTest extends TestCase
         $this->assertStringNotContainsString('<f>', $sheet);
 
         $this->actingAs(User::factory()->create())->get('/panitia/kelompok/tautan')->assertDownload('tautan-kelompok.xlsx');
+    }
+
+    public function test_daftar_dan_detail_pengajuan_bisa_dicari_dan_difilter(): void
+    {
+        $panitia = User::factory()->role(UserRole::Panitia)->create();
+        $alfa = Group::factory()->create(['nama' => 'Alfa']);
+        $beta = Group::factory()->create(['nama' => 'Beta']);
+        $submitted = Submission::factory()->create([
+            'group_id' => $alfa,
+            'no_bukti' => 'RB-001',
+            'judul_poster' => 'Poster Alfa',
+            'status' => SubmissionStatus::Diajukan,
+        ]);
+        Submission::factory()->create([
+            'group_id' => $beta,
+            'no_bukti' => 'RB-002',
+            'judul_poster' => 'Poster Beta',
+            'status' => SubmissionStatus::Ditolak,
+        ]);
+
+        $this->actingAs($panitia);
+        $this->get('/panitia/pengajuan?status=diajukan')->assertOk()->assertSee('Poster Alfa')->assertDontSee('Poster Beta');
+        $this->get('/panitia/pengajuan?cari=RB-002')->assertOk()->assertSee('Poster Beta')->assertDontSee('Poster Alfa');
+        $this->get("/panitia/pengajuan/{$submitted->id}")
+            ->assertOk()
+            ->assertSee('Poster Alfa')
+            ->assertSee('Riwayat');
+    }
+
+    public function test_detail_pengajuan_menampilkan_peringatan_notanya_sama(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('nota/one.jpg', 'nota');
+        Storage::disk('local')->put('poster/one.jpg', 'poster');
+
+        $first = Submission::factory()->create([
+            'nomor_nota' => 'INV-123',
+            'nota_hash' => hash('sha256', 'nota'),
+            'nota_path' => 'nota/one.jpg',
+            'poster_path' => 'poster/one.jpg',
+        ]);
+        $duplicate = Submission::factory()->create([
+            'nomor_nota' => 'INV-123',
+            'nota_hash' => hash('sha256', 'lain'),
+        ]);
+
+        $this->actingAs(User::factory()->role(UserRole::Panitia)->create())
+            ->get("/panitia/pengajuan/{$first->id}")
+            ->assertOk()
+            ->assertSee('Kemungkinan nota sama')
+            ->assertSee($duplicate->no_bukti);
+
+        $this->get("/panitia/pengajuan/{$first->id}/berkas/nota")
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function test_tiga_aksi_pemeriksaan_mengubah_status_dan_menyimpan_riwayat(): void
+    {
+        $panitia = User::factory()->role(UserRole::Panitia)->create();
+        Setting::factory()->create(['plafon' => 75000]);
+        $this->actingAs($panitia);
+
+        $approve = Submission::factory()->create(['nominal_nota' => 85000]);
+        $this->post("/panitia/pengajuan/{$approve->id}/setujui", ['biaya_tidak_diganti' => 15000])
+            ->assertRedirect("/panitia/pengajuan/{$approve->id}");
+        $approve->refresh();
+        $this->assertSame([SubmissionStatus::Disetujui, 70000, 15000], [
+            $approve->status,
+            $approve->nominal_disetujui,
+            $approve->biaya_tidak_diganti,
+        ]);
+        $this->assertSame('approve_claim', $approve->activityLogs()->latest('id')->first()->aksi);
+
+        $revision = Submission::factory()->create();
+        $this->post("/panitia/pengajuan/{$revision->id}/minta-revisi", ['alasan' => 'Foto nota buram'])
+            ->assertRedirect("/panitia/pengajuan/{$revision->id}");
+        $revision->refresh();
+        $this->assertSame(SubmissionStatus::PerluRevisi, $revision->status);
+        $this->assertSame('Foto nota buram', $revision->catatan);
+
+        $reject = Submission::factory()->create();
+        $this->post("/panitia/pengajuan/{$reject->id}/tolak", ['alasan' => 'Bukan cetak poster A1'])
+            ->assertRedirect("/panitia/pengajuan/{$reject->id}");
+        $reject->refresh();
+        $this->assertSame(SubmissionStatus::Ditolak, $reject->status);
+        $this->assertSame('Bukan cetak poster A1', $reject->catatan);
+
+        foreach ([
+            [$revision->id, '/minta-revisi', ['alasan' => '']],
+            [$reject->id, '/tolak', ['alasan' => '']],
+        ] as [$id, $action, $data]) {
+            $this->from("/panitia/pengajuan/{$id}")
+                ->post("/panitia/pengajuan/{$id}{$action}", $data)
+                ->assertRedirect("/panitia/pengajuan/{$id}")
+                ->assertSessionHasErrors();
+        }
+    }
+
+    public function test_batalkan_persetujuan_dan_buka_kembali_meminta_alasan(): void
+    {
+        $panitia = User::factory()->role(UserRole::Panitia)->create();
+        $this->actingAs($panitia);
+
+        $approved = Submission::factory()->disetujui()->create();
+        $this->post("/panitia/pengajuan/{$approved->id}/batalkan-persetujuan", ['alasan' => 'Salah hitung'])
+            ->assertRedirect("/panitia/pengajuan/{$approved->id}");
+        $approved->refresh();
+        $this->assertSame([SubmissionStatus::PerluRevisi, null], [$approved->status, $approved->nominal_disetujui]);
+
+        $rejected = Submission::factory()->ditolak()->create();
+        $this->post("/panitia/pengajuan/{$rejected->id}/buka-kembali", ['alasan' => 'Sanggahan diterima'])
+            ->assertRedirect("/panitia/pengajuan/{$rejected->id}");
+        $rejected->refresh();
+        $this->assertSame(SubmissionStatus::PerluRevisi, $rejected->status);
     }
 
     public function test_admin_mengelola_akun(): void
