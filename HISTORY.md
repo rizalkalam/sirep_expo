@@ -2,6 +2,11 @@
 
 Catatan setiap pengerjaan, terbaru di atas. Rencana fase ada di [ROADMAP.md](ROADMAP.md), aturan di [PANDUAN.md](PANDUAN.md). Tambahkan entri baru setiap selesai satu pekerjaan: tanggal, apa yang dikerjakan, masalah, dan cara mengatasinya.
 
+## Rabu 23 Des 2026: vendor dipindah ke volume Docker
+
+- Halaman panel butuh sekitar 10 detik karena PHP membaca ribuan file dari drive Windows. `vendor` dipindah ke volume Docker `vendor` (`compose.yaml`, `Dockerfile`). Halaman login menjadi sekitar 0,3 detik.
+- Akibatnya `compose.yaml` dan `Dockerfile` berbeda dari PANDUAN Bagian B, dan folder `vendor` di Windows tidak lagi diperbarui.
+
 ## Selasa 22 Des 2026: Fase 2, Tahap 3 (logika uang dan status)
 
 - Membuat 11 kelas aksi di `app/Actions`, rumus nominal (`App\Support\Reimbursement`), terbilang (`App\Support\Terbilang`), dan hak akses aksi (`SubmissionPolicy`).

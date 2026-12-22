@@ -12,6 +12,7 @@ RUN sed -i 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available
     && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf
 ARG APP_UID=1000
 RUN groupmod -o -g "$APP_UID" www-data && usermod -o -u "$APP_UID" www-data \
+    && mkdir -p /var/www/html/vendor \
     && chown -R www-data:www-data /var/www
 WORKDIR /var/www/html
 USER www-data

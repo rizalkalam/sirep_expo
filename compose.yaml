@@ -10,6 +10,8 @@ services:
       - "8000:8080"
     volumes:
       - .:/var/www/html
+      # vendor di volume Docker, karena membaca ribuan file dari drive Windows sangat lambat.
+      - vendor:/var/www/html/vendor
     depends_on:
       mysql:
         condition: service_healthy
@@ -22,6 +24,7 @@ services:
       HOME: /tmp
     volumes:
       - .:/app
+      - vendor:/app/vendor:ro
     command: sh -c "npm install && npm run build -- --watch"
     tty: true
 
@@ -54,3 +57,4 @@ services:
 
 volumes:
   mysql:
+  vendor:
