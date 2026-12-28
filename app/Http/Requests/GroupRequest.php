@@ -19,10 +19,15 @@ class GroupRequest extends FormRequest
         $group = $this->route('group');
 
         $rules = [
+            'mata_kuliah' => ['required', 'string', 'max:100'],
+            'kelas' => ['required', 'string', 'max:20'],
             'angkatan' => ['required', 'integer', 'between:2000,2099'],
             'nama' => [
                 'required', 'string', 'max:255',
-                Rule::unique('groups')->where('angkatan', $this->input('angkatan'))->ignore($group),
+                Rule::unique('groups')
+                    ->where('mata_kuliah', $this->input('mata_kuliah'))
+                    ->where('kelas', $this->input('kelas'))
+                    ->ignore($group),
             ],
         ];
 

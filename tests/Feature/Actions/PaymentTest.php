@@ -168,17 +168,34 @@ class PaymentTest extends TestCase
         $this->assertSame('Telat', $this->pay($this->cash('Telat'), $this->admin)->alasan_telat);
     }
 
-    public function test_penyetuju_tidak_bisa_membayar_termasuk_admin(): void
+    public function test_panitia_penyetuju_tidak_bisa_membayar(): void
     {
-        foreach ([$this->panitia, $this->admin] as $user) {
-            $this->submission->forceFill(['approved_by' => $user->id, 'processing_by' => null])->save();
-            $this->assertRejected(fn () => $this->start($user), 'menyetujui');
+        $this->submission->forceFill(['approved_by' => $this->panitia->id])->save();
+        $this->assertRejected(fn () => $this->start($this->panitia), 'menyetujui');
 
-            $this->submission->forceFill(['processing_by' => $user->id, 'processing_at' => now()])->save();
-            $this->assertRejected(fn () => $this->pay($this->cash(), $user), 'menyetujui');
-        }
+        $this->submission->forceFill(['processing_by' => $this->panitia->id, 'processing_at' => now()])->save();
+        $this->assertRejected(fn () => $this->pay($this->cash(), $this->panitia), 'menyetujui');
 
         $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_admin_penyetuju_boleh_membayar_dan_tercatat_di_riwayat(): void
+    {
+        $this->submission->forceFill(['approved_by' => $this->admin->id])->save();
+        $this->start($this->admin);
+        $this->pay($this->cash(), $this->admin);
+
+        $log = $this->submission->activityLogs()->latest('id')->first();
+        $this->assertSame($this->admin->id, $log->user_id);
+        $this->assertTrue($log->data['dibayar_penyetuju']);
+    }
+
+    public function test_pembayaran_oleh_orang_lain_tidak_ditandai_sebagai_penyetuju(): void
+    {
+        $this->start();
+        $this->pay($this->cash());
+
+        $this->assertArrayNotHasKey('dibayar_penyetuju', $this->submission->activityLogs()->latest('id')->first()->data);
     }
 
     public function test_nota_asli_wajib_untuk_tunai_dan_transfer(): void

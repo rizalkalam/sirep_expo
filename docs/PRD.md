@@ -19,15 +19,15 @@ Diputuskan Rabu 23 Des 2026. Sistem ini tidak bisa menjamin nol protes atau nol 
 | Admin (ketua) | Semua hak panitia, ditambah pengaturan, kelompok, akun, pembatalan pembayaran, dan pembayaran lewat batas waktu |
 
 - Satu akun untuk satu orang. Akun bersama membuat riwayat tidak bisa menunjukkan pelakunya.
-- Minimal harus ada dua orang, karena penyetuju tidak boleh membayar pengajuan yang sama. Aturan ini berlaku juga untuk admin.
+- Panitia tidak boleh membayar pengajuan yang ia setujui. Admin boleh, dan riwayat mencatat bahwa keduanya dilakukan orang yang sama (diputuskan 28 Des 2026). Sebaiknya tetap ada dua orang.
 - Peserta tidak perlu login. Akun tidak membuktikan keaslian nota atau siapa yang mengambil uang. Yang membuat reimburse resmi adalah nomor bukti, nota asli, KTM, dan tanda terima atau bukti transfer.
 
 ## Alur
 
-1. **Persiapan.** Admin mengisi pengaturan, lalu mendaftarkan kelompok beserta angkatan, nama perwakilan, dan NIM-nya. Satu kelompok berisi satu angkatan, dan nama kelompok cukup unik di angkatannya. Setiap kelompok dikirimi tautannya sendiri.
+1. **Persiapan.** Admin mengisi pengaturan, lalu mendaftarkan kelompok beserta mata kuliah, kelas, angkatan, nama perwakilan, dan NIM-nya. Satu kelompok berisi satu angkatan, dan nama kelompok cukup unik di dalam satu mata kuliah dan kelas. Reimburse dihitung per kelompok per mata kuliah, masing-masing dengan satu perwakilan; mahasiswa yang ikut dua mata kuliah terdaftar di dua kelompok. Maksimal diganti sama untuk semua mata kuliah. Setiap semester data dicadangkan lalu dimulai dari kosong. Setiap kelompok dikirimi tautannya sendiri.
 2. **Pengajuan.** Kelompok mencetak poster, lalu mengirim foto nota, nomor nota, foto poster, dan persetujuan aturan. Nama perwakilan tidak bisa diubah dari halaman ini.
 3. **Pemeriksaan.** Seorang panitia menyetujui, meminta revisi, atau menolak dengan alasan. Nominal dihitung sistem dari nota, potongan, dan plafon.
-4. **Pembayaran oleh panitia lain.** Nota asli diterima dan dicap SUDAH DIREIMBURSE, untuk tunai maupun transfer.
+4. **Pembayaran oleh panitia lain, atau oleh admin.** Nota asli diterima dan dicap SUDAH DIREIMBURSE, untuk tunai maupun transfer.
    - Tunai: NIM pada KTM harus sama dengan NIM perwakilan terdaftar, lalu tanda terima ditandatangani dua rangkap. Pengganti wajib membawa pesan izin.
    - Transfer: bukti transfer diunggah.
 5. **Setelah dibayar.** Kelompok melihat penerima, waktu, dan bukti di tautannya, dan bisa menyanggah sampai batas waktu. Panitia mengumumkan pembayaran di grup semua kelompok.
@@ -45,6 +45,7 @@ Diputuskan Rabu 23 Des 2026. Sistem ini tidak bisa menjamin nol protes atau nol 
 | Orang lain mengaku perwakilan | Perwakilan didaftarkan panitia, dan NIM dicocokkan dengan KTM |
 | Panitia menaikkan nominal | Nominal bayar selalu diambil dari persetujuan, tidak bisa diketik |
 | Panitia meloloskan dan membayar sendiri | Ditolak sistem |
+| Admin meloloskan dan membayar sendiri | Diizinkan, tercatat di riwayat |
 
 ## Celah yang tetap ada
 

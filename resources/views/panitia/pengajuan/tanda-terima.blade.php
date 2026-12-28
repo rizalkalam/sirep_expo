@@ -27,7 +27,7 @@
 
                 <dl class="grid grid-cols-[34mm_1fr] gap-x-2">
                     <dt>No. bukti</dt><dd>: {{ $submission->no_bukti }}</dd>
-                    <dt>Kelompok</dt><dd>: {{ $submission->group->nama }}@if ($submission->group->angkatan) (angkatan {{ $submission->group->angkatan }})@endif</dd>
+                    <dt>Kelompok</dt><dd>: {{ $submission->group->fullName() }}@if ($submission->group->angkatan) (angkatan {{ $submission->group->angkatan }})@endif</dd>
                     <dt>Judul poster</dt><dd class="line-clamp-2">: {{ $submission->judul_poster }}</dd>
                 </dl>
 

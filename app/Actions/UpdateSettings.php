@@ -24,7 +24,7 @@ class UpdateSettings
             $setting->fill($data);
 
             if ($setting->isDirty('plafon') && self::isPlafonLocked()) {
-                throw new ActionNotAllowed('Plafon terkunci karena sudah ada pengajuan yang disetujui atau dibayar.');
+                throw new ActionNotAllowed('Maksimal diganti terkunci karena sudah ada pengajuan yang disetujui atau dibayar.');
             }
 
             $setting->save();

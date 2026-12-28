@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Enums\PaymentMethodOption;
 use App\Enums\SubmissionStatus;
+use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\ActivityLog;
 use App\Models\Group;
@@ -133,10 +134,10 @@ abstract class ClaimAction
         $submission->perwakilan_nim = $group->perwakilan_nim;
     }
 
-    /** Orang yang menyetujui tidak boleh membayar pengajuan yang sama, termasuk admin. */
+    /** Panitia yang menyetujui tidak boleh membayar pengajuan yang sama. Admin boleh, dan RecordPayment mencatatnya. */
     protected function ensureNotApprover(Submission $submission, User $user): void
     {
-        if ($submission->approved_by === $user->id) {
+        if ($submission->approved_by === $user->id && $user->role !== UserRole::Admin) {
             throw new ActionNotAllowed('Anda yang menyetujui pengajuan ini, jadi pembayarannya harus dilakukan panitia lain.');
         }
     }

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
-#[Fillable(['angkatan', 'nama', 'perwakilan_nama', 'perwakilan_nim', 'token'])]
+#[Fillable(['mata_kuliah', 'kelas', 'angkatan', 'nama', 'perwakilan_nama', 'perwakilan_nim', 'token'])]
 #[Hidden(['token'])]
 class Group extends Model
 {
@@ -34,6 +34,18 @@ class Group extends Model
     public static function parseAngkatan(?string $value): ?int
     {
         return preg_match('/^(?:20)?(\d{2})$/', trim((string) $value), $match) ? 2000 + (int) $match[1] : null;
+    }
+
+    /** Contoh: "Basis Data kelas A". Kosong untuk data lama yang belum diisi. */
+    public function courseLabel(): string
+    {
+        return trim($this->mata_kuliah.(filled($this->kelas) ? " kelas {$this->kelas}" : ''));
+    }
+
+    /** Nama kelompok beserta mata kuliahnya, supaya "Kelompok 1" tidak tertukar. */
+    public function fullName(): string
+    {
+        return implode(', ', array_filter([$this->nama, $this->courseLabel()]));
     }
 
     /** Alamat halaman kelompok. */

@@ -171,17 +171,19 @@ class PanelTest extends TestCase
         app(UpdateSettings::class)->handle(User::factory()->role(UserRole::Panitia)->create(), ['plafon' => 1]);
     }
 
-    public function test_nama_kelompok_unik_per_angkatan(): void
+    public function test_nama_kelompok_unik_per_mata_kuliah_dan_kelas(): void
     {
         $this->actingAs(User::factory()->create());
-        $data = ['angkatan' => '24', 'nama' => 'Kelompok 1', 'perwakilan_nama' => 'Ani', 'perwakilan_nim' => '0123'];
+        $data = ['mata_kuliah' => 'Basis Data', 'kelas' => 'A', 'angkatan' => '24', 'nama' => 'Kelompok 1', 'perwakilan_nama' => 'Ani', 'perwakilan_nim' => '0123'];
 
         $this->post('/panitia/kelompok', $data)->assertSessionHasNoErrors();
-        $this->post('/panitia/kelompok', ['angkatan' => '2024'] + $data)->assertSessionHasErrors('nama');
-        $this->post('/panitia/kelompok', ['angkatan' => '25'] + $data)->assertSessionHasNoErrors();
+        $this->post('/panitia/kelompok', ['angkatan' => '25'] + $data)->assertSessionHasErrors('nama');
+        $this->post('/panitia/kelompok', ['mata_kuliah' => 'Jaringan'] + $data)->assertSessionHasNoErrors();
+        $this->post('/panitia/kelompok', ['kelas' => 'B', 'angkatan' => '25'] + $data)->assertSessionHasNoErrors();
+        $this->post('/panitia/kelompok', ['mata_kuliah' => '', 'kelas' => ''] + $data)->assertSessionHasErrors(['mata_kuliah', 'kelas']);
         $this->post('/panitia/kelompok', ['angkatan' => 'abc'] + $data)->assertSessionHasErrors('angkatan');
 
-        $this->assertSame([2024, 2025], Group::orderBy('angkatan')->pluck('angkatan')->all());
+        $this->assertSame([2024, 2024, 2025], Group::orderBy('angkatan')->pluck('angkatan')->all());
         $this->assertSame('0123', Group::first()->perwakilan_nim);
         $this->assertSame(40, strlen(Group::first()->token));
     }
@@ -189,10 +191,11 @@ class PanelTest extends TestCase
     public function test_daftar_kelompok_bisa_dicari_dan_disaring(): void
     {
         $this->actingAs(User::factory()->create());
-        Group::factory()->create(['angkatan' => 2024, 'nama' => 'Alfa', 'perwakilan_nama' => 'Ani']);
-        Group::factory()->create(['angkatan' => 2025, 'nama' => 'Beta', 'perwakilan_nama' => 'Budi']);
+        Group::factory()->create(['mata_kuliah' => 'Basis Data', 'angkatan' => 2024, 'nama' => 'Alfa', 'perwakilan_nama' => 'Ani']);
+        Group::factory()->create(['mata_kuliah' => 'Jaringan', 'angkatan' => 2025, 'nama' => 'Beta', 'perwakilan_nama' => 'Budi']);
 
         $this->get('/panitia/kelompok?angkatan=2024')->assertSee('Alfa')->assertDontSee('Beta');
+        $this->get('/panitia/kelompok?mata_kuliah=Jaringan')->assertSee('Beta')->assertDontSee('Alfa');
         $this->get('/panitia/kelompok?cari=budi')->assertSee('Beta')->assertDontSee('Alfa');
         $this->get('/panitia/kelompok?cari=%25')->assertDontSee('Alfa')->assertDontSee('Beta');
     }
@@ -200,16 +203,16 @@ class PanelTest extends TestCase
     public function test_tempel_daftar_dengan_pratinjau(): void
     {
         $this->actingAs(User::factory()->create());
-        Group::factory()->create(['angkatan' => 2024, 'nama' => 'Kelompok 1']);
-        $text = "24;kelompok 1;Ani;01\n 2025 ; Kelompok   1 ; Budi ;0123\n\n25;Kelompok 1;Lain;02\r\n26\tKelompok 3\tCitra\t0456\n24;Kelompok 4;Dewi\nxx;Kelompok 5;Eka;05";
+        Group::factory()->create(['mata_kuliah' => 'Basis Data', 'kelas' => 'A', 'angkatan' => 2024, 'nama' => 'Kelompok 1']);
+        $text = "basis data;a;24;kelompok 1;Ani;01\n Jaringan ; A ; 2025 ; Kelompok   1 ; Budi ;0123\n\nJaringan;A;25;Kelompok 1;Lain;02\r\nJaringan\tB\t26\tKelompok 3\tCitra\t0456\n24;Kelompok 4;Dewi\nJaringan;A;xx;Kelompok 5;Eka;05";
 
         $this->assertSame([
             'new' => [
-                ['angkatan' => 2025, 'nama' => 'Kelompok 1', 'perwakilan_nama' => 'Budi', 'perwakilan_nim' => '0123'],
-                ['angkatan' => 2026, 'nama' => 'Kelompok 3', 'perwakilan_nama' => 'Citra', 'perwakilan_nim' => '0456'],
+                ['mata_kuliah' => 'Jaringan', 'kelas' => 'A', 'angkatan' => 2025, 'nama' => 'Kelompok 1', 'perwakilan_nama' => 'Budi', 'perwakilan_nim' => '0123'],
+                ['mata_kuliah' => 'Jaringan', 'kelas' => 'B', 'angkatan' => 2026, 'nama' => 'Kelompok 3', 'perwakilan_nama' => 'Citra', 'perwakilan_nim' => '0456'],
             ],
-            'skipped' => ['kelompok 1 (2024)', 'Kelompok 1 (2025)'],
-            'invalid' => ['24;Kelompok 4;Dewi', 'xx;Kelompok 5;Eka;05'],
+            'skipped' => ['kelompok 1, basis data kelas a', 'Kelompok 1, Jaringan kelas A'],
+            'invalid' => ['24;Kelompok 4;Dewi', 'Jaringan;A;xx;Kelompok 5;Eka;05'],
         ], GroupImport::preview($text));
 
         $this->followingRedirects()->post('/panitia/kelompok/impor', ['daftar' => $text, 'aksi' => 'pratinjau'])
@@ -249,7 +252,7 @@ class PanelTest extends TestCase
 
         foreach ([$locked, $revision] as $group) {
             $this->put("/panitia/kelompok/{$group->id}", [
-                'angkatan' => '2024', 'nama' => 'Baru '.$group->id, 'perwakilan_nama' => 'Baru', 'perwakilan_nim' => '0999',
+                'mata_kuliah' => 'Basis Data', 'kelas' => 'A', 'angkatan' => '2024', 'nama' => 'Baru '.$group->id, 'perwakilan_nama' => 'Baru', 'perwakilan_nim' => '0999',
             ])->assertSessionHasNoErrors();
         }
 

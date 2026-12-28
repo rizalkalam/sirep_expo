@@ -7,6 +7,8 @@
             @method('put')
         @endif
 
+        <x-isian name="mata_kuliah" label="Mata kuliah" maxlength="100" :value="$group->mata_kuliah" required />
+        <x-isian name="kelas" label="Kelas" maxlength="20" placeholder="A" :value="$group->kelas" required />
         <x-isian name="angkatan" label="Angkatan" inputmode="numeric" placeholder="2024" :value="$group->angkatan" required />
         <x-isian name="nama" label="Nama kelompok" maxlength="255" :value="$group->nama" required />
         <x-isian name="perwakilan_nama" label="Nama perwakilan" maxlength="255" :value="$group->perwakilan_nama" required :disabled="$isLocked" />

@@ -6,7 +6,13 @@
     </x-slot:actions>
 
     <form method="get" class="mb-4 flex flex-wrap gap-2">
-        <input type="search" name="cari" value="{{ $search }}" placeholder="Nama kelompok, perwakilan, atau NIM" aria-label="Cari kelompok" class="isian min-w-0 flex-1 basis-60">
+        <input type="search" name="cari" value="{{ $search }}" placeholder="Kelompok, kelas, perwakilan, atau NIM" aria-label="Cari kelompok" class="isian min-w-0 flex-1 basis-60">
+        <select name="mata_kuliah" aria-label="Mata kuliah" class="isian w-auto">
+            <option value="">Semua mata kuliah</option>
+            @foreach ($courseOptions as $option)
+                <option value="{{ $option }}" @selected($option === $mataKuliah)>{{ $option }}</option>
+            @endforeach
+        </select>
         <select name="angkatan" aria-label="Angkatan" class="isian w-auto">
             <option value="">Semua angkatan</option>
             @foreach ($angkatanOptions as $option)
@@ -31,6 +37,7 @@
                     <tr>
                         <td class="px-4 py-3">
                             <span class="block font-medium">{{ $group->nama }}</span>
+                            <span class="block text-teks-redup">{{ $group->courseLabel() ?: 'Mata kuliah belum diisi' }}</span>
                             <span class="text-teks-redup">Angkatan {{ $group->angkatan ?? 'belum diisi' }}</span>
                         </td>
                         <td class="px-4 py-3">
@@ -48,13 +55,13 @@
                             <div class="flex items-center justify-end gap-4 whitespace-nowrap">
                                 <button type="button" data-salin="{{ $group->link() }}" class="tautan">Salin tautan</button>
                                 <a href="{{ route('panitia.kelompok.edit', $group) }}" class="tautan">Ubah</a>
-                                <form method="post" action="{{ route('panitia.kelompok.tautan.update', $group) }}" data-turbo-confirm="Ganti tautan {{ $group->nama }}? Tautan lama langsung tidak bisa dipakai.">
+                                <form method="post" action="{{ route('panitia.kelompok.tautan.update', $group) }}" data-turbo-confirm="Ganti tautan {{ $group->fullName() }}? Tautan lama langsung tidak bisa dipakai.">
                                     @csrf
                                     @method('put')
                                     <button class="tautan-bahaya">Ganti tautan</button>
                                 </form>
                                 @unless ($group->submission)
-                                    <form method="post" action="{{ route('panitia.kelompok.destroy', $group) }}" data-turbo-confirm="Hapus {{ $group->nama }}?">
+                                    <form method="post" action="{{ route('panitia.kelompok.destroy', $group) }}" data-turbo-confirm="Hapus {{ $group->fullName() }}?">
                                         @csrf
                                         @method('delete')
                                         <button class="tautan-bahaya">Hapus</button>

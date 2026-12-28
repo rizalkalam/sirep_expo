@@ -56,6 +56,18 @@ class GroupPageTest extends TestCase
             ->assertHeader('Cache-Control', 'no-store, private');
     }
 
+    public function test_tombol_chat_memakai_nomor_kontak_tanpa_membocorkan_tautan(): void
+    {
+        Setting::current()->update(['kontak' => '0812-1111-2222']);
+
+        $this->get('/')->assertSee('https://wa.me/6281211112222?text=', false);
+
+        $html = $this->get($this->url())->assertSee('https://wa.me/6281211112222?text=', false)->getContent();
+        preg_match('#https://wa\.me/[^"]+#', $html, $link);
+        $this->assertStringContainsString($this->group->nama, urldecode($link[0]));
+        $this->assertStringNotContainsString($this->group->token, $link[0]);
+    }
+
     public function test_token_salah_menghasilkan_404(): void
     {
         $this->get('/k/salah')->assertNotFound();

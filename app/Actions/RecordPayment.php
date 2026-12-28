@@ -45,6 +45,8 @@ class RecordPayment extends ClaimAction
                         'payment_id' => $payment->id,
                         'nominal' => $payment->nominal,
                         'metode' => $payment->metode->value,
+                        // Hanya admin yang bisa sampai di sini sebagai penyetujunya sendiri.
+                        ...($submission->approved_by === $user->id ? ['dibayar_penyetuju' => true] : []),
                     ],
                 );
             });

@@ -42,7 +42,7 @@ class ApproveClaim extends ClaimAction
                 $this->moveTo($submission, SubmissionStatus::Disetujui, $user, data: [
                     'nominal_nota' => $submission->nominal_nota,
                     'biaya_tidak_diganti' => $biayaTidakDiganti,
-                    'plafon' => $plafon,
+                    'maksimal_diganti' => $plafon,
                     'nominal_disetujui' => $nominal,
                 ]);
             });

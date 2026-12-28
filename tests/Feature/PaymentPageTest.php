@@ -85,6 +85,16 @@ class PaymentPageTest extends TestCase
         $this->assertSame(0, Payment::count());
     }
 
+    public function test_isian_yang_ditolak_dijelaskan_di_atas_halaman(): void
+    {
+        $this->actingAs($this->payer)->post($this->url('bayar/mulai'));
+
+        $this->from($this->url('bayar'))->followingRedirects()
+            ->post($this->url('bayar'), $this->cash(['bukti' => UploadedFile::fake()->create('foto.heic', 10, 'image/heic')]))
+            ->assertSee('Pembayaran belum dicatat')
+            ->assertSee('Pilih foto lagi');
+    }
+
     public function test_pengganti_wajib_mengunggah_izin(): void
     {
         $this->actingAs($this->payer)->post($this->url('bayar/mulai'));
@@ -125,9 +135,24 @@ class PaymentPageTest extends TestCase
         $this->assertNull($this->submission->fresh()->processing_by);
     }
 
-    public function test_penyetuju_tidak_bisa_membayar(): void
+    public function test_admin_penyetuju_melihat_peringatan_dan_tercatat(): void
     {
-        $this->actingAs($this->submission->approver)->get($this->url('bayar'))->assertOk()
+        $admin = $this->submission->approver;
+
+        $this->actingAs($admin)->get($this->url('bayar'))->assertOk()
+            ->assertSee('bayar/mulai', false)->assertSee('Anda juga yang menyetujui');
+        $this->post($this->url('bayar/mulai'));
+        $this->post($this->url('bayar'), $this->cash())->assertSessionHas('success');
+
+        $this->get($this->url('bayar'))->assertSee('Disetujui dan dibayar oleh orang yang sama');
+        $this->get("/panitia/pengajuan/{$this->submission->id}")->assertSee('Disetujui dan dibayar oleh orang yang sama');
+    }
+
+    public function test_panitia_penyetuju_tidak_bisa_membayar(): void
+    {
+        $this->submission->approver->update(['role' => UserRole::Panitia]);
+
+        $this->actingAs($this->submission->approver->fresh())->get($this->url('bayar'))->assertOk()
             ->assertSee('dilakukan panitia lain')->assertDontSee('bayar/mulai', false);
         $this->post($this->url('bayar/mulai'))->assertSessionHas('error');
 

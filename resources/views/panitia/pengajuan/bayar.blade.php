@@ -7,7 +7,7 @@
     $status = $submission->status;
     $payment = $submission->payment;
     $disetujui = $status === SubmissionStatus::Disetujui;
-    $bolehMulai = $disetujui && ! $isApprover && (! $isLate || auth()->user()->can('payLate', $submission));
+    $bolehMulai = $disetujui && ! $isBlocked && (! $isLate || auth()->user()->can('payLate', $submission));
     $memproses = $bolehMulai && $isMine && $method;
     $nominal = $payment?->nominal ?? $submission->nominal_disetujui;
     $kartu = 'kartu space-y-6 p-4 lg:p-6';
@@ -23,10 +23,24 @@
             <h1 class="judul-halaman">{{ $submission->group->nama }}</h1>
             <x-status :status="$status" />
         </div>
+        @if ($submission->group->courseLabel())
+            <p class="font-semibold">{{ $submission->group->courseLabel() }}</p>
+        @endif
         <p class="text-teks-redup">
             <a href="{{ route('panitia.pengajuan.show', $submission) }}" class="hover:underline">{{ $submission->no_bukti }}</a>@if ($submission->approver), disetujui {{ $submission->approver->name }} pada {{ $submission->approved_at->format('d/m/Y H:i') }}@endif
         </p>
     </div>
+
+    @if ($errors->any())
+        <x-pemberitahuan jenis="bahaya" judul="Pembayaran belum dicatat" role="alert" class="mb-6">
+            <ul class="list-disc pl-5">
+                @foreach ($errors->all() as $galat)
+                    <li>{{ $galat }}</li>
+                @endforeach
+            </ul>
+            <p class="mt-2">Pilih foto lagi sebelum menekan Catat pembayaran.</p>
+        </x-pemberitahuan>
+    @endif
 
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_358px] lg:gap-8">
         {{-- Di HP nominal tampil lebih dulu, di laptop di kolom kanan. --}}
@@ -65,6 +79,9 @@
                         @endif
                         Dicatat {{ $payment->payer->name }}.
                     </p>
+                    @if ($payment->dibayar_oleh === $submission->approved_by)
+                        <p class="font-semibold">Disetujui dan dibayar oleh orang yang sama.</p>
+                    @endif
                     @if ($payment->alasan_telat)
                         <p>Alasan lewat batas: {{ $payment->alasan_telat }}</p>
                     @endif
@@ -93,7 +110,7 @@
                 <x-pemberitahuan jenis="peringatan" judul="BELUM BOLEH DIBAYAR">
                     Status pengajuan ini {{ $status->label() }}. Hanya pengajuan yang disetujui yang bisa dibayar.
                 </x-pemberitahuan>
-            @elseif ($isApprover)
+            @elseif ($isBlocked)
                 <x-pemberitahuan jenis="bahaya" judul="Anda tidak bisa membayar pengajuan ini">
                     Anda yang menyetujuinya, jadi pembayaran harus dilakukan panitia lain.
                     @if ($isLocked) Sedang diproses oleh {{ $submission->processor->name }}. @endif
@@ -119,6 +136,12 @@
                     @csrf
                     <button class="tombol tombol-utama w-full lg:w-auto">Proses bayar</button>
                 </form>
+            @endif
+
+            @if ($bolehMulai && $isApprover)
+                <x-pemberitahuan jenis="peringatan" judul="Anda juga yang menyetujui">
+                    Sebagai admin Anda boleh membayarnya. Riwayat akan mencatat bahwa persetujuan dan pembayaran dilakukan orang yang sama.
+                </x-pemberitahuan>
             @endif
 
             @if ($memproses)
@@ -178,7 +201,7 @@
                         @endforeach
                     </section>
 
-                    <section class="{{ $kartu }} group">
+                    <section class="{{ $kartu }}">
                         <h2 class="judul-kartu">{{ $method === PaymentMethod::Tunai ? 'Bukti pengambilan' : 'Bukti transfer' }}</h2>
 
                         @if ($method === PaymentMethod::Tunai)
@@ -188,7 +211,7 @@
                                 <input type="checkbox" name="is_pengganti" value="1" class="size-6 shrink-0 accent-utama" @checked(old('is_pengganti'))>
                                 <span>Diambil oleh pengganti</span>
                             </label>
-                            <div class="hidden group-has-[[name=is_pengganti]:checked]:block">
+                            <div data-izin>
                                 <x-unggah name="izin" label="Foto pesan izin" cta="Unggah pesan izin" accept="image/jpeg,image/png,image/webp,application/pdf" />
                             </div>
                             <x-unggah name="bukti" label="Foto tanda terima" cta="Ambil foto tanda terima" hint="Tanda tangan penerima dan panitia harus terlihat." accept="image/jpeg,image/png,image/webp,application/pdf" required />

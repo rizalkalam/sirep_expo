@@ -19,6 +19,9 @@
             <h1 class="judul-halaman">{{ $submission->group->nama }}</h1>
             <x-status :status="$status" />
         </div>
+        @if ($submission->group->courseLabel())
+            <p class="font-semibold">{{ $submission->group->courseLabel() }}</p>
+        @endif
         <p class="text-teks-redup">{{ $submission->no_bukti }}, dikirim {{ $submission->created_at->format('d/m/Y H:i') }}</p>
     </div>
 
@@ -29,7 +32,7 @@
                 @foreach ($duplicates as $duplicate)
                     <li>
                         <a href="{{ route('panitia.pengajuan.show', $duplicate) }}" class="tautan">{{ $duplicate->no_bukti }}</a>
-                        @if ($duplicate->group) — {{ $duplicate->group->nama }} @endif
+                        @if ($duplicate->group) — {{ $duplicate->group->fullName() }} @endif
                     </li>
                 @endforeach
             </ul>
@@ -61,7 +64,7 @@
             <section class="kartu space-y-3 p-4 lg:p-6">
                 <h2 class="judul-kartu">Data pengajuan</h2>
                 <dl class="space-y-1">
-                    <x-rincian label="Kelompok">{{ $submission->group->nama }}@if ($submission->group->angkatan) (angkatan {{ $submission->group->angkatan }})@endif</x-rincian>
+                    <x-rincian label="Kelompok">{{ $submission->group->fullName() }}@if ($submission->group->angkatan) (angkatan {{ $submission->group->angkatan }})@endif</x-rincian>
                     <x-rincian label="Judul poster">{{ $submission->judul_poster }}</x-rincian>
                     <x-rincian label="Percetakan">{{ $submission->percetakan }}</x-rincian>
                     <x-rincian label="Tanggal cetak">{{ $submission->tanggal_cetak->format('d/m/Y') }}</x-rincian>
@@ -90,7 +93,7 @@
                         <dl class="space-y-1">
                             <x-rincian label="Nominal nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
                             <x-rincian label="Biaya tidak diganti"><span data-biaya>−{{ Rupiah::format($biaya) }}</span></x-rincian>
-                            <x-rincian label="Batas per kelompok">{{ Rupiah::format($setting->plafon) }}</x-rincian>
+                            <x-rincian label="Maksimal diganti">{{ Rupiah::format($setting->plafon) }}</x-rincian>
                         </dl>
                         <div class="border-t border-garis-halus pt-4">
                             <p class="text-[13px] text-teks-redup">Nominal disetujui</p>
@@ -172,6 +175,9 @@
                     @endif
                     @if ($log->alasan)
                         <p class="mt-1 text-sm">Alasan: {{ $log->alasan }}</p>
+                    @endif
+                    @if ($log->data['dibayar_penyetuju'] ?? false)
+                        <p class="mt-1 text-sm font-semibold">Disetujui dan dibayar oleh orang yang sama.</p>
                     @endif
                     @if ($log->data)
                         <p class="mt-1 text-[13px] break-words text-teks-redup">{{ json_encode($log->data, JSON_UNESCAPED_UNICODE) }}</p>

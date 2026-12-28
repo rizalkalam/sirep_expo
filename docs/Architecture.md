@@ -32,7 +32,7 @@ Teknologi, susunan kode, dan skema data. Aturan yang harus dijaga kode ada di [R
 
 - `users`: name, email unik, password, role, is_active
 - `settings`: satu baris; plafon, metode_bayar, kas_awal, batas_pengajuan, jadwal_pengambilan (teks), tempat_pengambilan, batas_pengambilan, batas_sanggahan, kontak
-- `groups`: angkatan (tahun, misalnya 2024), nama unik di dalam satu angkatan, perwakilan_nama, perwakilan_nim, token unik (40 karakter dari `Str::random(40)`)
+- `groups`: mata_kuliah, kelas, angkatan (tahun, misalnya 2024), nama unik di dalam satu mata kuliah dan kelas, perwakilan_nama, perwakilan_nim, token unik (40 karakter dari `Str::random(40)`)
 - `submissions`: group_id unik, no_bukti unik, judul_poster, perwakilan_nama, perwakilan_nim, whatsapp, tanggal_cetak, percetakan, nomor_nota nullable, nominal_nota, biaya_tidak_diganti (awal 0), nominal_disetujui nullable, status, catatan nullable, bank nullable, no_rekening nullable dan terenkripsi, pemilik_rekening nullable, nota_path, nota_hash (SHA-256), poster_path, setuju_aturan_pada, approved_by, approved_at, processing_by, processing_at
 - `payments`: submission_id unik, metode, nominal, nota_asli_diterima, dibayar_pada, dibayar_oleh, pengambil_nama, pengambil_nim, is_pengganti, bukti_path, izin_path, alasan_telat
 - `disputes`: submission_id, isi, balasan, dijawab_oleh, dijawab_pada

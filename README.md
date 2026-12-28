@@ -57,6 +57,12 @@ docker compose exec app php artisan migrate:fresh --seed   # menghapus semua dat
 
 Akun: `admin@contoh.test`, `panitia1@contoh.test`, `panitia2@contoh.test`, semuanya dengan kata sandi `password`. Hanya untuk laptop pengembangan; seeder menolak berjalan jika `APP_ENV=production`.
 
+Untuk mencoba dari database kosong dengan satu akun admin (`admin@contoh.test`, kata sandi `password`) dan pengaturan dasar (maksimal diganti Rp75.000, tunai atau transfer):
+
+```bash
+docker compose exec app php artisan migrate:fresh --seeder=AkunUjiSeeder   # menghapus semua data lokal
+```
+
 ## Perintah harian
 
 Semua perintah PHP dan npm dijalankan di dalam Docker:
@@ -133,7 +139,7 @@ docker compose ps
 
 ### 2. Buat admin pertama
 
-Jalankan `docker compose exec app php artisan panitia:admin`, lalu isi nama, email, dan kata sandi. Setelah itu buat akun untuk setiap panitia dari panel. Minimal dua orang, karena penyetuju tidak boleh membayar pengajuan yang sama. Jangan menjalankan seeder contoh di server (seeder itu menolak berjalan di production).
+Jalankan `docker compose exec app php artisan panitia:admin`, lalu isi nama, email, dan kata sandi. Setelah itu buat akun untuk setiap panitia dari panel. Sebaiknya minimal dua orang: panitia tidak bisa membayar pengajuan yang ia setujui sendiri (admin bisa, dan tercatat di riwayat). Jangan menjalankan seeder contoh di server (seeder itu menolak berjalan di production).
 
 ### 3. Hal penting
 

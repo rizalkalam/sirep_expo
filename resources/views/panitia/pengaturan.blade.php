@@ -6,7 +6,7 @@
         <section class="kartu p-5">
             <h2 class="mb-4 text-lg font-semibold">Uang</h2>
             <div class="grid gap-4 md:grid-cols-2">
-                <x-isian name="plafon" label="Plafon per kelompok (rupiah)" type="number" min="0" :value="$setting->plafon" required :disabled="$isPlafonLocked"
+                <x-isian name="plafon" label="Maksimal diganti per kelompok (rupiah)" type="number" min="0" :value="$setting->plafon" required :disabled="$isPlafonLocked"
                     :hint="$isPlafonLocked ? 'Terkunci karena sudah ada pengajuan yang disetujui atau dibayar.' : null" />
                 <x-isian name="kas_awal" label="Kas awal (rupiah)" type="number" min="0" :value="$setting->kas_awal" required />
                 <x-isian name="metode_bayar" label="Metode bayar" type="select">

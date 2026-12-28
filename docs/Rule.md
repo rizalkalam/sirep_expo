@@ -44,8 +44,8 @@ Hanya perpindahan ini yang boleh:
 | perlu_revisi | diajukan | kelompok | boleh walau sudah lewat batas pengajuan |
 | ditolak | perlu_revisi | panitia, admin | sanggahan diterima, alasan wajib |
 | disetujui | perlu_revisi | panitia, admin | alasan wajib, tidak sedang diproses bayar, nominal disetujui dikosongkan |
-| disetujui | sudah_diambil | panitia, admin (bukan penyetujunya) | pembayaran tunai lengkap |
-| disetujui | sudah_ditransfer | panitia, admin (bukan penyetujunya) | pembayaran transfer lengkap |
+| disetujui | sudah_diambil | panitia (bukan penyetujunya), admin | pembayaran tunai lengkap |
+| disetujui | sudah_ditransfer | panitia (bukan penyetujunya), admin | pembayaran transfer lengkap |
 | sudah_diambil, sudah_ditransfer | disetujui | admin | pembatalan pencatatan yang keliru, alasan wajib |
 
 Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Panitia harus meminta revisi lebih dulu.
@@ -63,7 +63,7 @@ Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun p
 | Membatalkan pencatatan bayar, mencatat bayar lewat batas pengambilan | ya | tidak |
 | Pengaturan, kelompok, akun | ya | tidak |
 
-- Orang yang menyetujui tidak boleh memproses atau mencatat pembayaran pengajuan yang sama, termasuk admin. Jadi minimal harus ada dua akun aktif milik dua orang.
+- Panitia yang menyetujui tidak boleh memproses atau mencatat pembayaran pengajuan yang sama. Admin boleh, dan `record_payment` mencatat `dibayar_penyetuju` di riwayat.
 - Panel panitia ada di `/panitia`. Semua route-nya memakai middleware `auth`, `auth.session`, dan `aktif` (`EnsureUserIsActive`), sehingga akun nonaktif langsung dikeluarkan.
 - Hak akses dijaga dengan Policy di server, dipasang pada route lewat `->can()`. Menyembunyikan tombol saja tidak cukup.
 

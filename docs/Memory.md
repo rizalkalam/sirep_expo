@@ -5,7 +5,8 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 ## Keadaan sekarang
 
 - Selesai: Tahap 1 sampai 7, dan desain Figma untuk layar 1 sampai 6. Tahap 10 (pemeriksaan akhir) juga selesai. Berikutnya: pemilik proyek memasang di server secara manual (README), lalu Tahap 8 dan 9 ([Phases.md](Phases.md)).
-- Pengujian terakhir: 164 lulus.
+- Pengujian terakhir: 174 lulus.
+- Database laptop dikosongkan 28 Des 2026, tersisa satu akun admin uji (`AkunUjiSeeder`) dan Pengaturan.
 
 Belum beres:
 
@@ -19,7 +20,7 @@ Belum beres:
 ## Keputusan
 
 - Panel memakai MVC, Blade, dan Turbo, bukan Filament, karena pemilik proyek merawat kodenya sendiri.
-- Peran hanya admin dan panitia. Penyetuju tidak bisa membayar pengajuan yang sama, termasuk admin.
+- Peran hanya admin dan panitia. Panitia tidak bisa membayar pengajuan yang ia setujui. Admin bisa, dan tercatat di riwayat (diubah 28 Des 2026 oleh pemilik proyek, yang sebelumnya melarang admin juga). Celah yang diterima: admin bisa meloloskan dan membayar sendirian, jadi rekap akhir sebaiknya diperiksa orang lain.
 - Peserta tidak login. Perwakilan didaftarkan admin.
 - Batas pengambilan berlaku untuk tunai dan transfer.
 - Hanya orang yang memulai proses bayar yang bisa menekan Batal. Proses yang lewat 15 menit dianggap berhenti.
@@ -28,6 +29,13 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Senin 28 Des 2026: perbaikan dari masukan pemilik proyek
+
+- Alur tautan pribadi dipertahankan setelah didiskusikan.
+- Kata "plafon" di layar diganti "Maksimal diganti per kelompok".
+- Tombol chat WhatsApp dengan pesan siap kirim di beranda dan halaman kelompok. Nomornya diambil dari Kontak panitia.
+- Kelompok mendapat mata kuliah dan kelas, karena expo tiap semester diikuti beberapa mata kuliah. Reimburse per kelompok per mata kuliah. Isian form, tempel daftar, dan template chat disamakan. Tidak ada fitur multi-semester.
 
 ### Senin 28 Des 2026: Tahap 10, pemeriksaan akhir
 

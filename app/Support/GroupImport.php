@@ -3,18 +3,19 @@
 namespace App\Support;
 
 use App\Models\Group;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Impor kelompok dari teks. Setiap baris berisi angkatan, nama kelompok, nama perwakilan,
- * dan NIM, dipisah titik koma atau tab (hasil salin empat kolom dari Excel).
+ * Impor kelompok dari teks. Setiap baris berisi mata kuliah, kelas, angkatan, nama kelompok,
+ * nama perwakilan, dan NIM, dipisah titik koma atau tab (hasil salin enam kolom dari Excel).
  */
 class GroupImport
 {
     /**
      * @return array{
-     *     new: list<array{angkatan: int, nama: string, perwakilan_nama: string, perwakilan_nim: string}>,
+     *     new: list<array{mata_kuliah: string, kelas: string, angkatan: int, nama: string, perwakilan_nama: string, perwakilan_nim: string}>,
      *     skipped: list<string>,
      *     invalid: list<string>,
      * }
@@ -22,8 +23,8 @@ class GroupImport
     public static function preview(?string $text): array
     {
         $seen = [];
-        foreach (Group::query()->get(['angkatan', 'nama']) as $group) {
-            $seen[self::key($group->angkatan, $group->nama)] = true;
+        foreach (Group::query()->get(['mata_kuliah', 'kelas', 'nama']) as $group) {
+            $seen[self::key($group->mata_kuliah, $group->kelas, $group->nama)] = true;
         }
 
         $result = ['new' => [], 'skipped' => [], 'invalid' => []];
@@ -34,20 +35,25 @@ class GroupImport
             }
 
             $columns = array_map(Str::squish(...), preg_split('/[;\t]/', $line));
-            $angkatan = Group::parseAngkatan($columns[0]);
+            $angkatan = Group::parseAngkatan($columns[2] ?? null);
 
-            if (count($columns) !== 4 || $angkatan === null || in_array('', $columns, true)
-                || mb_strlen($columns[1]) > 255 || mb_strlen($columns[2]) > 255 || mb_strlen($columns[3]) > 30) {
+            if (count($columns) !== 6 || $angkatan === null || in_array('', $columns, true)
+                || mb_strlen($columns[0]) > 100 || mb_strlen($columns[1]) > 20
+                || mb_strlen($columns[3]) > 255 || mb_strlen($columns[4]) > 255 || mb_strlen($columns[5]) > 30) {
                 $result['invalid'][] = Str::squish($line);
 
                 continue;
             }
 
-            $row = ['angkatan' => $angkatan, 'nama' => $columns[1], 'perwakilan_nama' => $columns[2], 'perwakilan_nim' => $columns[3]];
-            $key = self::key($row['angkatan'], $row['nama']);
+            [$mataKuliah, $kelas, , $nama, $perwakilanNama, $perwakilanNim] = $columns;
+            $row = [
+                'mata_kuliah' => $mataKuliah, 'kelas' => $kelas, 'angkatan' => $angkatan, 'nama' => $nama,
+                'perwakilan_nama' => $perwakilanNama, 'perwakilan_nim' => $perwakilanNim,
+            ];
+            $key = self::key($mataKuliah, $kelas, $nama);
 
             if (isset($seen[$key])) {
-                $result['skipped'][] = "{$row['nama']} ({$row['angkatan']})";
+                $result['skipped'][] = "{$nama}, {$mataKuliah} kelas {$kelas}";
             } else {
                 $result['new'][] = $row;
             }
@@ -62,14 +68,14 @@ class GroupImport
     public static function run(?string $text): int
     {
         return DB::transaction(fn (): int => collect(self::preview($text)['new'])
-            ->map(fn (array $row): Group => Group::query()->firstOrCreate(['angkatan' => $row['angkatan'], 'nama' => $row['nama']], $row))
+            ->map(fn (array $row): Group => Group::query()->firstOrCreate(Arr::only($row, ['mata_kuliah', 'kelas', 'nama']), $row))
             ->filter(fn (Group $group): bool => $group->wasRecentlyCreated)
             ->count());
     }
 
     /** Database tidak membedakan huruf besar dan kecil pada nama, jadi perbandingan di sini juga tidak. */
-    private static function key(?int $angkatan, string $nama): string
+    private static function key(?string $mataKuliah, ?string $kelas, string $nama): string
     {
-        return $angkatan.'|'.mb_strtolower($nama);
+        return mb_strtolower("{$mataKuliah}|{$kelas}|{$nama}");
     }
 }

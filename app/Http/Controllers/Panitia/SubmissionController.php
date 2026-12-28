@@ -44,7 +44,7 @@ class SubmissionController extends Controller
                 ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                     ->whereAny(['no_bukti', 'judul_poster', 'perwakilan_nama', 'perwakilan_nim', 'nomor_nota'], 'like', '%'.addcslashes($search, '%_\\').'%')
                     ->orWhereHas('group', fn (Builder $group) => $group->whereAny(
-                        ['nama', 'perwakilan_nama', 'perwakilan_nim'],
+                        ['nama', 'mata_kuliah', 'kelas', 'perwakilan_nama', 'perwakilan_nim'],
                         'like',
                         '%'.addcslashes($search, '%_\\').'%',
                     ))))

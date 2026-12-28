@@ -13,6 +13,6 @@ class GroupTokenController extends Controller
     {
         $group->update(['token' => Group::newToken()]);
 
-        return back()->with('success', "Tautan {$group->nama} diganti. Kirim tautan barunya ke kelompok.");
+        return back()->with('success', "Tautan {$group->fullName()} diganti. Kirim tautan barunya ke kelompok.");
     }
 }

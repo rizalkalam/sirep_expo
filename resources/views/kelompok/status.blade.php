@@ -51,7 +51,7 @@
         <div class="space-y-3">
             <x-status :status="$status" />
             <h1 class="judul-halaman">{{ $judul }}</h1>
-            <p class="text-teks-redup">Pengajuan {{ $submission->no_bukti }}, {{ $group->nama }}</p>
+            <p class="text-teks-redup">Pengajuan {{ $submission->no_bukti }}, {{ $group->fullName() }}</p>
         </div>
 
         @if ($status === SubmissionStatus::Diajukan)

@@ -1,8 +1,8 @@
 <x-layouts.panitia title="Tempel daftar kelompok">
     <form method="post" action="{{ route('panitia.kelompok.impor.store') }}" class="kartu space-y-4 p-5">
         @csrf
-        <x-isian name="daftar" label="Satu kelompok per baris: angkatan; nama kelompok; nama perwakilan; NIM" type="textarea" rows="10" required
-            placeholder="24; Kelompok 1; Budi Santoso; 0123456789" hint="Bisa juga menyalin empat kolom langsung dari Excel." :readonly="$preview !== null" />
+        <x-isian name="daftar" label="Satu kelompok per baris: mata kuliah; kelas; angkatan; nama kelompok; nama perwakilan; NIM" type="textarea" rows="10" required
+            placeholder="Basis Data; A; 24; Kelompok 1; Budi Santoso; 0123456789" hint="Bisa juga menyalin enam kolom langsung dari Excel." :readonly="$preview !== null" />
 
         @if ($preview === null)
             <button name="aksi" value="pratinjau" class="tombol tombol-utama">Pratinjau</button>
@@ -14,6 +14,8 @@
                         <table class="w-full text-left">
                             <thead class="border-b border-slate-200">
                                 <tr>
+                                    <th class="py-2 pr-4 font-semibold">Mata kuliah</th>
+                                    <th class="py-2 pr-4 font-semibold">Kelas</th>
                                     <th class="py-2 pr-4 font-semibold">Angkatan</th>
                                     <th class="py-2 pr-4 font-semibold">Kelompok</th>
                                     <th class="py-2 pr-4 font-semibold">Perwakilan</th>
@@ -23,6 +25,8 @@
                             <tbody>
                                 @foreach ($preview['new'] as $row)
                                     <tr>
+                                        <td class="py-1 pr-4">{{ $row['mata_kuliah'] }}</td>
+                                        <td class="py-1 pr-4">{{ $row['kelas'] }}</td>
                                         <td class="py-1 pr-4">{{ $row['angkatan'] }}</td>
                                         <td class="py-1 pr-4">{{ $row['nama'] }}</td>
                                         <td class="py-1 pr-4">{{ $row['perwakilan_nama'] }}</td>

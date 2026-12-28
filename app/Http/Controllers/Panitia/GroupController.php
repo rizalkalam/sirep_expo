@@ -16,18 +16,22 @@ class GroupController extends Controller
     {
         $search = trim($request->string('cari')->value());
         $angkatan = $request->integer('angkatan') ?: null;
+        $mataKuliah = $request->string('mata_kuliah')->value();
 
         return view('panitia.kelompok.index', [
             'groups' => Group::query()
                 ->with('submission')
+                ->when($mataKuliah !== '', fn (Builder $query) => $query->where('mata_kuliah', $mataKuliah))
                 ->when($angkatan, fn (Builder $query) => $query->where('angkatan', $angkatan))
                 ->when($search !== '', fn (Builder $query) => $query->whereAny(
-                    ['nama', 'perwakilan_nama', 'perwakilan_nim'], 'like', '%'.addcslashes($search, '%_\\').'%',
+                    ['nama', 'kelas', 'perwakilan_nama', 'perwakilan_nim'], 'like', '%'.addcslashes($search, '%_\\').'%',
                 ))
                 // Panjang nama lebih dulu supaya Kelompok 10 tampil setelah Kelompok 9.
-                ->orderBy('angkatan')->orderByRaw('CHAR_LENGTH(nama)')->orderBy('nama')
+                ->orderBy('mata_kuliah')->orderBy('kelas')->orderByRaw('CHAR_LENGTH(nama)')->orderBy('nama')
                 ->paginate(25)
                 ->withQueryString(),
+            'courseOptions' => Group::query()->whereNotNull('mata_kuliah')->distinct()->orderBy('mata_kuliah')->pluck('mata_kuliah'),
+            'mataKuliah' => $mataKuliah,
             'angkatanOptions' => Group::query()->whereNotNull('angkatan')->distinct()->orderBy('angkatan')->pluck('angkatan'),
             'search' => $search,
             'angkatan' => $angkatan,
@@ -43,7 +47,7 @@ class GroupController extends Controller
     {
         $group = Group::create($request->validated());
 
-        return redirect()->route('panitia.kelompok.index')->with('success', "{$group->nama} ditambahkan.");
+        return redirect()->route('panitia.kelompok.index')->with('success', "{$group->fullName()} ditambahkan.");
     }
 
     public function edit(Group $group): View
@@ -55,13 +59,13 @@ class GroupController extends Controller
     {
         $group->update($request->validated());
 
-        return redirect()->route('panitia.kelompok.index')->with('success', "{$group->nama} disimpan.");
+        return redirect()->route('panitia.kelompok.index')->with('success', "{$group->fullName()} disimpan.");
     }
 
     public function destroy(Group $group): RedirectResponse
     {
         $group->delete();
 
-        return redirect()->route('panitia.kelompok.index')->with('success', "{$group->nama} dihapus.");
+        return redirect()->route('panitia.kelompok.index')->with('success', "{$group->fullName()} dihapus.");
     }
 }

@@ -27,6 +27,7 @@
                     @if ($setting->batas_pengajuan) Kirim paling lambat {{ $setting->batas_pengajuan->format('d/m/Y') }}. @endif
                 </p>
                 <p class="text-[13px] leading-5 text-teks-redup">
+                    @if ($group->courseLabel()) {{ $group->courseLabel() }}. @endif
                     @if ($group->angkatan) Angkatan {{ $group->angkatan }}. @endif
                     Jangan bagikan tautan halaman ini ke orang di luar kelompok.
                 </p>
@@ -58,4 +59,8 @@
             </div>
         </div>
     @endif
+
+    {{-- Pesan tidak memuat tautan rahasia maupun nomor rekening. --}}
+    <x-tombol-chat class="tombol-biasa mt-6 lg:w-auto" :kontak="$setting->kontak"
+        :pesan="'Halo panitia, saya dari '.$group->fullName().($group->angkatan ? ' angkatan '.$group->angkatan : '').($submission ? ', nomor bukti '.$submission->no_bukti : '').'. Saya mau bertanya tentang reimburse poster A1.'" />
 </x-layouts.publik>

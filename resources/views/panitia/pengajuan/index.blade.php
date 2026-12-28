@@ -69,7 +69,10 @@
                                 <a href="{{ route('panitia.pengajuan.show', $submission) }}" class="after:absolute after:inset-0">{{ $submission->no_bukti }}</a>
                                 <span class="block max-w-48 truncate text-[13px] text-teks-redup">{{ $submission->judul_poster }}</span>
                             </td>
-                            <td class="px-4 py-3 whitespace-nowrap">{{ $submission->group->nama }}</td>
+                            <td class="px-4 py-3">
+                                <span class="block whitespace-nowrap">{{ $submission->group->nama }}</span>
+                                <span class="block text-[13px] text-teks-redup">{{ $submission->group->courseLabel() }}</span>
+                            </td>
                             <td class="px-4 py-3">{{ $submission->perwakilan_nama }}</td>
                             <td class="px-4 py-3 whitespace-nowrap">{{ $submission->created_at->format('d/m/Y') }}</td>
                             <td class="px-4 py-3 text-right">{{ Rupiah::format($submission->nominal_nota) }}</td>
@@ -87,6 +90,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <a href="{{ route('panitia.pengajuan.show', $submission) }}" class="text-lg font-semibold after:absolute after:inset-0">{{ $submission->group->nama }}</a>
+                            <p class="text-sm break-words">{{ $submission->group->courseLabel() }}</p>
                             <p class="text-[13px] break-words text-teks-redup">{{ $submission->no_bukti }} · {{ $submission->judul_poster }}</p>
                         </div>
                         <x-status :status="$submission->status" />

@@ -8,7 +8,7 @@ use App\Models\User;
 
 /**
  * Semua panitia aktif boleh memeriksa dan membayar. Larangan membayar pengajuan yang
- * disetujui sendiri dijaga oleh StartPayment dan RecordPayment, bukan oleh peran.
+ * disetujui sendiri (kecuali oleh admin) dijaga oleh StartPayment dan RecordPayment.
  */
 class SubmissionPolicy
 {
