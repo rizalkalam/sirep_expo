@@ -16,6 +16,12 @@ document.addEventListener('click', async (event) => {
     setTimeout(() => (button.textContent = label), 1500);
 });
 
+document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-cetak]')) {
+        window.print();
+    }
+});
+
 // Foto terlalu besar ditolak sebelum diunggah, supaya tidak menunggu lama lalu gagal.
 document.addEventListener('change', (event) => {
     const input = event.target.closest('input[type=file][data-maks]');

@@ -1,12 +1,13 @@
-@props(['jenis' => 'info', 'judul'])
+@props(['jenis' => 'info', 'judul', 'ikon' => null])
 
 @php
-    [$latar, $ikon] = [
+    [$latar, $bawaan] = [
         'info' => ['bg-[#c1ebe9]', null],
         'sukses' => ['bg-[#d9f7ed]', 'check-circle'],
         'peringatan' => ['bg-[#f2f7a0]', 'exclamation'],
         'bahaya' => ['bg-[#fde7e9]', 'exclamation'],
     ][$jenis];
+    $ikon ??= $bawaan;
 @endphp
 
 <div {{ $attributes->class(['flex items-start gap-3 rounded-xl p-4', $latar]) }}>

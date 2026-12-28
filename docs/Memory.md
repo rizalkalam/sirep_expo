@@ -4,11 +4,13 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 
 ## Keadaan sekarang
 
-- Selesai: Tahap 1 sampai 6, dan penerapan desain Figma untuk layar 1 sampai 5. Berikutnya: Tahap 7, pembayaran dan tanda terima ([Phases.md](Phases.md)). Layar 6 di Figma (`13:910`) adalah desain Tahap 7.
-- Pengujian terakhir: 151 lulus.
+- Selesai: Tahap 1 sampai 7, dan desain Figma untuk layar 1 sampai 6. Berikutnya menurut aturan jadwal di [Phases.md](Phases.md): Tahap 10 dan pemasangan server, lalu Tahap 8 dan 9.
+- Pengujian terakhir: 162 lulus.
 
 Belum beres:
 
+- Proses bayar belum dicoba dengan tangan: dua browser dengan dua akun, unggah dari kamera HP, dan cetak ke printer asli.
+- `vite build --watch` di Docker memegang kunci build. Untuk build manual: `docker compose exec assets npx vite build --bypass-lock`.
 - Desain baru belum dicoba dengan tangan di browser: pilih foto, pratinjau nominal, menu HP, dan tombol Minta revisi/Tolak.
 - Halaman kelompok belum dicoba dari HP dengan foto asli.
 - Teks aturan di `resources/views/components/aturan.blade.php` belum diperiksa panitia.
@@ -27,6 +29,17 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Senin 28 Des 2026: Tahap 7, pembayaran dan tanda terima
+
+- Halaman `/panitia/pengajuan/{id}/bayar` memakai kelas aksi yang sudah ada (`StartPayment`, `ReleasePayment`, `RecordPayment`, `VoidPayment`). Tanda terima dua rangkap A4 di `/tanda-terima`, dengan pilihan nama kosong untuk pengganti.
+- Tambahan di luar Figma layar 6, karena diminta aturan: centang tanda tangan dua rangkap, pilihan pengganti dan foto pesan izin, alasan lewat batas, tombol Batal proses, dan pembatalan pencatatan oleh admin.
+- Menu Pembayaran di sidebar belum dibuat. Tautan "Kembali ke daftar pembayaran" membuka daftar pengajuan berstatus disetujui.
+- Pengujian: 162 lulus. Tampilan laptop, HP, dan cetak diperiksa lewat Edge headless dengan data uji.
+
+### Senin 28 Des 2026: dokumen dipindah ke `docs/`
+
+- PRD, Architecture, Rule, Phases, Design, dan Memory dipindah ke `docs/`. Berkas lain tetap di root karena Laravel, Docker, npm, dan alat AI mencarinya di sana.
 
 ### Minggu 27 Des 2026: desain Figma untuk layar 1 sampai 5
 

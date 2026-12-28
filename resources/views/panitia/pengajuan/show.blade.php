@@ -132,6 +132,10 @@
                         </div>
                     @endif
 
+                    @if ($status !== SubmissionStatus::Diajukan && $submission->nominal_disetujui !== null)
+                        <a href="{{ route('panitia.pengajuan.bayar', $submission) }}" class="tombol tombol-utama w-full">{{ $status === SubmissionStatus::Disetujui ? 'Buka pembayaran' : 'Lihat pembayaran' }}</a>
+                    @endif
+
                     @if ($status === SubmissionStatus::Disetujui)
                         <form method="post" action="{{ route('panitia.pengajuan.batalkan-persetujuan', $submission) }}" class="space-y-3">
                             @csrf

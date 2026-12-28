@@ -78,6 +78,8 @@ class SubmissionController extends Controller
         $path = match ($jenis) {
             'nota' => $submission->nota_path,
             'poster' => $submission->poster_path,
+            'bukti' => $submission->payment?->bukti_path,
+            'izin' => $submission->payment?->izin_path,
         };
 
         abort_unless($path !== null && Storage::disk('local')->exists($path), 404);

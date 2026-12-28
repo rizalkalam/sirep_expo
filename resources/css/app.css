@@ -82,6 +82,12 @@
     }
 }
 
+/* Tanda terima: dua rangkap di satu lembar A4. */
+@page {
+    size: A4;
+    margin: 10mm 12mm;
+}
+
 /* Data rekening hanya tampil saat transfer dipilih. */
 form:has([name='metode']):not(:has([name='metode'][value='transfer']:checked)) [data-rekening] {
     display: none;
