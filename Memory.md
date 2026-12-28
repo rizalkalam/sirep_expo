@@ -4,11 +4,12 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 
 ## Keadaan sekarang
 
-- Selesai: Tahap 1 sampai 6. Berikutnya: Tahap 7, pembayaran dan tanda terima ([Phases.md](Phases.md)).
+- Selesai: Tahap 1 sampai 6, dan penerapan desain Figma untuk layar 1 sampai 5. Berikutnya: Tahap 7, pembayaran dan tanda terima ([Phases.md](Phases.md)). Layar 6 di Figma (`13:910`) adalah desain Tahap 7.
 - Pengujian terakhir: 151 lulus.
 
 Belum beres:
 
+- Desain baru belum dicoba dengan tangan di browser: pilih foto, pratinjau nominal, menu HP, dan tombol Minta revisi/Tolak.
 - Halaman kelompok belum dicoba dari HP dengan foto asli.
 - Teks aturan di `resources/views/components/aturan.blade.php` belum diperiksa panitia.
 - Log akses Apache mencatat token kelompok. Bereskan sebelum dipasang di server.
@@ -26,6 +27,15 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Minggu 27 Des 2026: desain Figma untuk layar 1 sampai 5
+
+- Formulir kelompok, status disetujui, status perlu revisi, daftar pengajuan, dan periksa pengajuan mengikuti Figma. Setelah desain direvisi, panel laptop memakai sidebar 240px (logo, ikon solid, Keluar di bawah) dan bar atas (pencarian, profil); HP tetap header dengan tombol menu. Ikon menu Kelompok, Akun, dan Pengaturan diambil dari heroicons karena tidak ada di Figma. Lonceng notifikasi, menu Pembayaran, Sanggahan, dan Rekap di Figma belum ditampilkan karena fiturnya belum ada.
+- Keputusan pemilik proyek: nama dan NIM perwakilan tetap hanya ditampilkan walau Figma menggambarnya sebagai isian; kolom nomor nota dan rekening dipertahankan walau tidak ada di Figma.
+- Tidak dibuat karena fiturnya belum ada: menu Pembayaran, Sanggahan, Rekap, dan tombol Ajukan sanggahan (Tahap 7 sampai 9).
+- `.env` lokal dibuat dari `.env.example` dan database lokal diisi data contoh.
+- Watcher asset di Docker tidak mendeteksi perubahan di Windows. Solusi: `docker compose exec assets npm run build`.
+- Pengujian: 151 lulus.
 
 ### Rabu 23 Des 2026: Fase 3, Tahap 6 (pemeriksaan panitia)
 

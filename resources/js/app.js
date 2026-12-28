@@ -29,6 +29,41 @@ document.addEventListener('change', (event) => {
     input.reportValidity();
 });
 
+// Nama dan ukuran file tampil setelah foto dipilih.
+document.addEventListener('change', (event) => {
+    const box = event.target.closest('[data-unggah]');
+
+    if (!box) {
+        return;
+    }
+
+    const file = event.target.files[0];
+    box.querySelector('[data-kosong]').hidden = Boolean(file);
+    box.querySelector('[data-terisi]').hidden = !file;
+
+    if (file) {
+        const size = file.size < 1048576 ? `${Math.ceil(file.size / 1024)} KB` : `${(file.size / 1048576).toFixed(1).replace('.', ',')} MB`;
+        box.querySelector('[data-nama]').textContent = file.name;
+        box.querySelector('[data-ukuran]').textContent = size;
+    }
+});
+
+// Pratinjau nominal disetujui. Nilai yang disimpan tetap dihitung server.
+document.addEventListener('input', (event) => {
+    const form = event.target.closest('form[data-hitung]');
+
+    if (!form || event.target.name !== 'biaya_tidak_diganti') {
+        return;
+    }
+
+    const cost = Math.max(Number(event.target.value) || 0, 0);
+    const approved = Math.min(Math.max(Number(form.dataset.nota) - cost, 0), Number(form.dataset.plafon));
+    const rupiah = (amount) => 'Rp' + String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    form.querySelector('[data-biaya]').textContent = '−' + rupiah(cost);
+    form.querySelectorAll('[data-hasil]').forEach((node) => (node.textContent = rupiah(approved)));
+});
+
 async function copy(text) {
     // Clipboard API hanya tersedia di HTTPS dan localhost.
     if (navigator.clipboard) {

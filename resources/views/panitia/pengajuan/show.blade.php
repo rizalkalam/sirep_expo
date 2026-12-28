@@ -1,13 +1,31 @@
-<x-layouts.panitia :title="$submission->no_bukti">
-    <x-slot:actions>
-        <a href="{{ route('panitia.pengajuan.index') }}" class="tombol tombol-biasa">Kembali ke daftar</a>
-    </x-slot:actions>
+@php
+    use App\Enums\SubmissionStatus;
+    use App\Support\Reimbursement;
+    use App\Support\Rupiah;
+
+    $status = $submission->status;
+    $biaya = max((int) old('biaya_tidak_diganti', 0), 0);
+    $hasil = Rupiah::format(Reimbursement::approvedAmount($submission->nominal_nota, $biaya, $setting->plafon));
+    $kartu = 'kartu space-y-6 p-4 lg:p-6';
+@endphp
+
+<x-layouts.panitia :title="$submission->no_bukti" :heading="false">
+    <div class="mb-6 space-y-2 lg:mb-8">
+        <a href="{{ route('panitia.pengajuan.index') }}" class="tautan inline-flex min-h-11 items-center gap-2">
+            <img src="/images/figma/arrow-left.svg" alt="" width="24" height="24">
+            Kembali ke daftar pengajuan
+        </a>
+        <div class="flex flex-wrap items-center gap-4">
+            <h1 class="judul-halaman">{{ $submission->group->nama }}</h1>
+            <x-status :status="$status" />
+        </div>
+        <p class="text-teks-redup">{{ $submission->no_bukti }}, dikirim {{ $submission->created_at->format('d/m/Y H:i') }}</p>
+    </div>
 
     @if ($duplicates->isNotEmpty())
-        <section role="alert" class="mb-4 rounded-lg border border-[#ecca2e] bg-[#fdf3c7] p-4">
-            <h2 class="font-semibold text-[#7a4b00]">Kemungkinan nota sama</h2>
-            <p class="mt-1 text-sm">Nomor nota atau file foto nota cocok dengan pengajuan lain. Periksa sebelum memutuskan.</p>
-            <ul class="mt-2 list-inside list-disc text-sm">
+        <x-pemberitahuan jenis="peringatan" judul="Kemungkinan nota sama" role="alert" class="mb-6">
+            <p>Nomor nota atau file foto nota cocok dengan pengajuan lain. Periksa sebelum memutuskan.</p>
+            <ul class="mt-2 list-inside list-disc">
                 @foreach ($duplicates as $duplicate)
                     <li>
                         <a href="{{ route('panitia.pengajuan.show', $duplicate) }}" class="tautan">{{ $duplicate->no_bukti }}</a>
@@ -15,139 +33,144 @@
                     </li>
                 @endforeach
             </ul>
-        </section>
+        </x-pemberitahuan>
     @endif
 
-    <div class="grid gap-4 lg:grid-cols-3">
-        <section class="kartu p-5 lg:col-span-2">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 class="text-lg font-semibold">Data pengajuan</h2>
-                <x-status :status="$submission->status" />
-            </div>
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_358px] lg:gap-8">
+        <div class="min-w-0 space-y-6 lg:space-y-8">
+            <section class="{{ $kartu }}">
+                <h2 class="judul-kartu">Bukti</h2>
+                <div class="grid items-start gap-4 sm:grid-cols-2 sm:gap-6">
+                    @foreach (['nota' => ['Foto nota', $submission->nota_path], 'poster' => ['Foto poster', $submission->poster_path]] as $jenis => [$label, $path])
+                        <figure>
+                            <figcaption class="mb-2 text-sm font-semibold">{{ $label }}</figcaption>
+                            <a href="{{ route('panitia.pengajuan.berkas', [$submission, $jenis]) }}" target="_blank" rel="noopener" data-turbo="false" class="flex flex-col items-center gap-2 rounded-xl border border-garis-halus bg-latar p-4 text-center">
+                                @if (str_ends_with(strtolower((string) $path), '.pdf'))
+                                    <img src="/images/figma/document.svg" alt="" width="24" height="24">
+                                    <span class="text-sm font-semibold">Berkas PDF</span>
+                                @else
+                                    <img src="{{ route('panitia.pengajuan.berkas', [$submission, $jenis]) }}" alt="{{ $label }}" class="max-h-96 w-full object-contain">
+                                @endif
+                                <span class="text-[13px] text-teks-redup">Tekan untuk melihat ukuran penuh</span>
+                            </a>
+                        </figure>
+                    @endforeach
+                </div>
+            </section>
 
-            <dl>
-                <x-rincian label="Kelompok">{{ $submission->group->nama }}@if ($submission->group->angkatan) (angkatan {{ $submission->group->angkatan }})@endif</x-rincian>
-                <x-rincian label="Judul poster">{{ $submission->judul_poster }}</x-rincian>
-                <x-rincian label="Perwakilan">{{ $submission->perwakilan_nama }} — {{ $submission->perwakilan_nim }}</x-rincian>
-                <x-rincian label="WhatsApp">{{ $submission->whatsapp }}</x-rincian>
-                <x-rincian label="Tanggal cetak">{{ $submission->tanggal_cetak->format('d/m/Y') }}</x-rincian>
-                <x-rincian label="Percetakan">{{ $submission->percetakan }}</x-rincian>
-                <x-rincian label="Nomor nota">{{ $submission->nomor_nota ?: 'Tidak bernomor' }}</x-rincian>
-                <x-rincian label="Nominal nota">Rp{{ number_format($submission->nominal_nota, 0, ',', '.') }}</x-rincian>
-                @if ($submission->nominal_disetujui !== null)
-                    <x-rincian label="Biaya tidak diganti">Rp{{ number_format($submission->biaya_tidak_diganti, 0, ',', '.') }}</x-rincian>
-                    <x-rincian label="Nominal disetujui">Rp{{ number_format($submission->nominal_disetujui, 0, ',', '.') }}</x-rincian>
-                @endif
-                @if ($submission->bank)
-                    <x-rincian label="Bank">{{ $submission->bank }}</x-rincian>
-                    <x-rincian label="Nomor rekening">{{ $submission->no_rekening }}</x-rincian>
-                    <x-rincian label="Pemilik rekening">{{ $submission->pemilik_rekening }}</x-rincian>
-                @endif
-            </dl>
-        </section>
+            <section class="kartu space-y-3 p-4 lg:p-6">
+                <h2 class="judul-kartu">Data pengajuan</h2>
+                <dl class="space-y-1">
+                    <x-rincian label="Kelompok">{{ $submission->group->nama }}@if ($submission->group->angkatan) (angkatan {{ $submission->group->angkatan }})@endif</x-rincian>
+                    <x-rincian label="Judul poster">{{ $submission->judul_poster }}</x-rincian>
+                    <x-rincian label="Percetakan">{{ $submission->percetakan }}</x-rincian>
+                    <x-rincian label="Tanggal cetak">{{ $submission->tanggal_cetak->format('d/m/Y') }}</x-rincian>
+                    <x-rincian label="Nomor nota">{{ $submission->nomor_nota ?: 'Tidak bernomor' }}</x-rincian>
+                    <x-rincian label="Nominal nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
+                    <x-rincian label="Perwakilan">{{ $submission->perwakilan_nama }}</x-rincian>
+                    <x-rincian label="NIM">{{ $submission->perwakilan_nim }}</x-rincian>
+                    <x-rincian label="WhatsApp">{{ $submission->whatsapp }}</x-rincian>
+                    @if ($submission->bank)
+                        <x-rincian label="Bank">{{ $submission->bank }}</x-rincian>
+                        <x-rincian label="Nomor rekening">{{ $submission->no_rekening }}</x-rincian>
+                        <x-rincian label="Pemilik rekening">{{ $submission->pemilik_rekening }}</x-rincian>
+                    @endif
+                </dl>
+            </section>
+        </div>
 
-        <aside class="space-y-4">
-            @if ($submission->status === App\Enums\SubmissionStatus::Diajukan)
-                <section class="kartu p-5">
-                    <h2 class="text-lg font-semibold">Setujui pengajuan</h2>
-                    <form method="post" action="{{ route('panitia.pengajuan.setujui', $submission) }}" class="mt-3 space-y-3">
+        <aside class="min-w-0">
+            @if ($status === SubmissionStatus::Diajukan)
+                <section class="{{ $kartu }}">
+                    <h2 class="judul-kartu">Hitung nominal</h2>
+
+                    <form method="post" action="{{ route('panitia.pengajuan.setujui', $submission) }}" data-hitung data-nota="{{ $submission->nominal_nota }}" data-plafon="{{ $setting->plafon }}" class="space-y-6">
                         @csrf
-                        <x-isian name="biaya_tidak_diganti" label="Biaya tidak diganti" type="number" min="0" value="0" hint="Jasa desain, ongkos kirim, bingkai, atau cetak ulang." />
-                        <div class="rounded-lg bg-utama-muda p-3">
-                            <p class="text-sm text-teks-redup">Nominal hasil hitungan</p>
-                            <p data-approved-preview class="mt-1 text-[28px] font-semibold tabular-nums">Rp0</p>
+                        <x-isian name="biaya_tidak_diganti" label="Biaya yang tidak diganti" type="number" min="0" :value="0" hint="Ongkos kirim, jasa desain, bingkai, atau cetak ulang karena salah file." />
+                        <dl class="space-y-1">
+                            <x-rincian label="Nominal nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
+                            <x-rincian label="Biaya tidak diganti"><span data-biaya>−{{ Rupiah::format($biaya) }}</span></x-rincian>
+                            <x-rincian label="Batas per kelompok">{{ Rupiah::format($setting->plafon) }}</x-rincian>
+                        </dl>
+                        <div class="border-t border-garis-halus pt-4">
+                            <p class="text-[13px] text-teks-redup">Nominal disetujui</p>
+                            <p data-hasil aria-live="polite" class="judul-halaman">{{ $hasil }}</p>
                         </div>
-                        <button class="tombol tombol-utama w-full">Setujui</button>
+                        <button class="tombol tombol-utama w-full">Setujui <span data-hasil>{{ $hasil }}</span></button>
                     </form>
-                    <script>
-                        document.addEventListener('input', function (event) {
-                            if (event.target.name !== 'biaya_tidak_diganti') return;
-                            const nota = @json($submission->nominal_nota);
-                            const plafon = @json($setting->plafon);
-                            const cost = Math.max(Number(event.target.value) || 0, 0);
-                            const approved = Math.min(Math.max(nota - cost, 0), plafon);
-                            const preview = document.querySelector('[data-approved-preview]');
-                            if (preview) preview.textContent = 'Rp' + String(approved).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-                        });
-                        const initialCost = document.querySelector('[name="biaya_tidak_diganti"]');
-                        if (initialCost) {
-                            initialCost.dispatchEvent(new InputEvent('input', { bubbles: true }));
-                        }
-                    </script>
-                </section>
 
-                <section class="kartu p-5">
-                    <h2 class="text-lg font-semibold">Keputusan lain</h2>
-                    <form method="post" action="{{ route('panitia.pengajuan.minta-revisi', $submission) }}" class="mt-3 space-y-3">
-                        @csrf
-                        <x-isian name="alasan" label="Alasan revisi" type="textarea" />
-                        <button class="tombol tombol-biasa w-full">Minta revisi</button>
-                    </form>
-                    <form method="post" action="{{ route('panitia.pengajuan.tolak', $submission) }}" class="mt-3" data-turbo-confirm="Tolak pengajuan ini?">
-                        @csrf
-                        <x-isian name="alasan" label="Alasan penolakan" type="textarea" />
-                        <button class="tombol w-full text-white" style="background:#a61b1b">Tolak</button>
-                    </form>
-                </section>
-            @endif
+                    <div class="space-y-3">
+                        @foreach ([
+                            ['panitia.pengajuan.minta-revisi', 'Minta revisi', 'Alasan revisi', 'tombol-utama', 'Kirim permintaan revisi', null],
+                            ['panitia.pengajuan.tolak', 'Tolak pengajuan', 'Alasan penolakan', 'tombol-bahaya', 'Tolak', 'Tolak pengajuan ini?'],
+                        ] as [$route, $ringkas, $label, $gaya, $kirim, $konfirmasi])
+                            <details class="group" @if ($errors->has('alasan')) open @endif>
+                                <summary class="tombol tombol-biasa w-full list-none group-open:mb-3 [&::-webkit-details-marker]:hidden">{{ $ringkas }}</summary>
+                                <form method="post" action="{{ route($route, $submission) }}" class="space-y-3" @if ($konfirmasi) data-turbo-confirm="{{ $konfirmasi }}" @endif>
+                                    @csrf
+                                    <x-isian name="alasan" :label="$label" type="textarea" required />
+                                    <button class="tombol {{ $gaya }} w-full">{{ $kirim }}</button>
+                                </form>
+                            </details>
+                        @endforeach
+                    </div>
 
-            @if ($submission->status === App\Enums\SubmissionStatus::Disetujui)
-                <section class="kartu p-5">
-                    <h2 class="text-lg font-semibold">Batalkan persetujuan</h2>
-                    <form method="post" action="{{ route('panitia.pengajuan.batalkan-persetujuan', $submission) }}" class="mt-3 space-y-3">
-                        @csrf
-                        <x-isian name="alasan" label="Alasan" type="textarea" />
-                        <button class="tautan-bahaya">Batalkan persetujuan</button>
-                    </form>
+                    <p class="text-[13px] text-teks-redup">Revisi dan penolakan wajib disertai alasan.</p>
                 </section>
-            @endif
+            @else
+                <section class="{{ $kartu }}">
+                    <h2 class="judul-kartu">Keputusan</h2>
 
-            @if ($submission->status === App\Enums\SubmissionStatus::Ditolak)
-                <section class="kartu p-5">
-                    <h2 class="text-lg font-semibold">Buka kembali ditolak</h2>
-                    <form method="post" action="{{ route('panitia.pengajuan.buka-kembali', $submission) }}" class="mt-3 space-y-3">
-                        @csrf
-                        <x-isian name="alasan" label="Alasan" type="textarea" />
-                        <button class="tombol tombol-biasa w-full">Buka sebagai perlu revisi</button>
-                    </form>
+                    @if ($submission->nominal_disetujui !== null)
+                        <dl class="space-y-1">
+                            <x-rincian label="Nominal nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
+                            <x-rincian label="Biaya tidak diganti">{{ Rupiah::format($submission->biaya_tidak_diganti) }}</x-rincian>
+                        </dl>
+                        <div class="border-t border-garis-halus pt-4">
+                            <p class="text-[13px] text-teks-redup">Nominal disetujui</p>
+                            <p class="judul-halaman">{{ Rupiah::format($submission->nominal_disetujui) }}</p>
+                        </div>
+                    @endif
+
+                    @if ($status === SubmissionStatus::Disetujui)
+                        <form method="post" action="{{ route('panitia.pengajuan.batalkan-persetujuan', $submission) }}" class="space-y-3">
+                            @csrf
+                            <x-isian name="alasan" label="Alasan" type="textarea" required />
+                            <button class="tombol tombol-biasa w-full">Batalkan persetujuan</button>
+                        </form>
+                    @elseif ($status === SubmissionStatus::Ditolak)
+                        <p class="whitespace-pre-line">{{ $submission->catatan }}</p>
+                        <form method="post" action="{{ route('panitia.pengajuan.buka-kembali', $submission) }}" class="space-y-3">
+                            @csrf
+                            <x-isian name="alasan" label="Alasan membuka kembali" type="textarea" required />
+                            <button class="tombol tombol-biasa w-full">Buka sebagai perlu revisi</button>
+                        </form>
+                    @elseif ($status === SubmissionStatus::PerluRevisi)
+                        <p class="text-teks-redup">Menunggu kelompok mengirim perbaikan.</p>
+                        <p class="whitespace-pre-line">{{ $submission->catatan }}</p>
+                    @endif
                 </section>
             @endif
         </aside>
     </div>
 
-    <section class="kartu mt-4 p-5">
-        <h2 class="text-lg font-semibold">Foto bukti</h2>
-        <div class="mt-3 grid gap-4 sm:grid-cols-2">
-            @foreach (['nota' => 'Foto nota', 'poster' => 'Foto poster'] as $jenis => $label)
-                <figure>
-                    <figcaption class="mb-2 text-sm font-medium">{{ $label }}</figcaption>
-                    <a href="{{ route('panitia.pengajuan.berkas', [$submission, $jenis]) }}" target="_blank" rel="noopener" class="block">
-                        <img src="{{ route('panitia.pengajuan.berkas', [$submission, $jenis]) }}" alt="{{ $label }}" class="max-h-96 w-full rounded-lg border border-slate-200 object-contain">
-                    </a>
-                </figure>
-            @endforeach
-        </div>
-    </section>
-
-    <section class="kartu mt-4 p-5">
-        <h2 class="text-lg font-semibold">Riwayat</h2>
-        <div class="mt-3 divide-y divide-slate-200">
+    <section class="kartu mt-6 p-4 lg:mt-8 lg:p-6">
+        <h2 class="judul-kartu">Riwayat</h2>
+        <div class="mt-3 divide-y divide-garis-halus">
             @forelse ($submission->activityLogs as $log)
                 <article class="py-3">
                     <div class="flex flex-wrap justify-between gap-2 text-sm">
-                        <p class="font-medium">{{ $log->aksi }}{{ $log->user ? ' oleh '.$log->user->name : ' oleh kelompok' }}</p>
+                        <p class="font-semibold">{{ $log->aksi }}{{ $log->user ? ' oleh '.$log->user->name : ' oleh kelompok' }}</p>
                         <time datetime="{{ $log->created_at->toIso8601String() }}" class="text-teks-redup">{{ $log->created_at->format('d/m/Y H:i') }}</time>
                     </div>
                     @if ($log->status_lama || $log->status_baru)
-                        <p class="mt-1 text-sm text-teks-redup">
-                            {{ $log->status_lama?->label() ?? 'Baru' }} → {{ $log->status_baru?->label() }}
-                        </p>
+                        <p class="mt-1 text-sm text-teks-redup">{{ $log->status_lama?->label() ?? 'Baru' }} → {{ $log->status_baru?->label() }}</p>
                     @endif
                     @if ($log->alasan)
                         <p class="mt-1 text-sm">Alasan: {{ $log->alasan }}</p>
                     @endif
                     @if ($log->data)
-                        <p class="mt-1 text-xs text-teks-redup break-words">{{ json_encode($log->data, JSON_UNESCAPED_UNICODE) }}</p>
+                        <p class="mt-1 text-[13px] break-words text-teks-redup">{{ json_encode($log->data, JSON_UNESCAPED_UNICODE) }}</p>
                     @endif
                 </article>
             @empty

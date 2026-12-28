@@ -1,4 +1,4 @@
-@props(['title'])
+@props(['title', 'kelompok' => null])
 
 <!DOCTYPE html>
 <html lang="id">
@@ -6,13 +6,17 @@
     <x-kepala :title="$title" />
 </head>
 <body>
-    <header class="border-b-4 border-kedua bg-utama text-white">
-        <div class="mx-auto flex h-14 max-w-xl items-center px-4">
-            <span class="font-semibold">{{ config('app.name') }}</span>
+    <header class="border-b border-garis-halus bg-white">
+        <div class="flex items-center justify-between gap-4 px-4 py-2 lg:px-16">
+            {{-- Berkas logo lebih besar daripada logonya, jadi dipotong seperti di Figma. --}}
+            <span class="relative block h-12 w-[135.2px] shrink-0 overflow-hidden">
+                <img src="/images/figma/logo-informatika.png" alt="Program Studi Informatika UII" class="absolute top-[-352.53%] left-0 h-[482.03%] w-[521.05%] max-w-none">
+            </span>
+            <span class="min-w-0 text-right text-sm font-semibold">{{ $kelompok ?? config('app.name') }}</span>
         </div>
     </header>
 
-    <main class="mx-auto max-w-xl space-y-4 px-4 py-6">
+    <main class="mx-auto max-w-[1094px] px-4 py-6 lg:py-12">
         {{ $slot }}
     </main>
 </body>

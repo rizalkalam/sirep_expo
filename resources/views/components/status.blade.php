@@ -1,3 +1,3 @@
 @props(['status'])
 
-<span {{ $attributes->class(['inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium', $status->classes()]) }}>{{ $status->label() }}</span>
+<span {{ $attributes->class(['inline-block rounded-full px-3 py-1 text-sm leading-5 font-semibold whitespace-nowrap', $status->classes()]) }}>{{ $status->label() }}</span>

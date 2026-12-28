@@ -1,7 +1,7 @@
 @props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null])
 
 <div>
-    <label for="{{ $name }}" class="mb-1 block text-sm font-medium">{{ $label }}</label>
+    <label for="{{ $name }}" class="mb-2 block text-sm font-semibold">{{ $label }}</label>
 
     @if ($type === 'textarea')
         <textarea id="{{ $name }}" name="{{ $name }}" @error($name) aria-invalid="true" @enderror @if ($hint || $errors->has($name)) aria-describedby="{{ $name }}-info" @endif {{ $attributes->class('isian') }}>{{ old($name, $value) }}</textarea>
@@ -12,9 +12,9 @@
     @endif
 
     @if ($hint || $errors->has($name))
-        <div id="{{ $name }}-info" class="mt-1 text-sm">
+        <div id="{{ $name }}-info" class="mt-2 text-[13px] leading-5">
             @error($name)
-                <p class="text-[#a61b1b]">{{ $message }}</p>
+                <p class="text-bahaya">{{ $message }}</p>
             @enderror
             @if ($hint)
                 <p class="text-teks-redup">{{ $hint }}</p>

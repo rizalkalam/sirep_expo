@@ -27,11 +27,11 @@ enum SubmissionStatus: string
     public function classes(): string
     {
         return match ($this) {
-            self::Diajukan => 'bg-[#e3ebfa] text-utama',
-            self::PerluRevisi => 'bg-[#fdf3c7] text-[#7a4b00]',
-            self::Ditolak => 'bg-[#fde8e8] text-[#a61b1b]',
-            self::Disetujui => 'bg-[#dcfce7] text-[#166534]',
-            self::SudahDiambil, self::SudahDitransfer => 'bg-utama text-white',
+            self::Diajukan => 'bg-[#c1ebe9] text-utama',
+            self::PerluRevisi => 'bg-[#f4d35e] text-teks',
+            self::Ditolak => 'bg-[#fde7e9] text-bahaya',
+            self::Disetujui => 'bg-[#d9f7ed] text-[#00664a]',
+            self::SudahDiambil, self::SudahDitransfer => 'bg-[#00c68d] text-teks',
         };
     }
 }

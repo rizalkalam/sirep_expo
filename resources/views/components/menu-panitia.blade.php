@@ -1,22 +1,22 @@
-@php
-    $items = [
-        ['panitia.dasbor', 'panitia.dasbor', 'Dasbor', true],
-        ['panitia.pengajuan.index', 'panitia.pengajuan.*', 'Pengajuan', auth()->user()->can('viewAny', App\Models\Submission::class)],
-    ];
+@props(['linkClass'])
 
-    foreach ([
-        ['panitia.kelompok.index', 'panitia.kelompok.*', 'Kelompok', auth()->user()->can('viewAny', App\Models\Group::class)],
-        ['panitia.akun.index', 'panitia.akun.*', 'Akun panitia', auth()->user()->can('viewAny', App\Models\User::class)],
-        ['panitia.pengaturan.edit', 'panitia.pengaturan.*', 'Pengaturan', auth()->user()->can('update', App\Models\Setting::class)],
-    ] as $item) {
-        $items[] = $item;
-    }
+@php
+    // Ikon dipakai sebagai mask supaya warnanya mengikuti warna teks menu.
+    $items = [
+        ['panitia.dasbor', 'panitia.dasbor', 'Dasbor', 'dasbor', true],
+        ['panitia.pengajuan.index', 'panitia.pengajuan.*', 'Pengajuan', 'pengajuan', auth()->user()->can('viewAny', App\Models\Submission::class)],
+        ['panitia.kelompok.index', 'panitia.kelompok.*', 'Kelompok', 'users', auth()->user()->can('viewAny', App\Models\Group::class)],
+        ['panitia.akun.index', 'panitia.akun.*', 'Akun panitia', 'user-circle', auth()->user()->can('viewAny', App\Models\User::class)],
+        ['panitia.pengaturan.edit', 'panitia.pengaturan.*', 'Pengaturan', 'cog-6-tooth', auth()->user()->can('update', App\Models\Setting::class)],
+    ];
 @endphp
 
-<nav aria-label="Menu utama" {{ $attributes->class('flex flex-col gap-1') }}>
-    @foreach ($items as [$route, $pattern, $label, $visible])
+<nav aria-label="Menu utama" {{ $attributes }}>
+    @foreach ($items as [$route, $pattern, $label, $icon, $visible])
         @continue(! $visible)
-        <a href="{{ route($route) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif
-            class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-utama-muda aria-[current=page]:bg-utama aria-[current=page]:text-white">{{ $label }}</a>
+        <a href="{{ route($route) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif class="{{ $linkClass }}">
+            <span aria-hidden="true" class="size-6 shrink-0 bg-current" style="mask: url('/images/figma/nav-{{ $icon }}.svg') center / contain no-repeat"></span>
+            {{ $label }}
+        </a>
     @endforeach
 </nav>

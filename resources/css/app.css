@@ -10,13 +10,15 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-utama: #093697;
-    --color-utama-gelap: #072b78;
+    --color-utama-gelap: #062568;
     --color-utama-muda: #eef3fc;
     --color-kedua: #ecca2e;
-    --color-teks: #1a2233;
-    --color-teks-redup: #566076;
-    --color-garis: #7a8499;
-    --color-latar: #f6f8fc;
+    --color-teks: #0b0c0f;
+    --color-teks-redup: #565b66;
+    --color-garis: #7a808c;
+    --color-garis-halus: #bababa;
+    --color-bahaya: #b3202c;
+    --color-latar: #f5f8ff;
 }
 
 @layer base {
@@ -36,7 +38,7 @@
 
 @layer components {
     .tombol {
-        @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium;
+        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold;
     }
 
     .tombol-utama {
@@ -44,23 +46,39 @@
     }
 
     .tombol-biasa {
-        @apply border border-slate-300 bg-white text-teks hover:bg-utama-muda;
+        @apply border border-garis bg-white text-utama hover:bg-utama-muda;
+    }
+
+    .tombol-bahaya {
+        @apply bg-bahaya text-white hover:brightness-90;
+    }
+
+    .tombol-mati {
+        @apply border border-garis-halus bg-latar text-teks-redup;
     }
 
     .tautan {
-        @apply cursor-pointer text-sm font-medium text-utama hover:underline;
+        @apply cursor-pointer text-sm font-semibold text-utama hover:underline;
     }
 
     .tautan-bahaya {
-        @apply cursor-pointer text-sm font-medium text-[#a61b1b] hover:underline;
+        @apply cursor-pointer text-sm font-semibold text-bahaya hover:underline;
     }
 
     .kartu {
-        @apply relative rounded-xl border border-slate-200 bg-white;
+        @apply relative rounded-xl border border-garis-halus bg-white;
+    }
+
+    .judul-halaman {
+        @apply text-[28px] leading-9 font-bold lg:text-4xl lg:leading-[44px];
+    }
+
+    .judul-kartu {
+        @apply text-lg leading-[26px] font-semibold lg:text-xl lg:leading-7;
     }
 
     .isian {
-        @apply block min-h-11 w-full rounded-lg border border-garis bg-white px-3 py-2 text-base disabled:border-slate-300 disabled:bg-slate-100 disabled:text-teks-redup;
+        @apply block min-h-12 w-full rounded-xl border border-garis bg-white px-4 py-3 text-base placeholder:text-teks-redup disabled:border-garis-halus disabled:bg-latar disabled:text-teks-redup;
     }
 }
 

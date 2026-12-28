@@ -8,94 +8,137 @@
     $pakaiRekening = filled($submission->no_rekening);
     $rekening = $pakaiRekening ? "{$submission->bank} ····".substr($submission->no_rekening, -4) : null;
     $berkas = fn (string $jenis) => route('kelompok.berkas', [$group->token, $jenis]);
+    $disetujui = $submission->nominal_disetujui !== null ? Rupiah::format($submission->nominal_disetujui) : null;
+
+    $judul = match ($status) {
+        SubmissionStatus::Diajukan => 'Pengajuan sedang diperiksa',
+        SubmissionStatus::PerluRevisi => 'Pengajuan perlu diperbaiki',
+        SubmissionStatus::Ditolak => 'Pengajuan ditolak',
+        SubmissionStatus::Disetujui => "Nominal disetujui {$disetujui}",
+        default => "Sudah dibayar {$disetujui}",
+    };
+
+    $waktuKeputusan = $submission->activityLogs->where('status_baru', $status)->sortBy('id')->last()?->created_at;
+    $sudahDibayar = in_array($status, [SubmissionStatus::SudahDiambil, SubmissionStatus::SudahDitransfer], true);
+
+    $tahap = [[
+        'keadaan' => 'selesai',
+        'judul' => 'Pengajuan dikirim',
+        'waktu' => $submission->created_at,
+        'isi' => "Nomor bukti {$submission->no_bukti}.",
+    ]];
+
+    $tahap[] = match ($status) {
+        SubmissionStatus::Diajukan => ['keadaan' => 'aktif', 'judul' => 'Sedang diperiksa', 'isi' => 'Panitia memeriksa nota dan poster.'],
+        SubmissionStatus::PerluRevisi => ['keadaan' => 'revisi', 'judul' => 'Perlu revisi', 'waktu' => $waktuKeputusan, 'isi' => 'Perbaiki sesuai catatan panitia, lalu kirim lagi.'],
+        SubmissionStatus::Ditolak => ['keadaan' => 'ditolak', 'judul' => 'Ditolak', 'waktu' => $waktuKeputusan, 'isi' => 'Alasannya tertulis di halaman ini.'],
+        default => ['keadaan' => 'selesai', 'judul' => 'Nota diperiksa', 'waktu' => $submission->approved_at, 'isi' => "Nominal disetujui {$disetujui}."],
+    };
+
+    if (! $sudahDibayar) {
+        $tahap[] = $status === SubmissionStatus::Disetujui
+            ? ['keadaan' => 'aktif', 'judul' => $pakaiRekening ? 'Menunggu transfer' : 'Siap diambil', 'isi' => $pakaiRekening ? 'Serahkan nota asli ke panitia sebelum uang ditransfer.' : "{$submission->perwakilan_nama} mengambil uang. Bawa KTM dan nota asli."]
+            : ['keadaan' => 'menunggu', 'judul' => 'Disetujui', 'isi' => 'Panitia menentukan nominal yang diganti.'];
+    }
+
+    $tahap[] = $sudahDibayar
+        ? ['keadaan' => 'selesai', 'judul' => 'Sudah dibayar', 'waktu' => $payment?->dibayar_pada, 'isi' => $pakaiRekening ? 'Uang sudah ditransfer.' : 'Uang sudah diserahkan.']
+        : ['keadaan' => 'menunggu', 'judul' => 'Sudah dibayar', 'isi' => $pakaiRekening ? 'Bukti transfer tampil di sini.' : 'Tanda terima ditandatangani saat uang diserahkan.'];
 @endphp
 
-<section class="kartu p-5">
-    <div class="flex items-center justify-between gap-3">
-        <h2 class="text-lg font-semibold">{{ $submission->no_bukti }}</h2>
-        <x-status :status="$status" />
-    </div>
+<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,640px)_358px] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8">
+    <div class="min-w-0 space-y-6 lg:col-start-1 lg:space-y-8">
+        <div class="space-y-3">
+            <x-status :status="$status" />
+            <h1 class="judul-halaman">{{ $judul }}</h1>
+            <p class="text-teks-redup">Pengajuan {{ $submission->no_bukti }}, {{ $group->nama }}</p>
+        </div>
 
-    @if ($submission->nominal_disetujui !== null)
-        <p class="mt-3 text-sm text-teks-redup">Nominal disetujui</p>
-        <p class="inline-block border-b-4 border-kedua text-[28px] font-semibold">{{ Rupiah::format($submission->nominal_disetujui) }}</p>
-    @endif
+        @if ($status === SubmissionStatus::Diajukan)
+            <x-pemberitahuan judul="Menunggu pemeriksaan">Selama diperiksa, isi pengajuan tidak bisa diubah.</x-pemberitahuan>
+        @elseif ($status === SubmissionStatus::PerluRevisi)
+            <x-pemberitahuan jenis="peringatan" judul="Catatan panitia"><span class="whitespace-pre-line">{{ $submission->catatan }}</span></x-pemberitahuan>
+            <a href="#formulir" data-turbo="false" class="tombol tombol-utama w-full lg:w-auto">Perbaiki pengajuan</a>
+        @elseif ($status === SubmissionStatus::Ditolak)
+            <x-pemberitahuan jenis="bahaya" judul="Alasan penolakan">
+                <p class="whitespace-pre-line">{{ $submission->catatan }}</p>
+                <p class="mt-2">{{ $kontak }}</p>
+            </x-pemberitahuan>
+        @elseif ($status === SubmissionStatus::Disetujui)
+            @if ($setting->isPast('batas_pengambilan'))
+                <x-pemberitahuan jenis="bahaya" judul="Batas pengambilan sudah lewat">{{ $kontak }}</x-pemberitahuan>
+            @endif
 
-    @if ($status === SubmissionStatus::Diajukan)
-        <p class="mt-3 text-sm">Pengajuan sedang diperiksa panitia. Selama diperiksa, isinya tidak bisa diubah.</p>
-    @elseif ($status === SubmissionStatus::PerluRevisi)
-        <p class="mt-3 text-sm font-medium">Alasan revisi</p>
-        <p class="text-sm whitespace-pre-line">{{ $submission->catatan }}</p>
-        <p class="mt-2 text-sm">Perbaiki lewat formulir di bawah, lalu kirim lagi.</p>
-    @elseif ($status === SubmissionStatus::Ditolak)
-        <p class="mt-3 text-sm font-medium">Alasan penolakan</p>
-        <p class="text-sm whitespace-pre-line">{{ $submission->catatan }}</p>
-        <p class="mt-2 text-sm">{{ $kontak }}</p>
-    @endif
-</section>
-
-@if ($status === SubmissionStatus::Disetujui)
-    <section class="kartu p-5">
-        <h2 class="text-lg font-semibold">{{ $pakaiRekening ? 'Pembayaran' : 'Pengambilan' }}</h2>
-
-        @if ($setting->isPast('batas_pengambilan'))
-            <p class="mt-2 text-sm font-medium text-[#a61b1b]">Batas pengambilan sudah lewat. {{ $kontak }}</p>
+            <x-pemberitahuan jenis="sukses" :judul="$pakaiRekening ? 'Pembayaran lewat transfer' : 'Ambil uang sesuai jadwal'">
+                <p class="whitespace-pre-line">{{ $setting->jadwal_pengambilan ?? 'Jadwal belum diumumkan' }}</p>
+                <p>Tempat: {{ $setting->tempat_pengambilan ?? 'belum diumumkan' }}.</p>
+                <p>Batas: {{ $setting->batas_pengambilan?->format('d/m/Y') ?? 'belum diumumkan' }}.</p>
+                <p>
+                    @if ($pakaiRekening)
+                        Serahkan nota asli ke panitia sebelum uang ditransfer.
+                    @else
+                        Bawa KTM dan nota asli. Jika diwakilkan, pengganti wajib membawa pesan izin.
+                    @endif
+                </p>
+            </x-pemberitahuan>
         @endif
 
-        <dl class="divide-y divide-slate-200 text-sm">
-            @if ($pakaiRekening)
-                <x-rincian label="Rekening tujuan">{{ $rekening }}</x-rincian>
-            @endif
-            <x-rincian label="Jadwal"><span class="whitespace-pre-line">{{ $setting->jadwal_pengambilan ?? 'Belum diumumkan' }}</span></x-rincian>
-            <x-rincian label="Tempat">{{ $setting->tempat_pengambilan ?? 'Belum diumumkan' }}</x-rincian>
-            <x-rincian label="Batas">{{ $setting->batas_pengambilan?->format('d/m/Y') ?? 'Belum diumumkan' }}</x-rincian>
-        </dl>
-
-        <p class="mt-3 rounded-lg bg-utama-muda px-4 py-3 text-sm">
-            @if ($pakaiRekening)
-                Serahkan nota asli ke panitia sebelum uang ditransfer.
-            @else
-                {{ $submission->perwakilan_nama }} membawa KTM dan nota asli. Jika diwakilkan, pengganti wajib membawa pesan izin.
-            @endif
-        </p>
-    </section>
-@endif
-
-@if ($payment)
-    <section class="kartu p-5">
-        <h2 class="text-lg font-semibold">Sudah dibayar</h2>
-        <dl class="divide-y divide-slate-200 text-sm">
-            <x-rincian label="Nominal">{{ Rupiah::format($payment->nominal) }}</x-rincian>
-            <x-rincian label="Waktu">{{ $payment->dibayar_pada->format('d/m/Y H:i') }}</x-rincian>
-            @if ($payment->metode === PaymentMethod::Tunai)
-                <x-rincian label="Diambil oleh">{{ $payment->pengambil_nama }}@if ($payment->is_pengganti) (pengganti) @endif</x-rincian>
-            @else
-                <x-rincian label="Ditransfer ke">{{ $submission->pemilik_rekening }}, {{ $rekening }}</x-rincian>
-            @endif
-        </dl>
-        <a href="{{ $berkas('bukti') }}" target="_blank" rel="noreferrer" data-turbo="false" class="tombol tombol-biasa mt-3">
-            {{ $payment->metode === PaymentMethod::Tunai ? 'Lihat tanda terima' : 'Lihat bukti transfer' }}
-        </a>
-        <p class="mt-3 text-sm">Ada yang tidak sesuai? {{ $kontak }}
-            @if ($setting->batas_sanggahan) Paling lambat {{ $setting->batas_sanggahan->format('d/m/Y') }}. @endif
-        </p>
-    </section>
-@endif
-
-<section class="kartu p-5">
-    <h2 class="text-lg font-semibold">Data pengajuan</h2>
-    <dl class="divide-y divide-slate-200 text-sm">
-        <x-rincian label="Judul poster">{{ $submission->judul_poster }}</x-rincian>
-        <x-rincian label="Perwakilan">{{ $submission->perwakilan_nama }} ({{ $submission->perwakilan_nim }})</x-rincian>
-        <x-rincian label="Percetakan">{{ $submission->percetakan }}</x-rincian>
-        <x-rincian label="Tanggal cetak">{{ $submission->tanggal_cetak->format('d/m/Y') }}</x-rincian>
-        <x-rincian label="Nominal pada nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
-        @if ($submission->biaya_tidak_diganti > 0 && $submission->nominal_disetujui !== null)
-            <x-rincian label="Tidak diganti">{{ Rupiah::format($submission->biaya_tidak_diganti) }}</x-rincian>
+        @if ($payment)
+            <section class="kartu space-y-3 p-4 lg:p-6">
+                <h2 class="judul-kartu">Pembayaran</h2>
+                <dl class="space-y-1">
+                    <x-rincian label="Nominal">{{ Rupiah::format($payment->nominal) }}</x-rincian>
+                    <x-rincian label="Waktu">{{ $payment->dibayar_pada->format('d/m/Y H:i') }}</x-rincian>
+                    @if ($payment->metode === PaymentMethod::Tunai)
+                        <x-rincian label="Diambil oleh">{{ $payment->pengambil_nama }}@if ($payment->is_pengganti) (pengganti) @endif</x-rincian>
+                    @else
+                        <x-rincian label="Ditransfer ke">{{ $submission->pemilik_rekening }}, {{ $rekening }}</x-rincian>
+                    @endif
+                </dl>
+                <a href="{{ $berkas('bukti') }}" target="_blank" rel="noreferrer" data-turbo="false" class="tombol tombol-biasa">
+                    {{ $payment->metode === PaymentMethod::Tunai ? 'Lihat tanda terima' : 'Lihat bukti transfer' }}
+                </a>
+                <p class="text-teks-redup">Ada yang tidak sesuai? {{ $kontak }}
+                    @if ($setting->batas_sanggahan) Paling lambat {{ $setting->batas_sanggahan->format('d/m/Y') }}. @endif
+                </p>
+            </section>
         @endif
-    </dl>
-    <div class="mt-3 flex flex-wrap gap-2">
-        <a href="{{ $berkas('nota') }}" target="_blank" rel="noreferrer" data-turbo="false" class="tombol tombol-biasa">Lihat foto nota</a>
-        <a href="{{ $berkas('poster') }}" target="_blank" rel="noreferrer" data-turbo="false" class="tombol tombol-biasa">Lihat foto poster</a>
     </div>
-</section>
+
+    <aside class="kartu space-y-6 px-4 py-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <h2 class="judul-kartu">Perjalanan pengajuan</h2>
+        <x-linimasa :tahap="$tahap" />
+    </aside>
+
+    <div class="min-w-0 space-y-6 lg:col-start-1 lg:space-y-8">
+        <section class="kartu space-y-3 p-4 lg:p-6">
+            <h2 class="judul-kartu">Rincian pengajuan</h2>
+            <dl class="space-y-1">
+                <x-rincian label="Judul poster">{{ $submission->judul_poster }}</x-rincian>
+                <x-rincian label="Nominal nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
+                @if ($disetujui)
+                    @if ($submission->biaya_tidak_diganti > 0)
+                        <x-rincian label="Tidak diganti">{{ Rupiah::format($submission->biaya_tidak_diganti) }}</x-rincian>
+                    @endif
+                    <x-rincian label="Nominal disetujui">{{ $disetujui }}</x-rincian>
+                @endif
+                <x-rincian label="Cara pembayaran">{{ $pakaiRekening ? 'Transfer' : 'Tunai' }}</x-rincian>
+                @if ($pakaiRekening)
+                    <x-rincian label="Rekening tujuan">{{ $rekening }}</x-rincian>
+                @endif
+                <x-rincian label="Percetakan">{{ $submission->percetakan }}</x-rincian>
+                <x-rincian label="Tanggal cetak">{{ $submission->tanggal_cetak->format('d/m/Y') }}</x-rincian>
+                <x-rincian label="Perwakilan">{{ $submission->perwakilan_nama }}</x-rincian>
+                <x-rincian label="NIM">{{ $submission->perwakilan_nim }}</x-rincian>
+            </dl>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ $berkas('nota') }}" target="_blank" rel="noreferrer" data-turbo="false" class="tombol tombol-biasa">Lihat foto nota</a>
+                <a href="{{ $berkas('poster') }}" target="_blank" rel="noreferrer" data-turbo="false" class="tombol tombol-biasa">Lihat foto poster</a>
+            </div>
+        </section>
+
+        @if ($status === SubmissionStatus::PerluRevisi)
+            @include('kelompok.formulir')
+        @endif
+    </div>
+</div>

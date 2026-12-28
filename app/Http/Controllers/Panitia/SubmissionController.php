@@ -11,6 +11,7 @@ use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubmissionReviewRequest;
+use App\Models\Group;
 use App\Models\Setting;
 use App\Models\Submission;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,10 +29,18 @@ class SubmissionController extends Controller
         $status = $request->string('status')->value();
         $validStatus = collect(SubmissionStatus::cases())->first(fn (SubmissionStatus $item): bool => $item->value === $status);
 
+        // "dibayar" mencakup dua status: tunai sudah diambil dan transfer sudah dikirim.
+        $paid = [SubmissionStatus::SudahDiambil, SubmissionStatus::SudahDitransfer];
+        $counts = Submission::query()->toBase()->selectRaw('status, count(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status');
+
         return view('panitia.pengajuan.index', [
+            'counts' => $counts,
+            'paidCount' => collect($paid)->sum(fn (SubmissionStatus $item): int => (int) $counts->get($item->value, 0)),
+            'groupCount' => Group::query()->count(),
             'submissions' => Submission::query()
                 ->with('group')
                 ->when($validStatus, fn (Builder $query) => $query->where('status', $validStatus))
+                ->when($status === 'dibayar', fn (Builder $query) => $query->whereIn('status', $paid))
                 ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                     ->whereAny(['no_bukti', 'judul_poster', 'perwakilan_nama', 'perwakilan_nim', 'nomor_nota'], 'like', '%'.addcslashes($search, '%_\\').'%')
                     ->orWhereHas('group', fn (Builder $group) => $group->whereAny(
@@ -42,9 +51,8 @@ class SubmissionController extends Controller
                 ->latest('id')
                 ->paginate(25)
                 ->withQueryString(),
-            'statuses' => SubmissionStatus::cases(),
             'search' => $search,
-            'status' => $validStatus?->value,
+            'status' => $status === 'dibayar' ? $status : $validStatus?->value,
         ]);
     }
 
