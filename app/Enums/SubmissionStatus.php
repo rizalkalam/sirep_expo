@@ -23,7 +23,7 @@ enum SubmissionStatus: string
         };
     }
 
-    /** Kelas Tailwind untuk label status, mengikuti Design.md. */
+    /** Kelas Tailwind untuk label status, mengikuti docs/Design.md. */
     public function classes(): string
     {
         return match ($this) {

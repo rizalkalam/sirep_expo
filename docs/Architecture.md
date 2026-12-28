@@ -54,4 +54,4 @@ Sumber kebenarannya adalah file di repositori, bukan dokumen ini.
 | `Dockerfile` | Target `base` untuk laptop, `production` untuk server |
 | `docker/` | Pengaturan PHP, Caddy, dan database uji |
 
-Cara menjalankan dan memasang di server ada di [README.md](README.md).
+Cara menjalankan dan memasang di server ada di [README.md](../README.md).

@@ -8,12 +8,12 @@ Dokumen proyek:
 
 | File | Isi |
 | --- | --- |
-| [PRD.md](PRD.md) | Tujuan, alur, halaman, isi formulir, tanda terima, template pesan |
-| [Architecture.md](Architecture.md) | Teknologi, susunan kode, skema data |
-| [Rule.md](Rule.md) | Aturan uang, status, peran, keamanan, cara kerja |
-| [Phases.md](Phases.md) | Fase, jadwal, dan prompt tahap berikutnya |
-| [Design.md](Design.md) | Warna dan font |
-| [Memory.md](Memory.md) | Keadaan sekarang, keputusan, riwayat |
+| [docs/PRD.md](docs/PRD.md) | Tujuan, alur, halaman, isi formulir, tanda terima, template pesan |
+| [docs/Architecture.md](docs/Architecture.md) | Teknologi, susunan kode, skema data |
+| [docs/Rule.md](docs/Rule.md) | Aturan uang, status, peran, keamanan, cara kerja |
+| [docs/Phases.md](docs/Phases.md) | Fase, jadwal, dan prompt tahap berikutnya |
+| [docs/Design.md](docs/Design.md) | Warna dan font |
+| [docs/Memory.md](docs/Memory.md) | Keadaan sekarang, keputusan, riwayat |
 
 ## Susunan kode
 
