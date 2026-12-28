@@ -4,8 +4,8 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 
 ## Keadaan sekarang
 
-- Selesai: Tahap 1 sampai 7, dan desain Figma untuk layar 1 sampai 6. Berikutnya menurut aturan jadwal di [Phases.md](Phases.md): Tahap 10 dan pemasangan server, lalu Tahap 8 dan 9.
-- Pengujian terakhir: 162 lulus.
+- Selesai: Tahap 1 sampai 7, dan desain Figma untuk layar 1 sampai 6. Tahap 10 (pemeriksaan akhir) juga selesai. Berikutnya: pemilik proyek memasang di server secara manual (README), lalu Tahap 8 dan 9 ([Phases.md](Phases.md)).
+- Pengujian terakhir: 164 lulus.
 
 Belum beres:
 
@@ -14,8 +14,7 @@ Belum beres:
 - Desain baru belum dicoba dengan tangan di browser: pilih foto, pratinjau nominal, menu HP, dan tombol Minta revisi/Tolak.
 - Halaman kelompok belum dicoba dari HP dengan foto asli.
 - Teks aturan di `resources/views/components/aturan.blade.php` belum diperiksa panitia.
-- Log akses Apache mencatat token kelompok. Bereskan sebelum dipasang di server.
-- Build produksi dan langkah Tailscale belum pernah dicoba.
+- Image produksi sudah dicoba di laptop. Langkah Tailscale, VPS dengan Caddy/HTTPS, dan pemulihan cadangan belum pernah dicoba.
 
 ## Keputusan
 
@@ -29,6 +28,14 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Senin 28 Des 2026: Tahap 10, pemeriksaan akhir
+
+- Aturan uang, status, hak akses, dan query diperiksa: tidak ada temuan yang perlu diubah.
+- Diperbaiki: token kelompok tercatat di log Apache dan di log query gagal; `display_errors` dan argumen jejak error di `php.ini`; route `/storage/...` dari disk privat dimatikan; `nesbot/carbon` dan `openspout/openspout` diperbarui karena ada peringatan keamanan.
+- Image produksi dijalankan dengan MySQL sementara: migrasi otomatis, unggah dua foto 8 MB, dan token tidak muncul di log.
+- Belum ditangani: Tahap 8 dan 9 belum ada, jadi belum ada sanggahan, pesan WhatsApp, tutup kas, dan ekspor.
+- Pengujian: 164 lulus.
 
 ### Senin 28 Des 2026: Tahap 7, pembayaran dan tanda terima
 

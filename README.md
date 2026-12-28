@@ -115,8 +115,8 @@ Syarat: server Linux dengan [Docker Engine](https://docs.docker.com/engine/insta
 ### 1. Pemasangan pertama
 
 ```bash
-git clone git@github.com:NAMA_KAMU/reimburse-poster.git
-cd reimburse-poster
+git clone git@github.com:rizalkalam/sirep_expo.git
+cd sirep_expo
 cp .env.production.example .env
 chmod 600 .env
 openssl rand -hex 24      # untuk DB_PASSWORD
@@ -176,6 +176,7 @@ docker compose exec -T app tar -C /var/www/html/storage/app -xzf - < berkas-TANG
 ### 7. Pemeriksaan sebelum tautan dibagikan
 
 - [ ] `https://` aktif dan halaman error tidak menampilkan kode
+- [ ] Setelah membuka satu tautan kelompok, `docker compose logs app caddy` tidak memuat tokennya
 - [ ] Alamat `/.env` tidak bisa dibuka
 - [ ] Port 8000 dan 8081 tidak bisa dibuka lewat IP server
 - [ ] Foto 8 MB dari HP berhasil diunggah
@@ -187,7 +188,7 @@ docker compose exec -T app tar -C /var/www/html/storage/app -xzf - < berkas-TANG
 ## Pemecahan masalah
 
 - **`bootstrap/cache must be present and writable` atau `composer.json is not writable` (Windows):** folder proyek di drive Windows terbaca milik root di container. Solusi tetap: pindahkan proyek ke dalam WSL. Solusi sementara: `docker compose exec -u root app chmod -R a+rwX /var/www/html`.
-- **CSS atau JS tidak berubah setelah diedit (Windows):** mode `--watch` tidak mendeteksi perubahan file di drive Windows. Jalankan `docker compose restart assets`, lalu tunggu sampai log-nya menulis `built in`.
+- **CSS atau JS tidak berubah setelah diedit (Windows):** mode `--watch` tidak mendeteksi perubahan file di drive Windows. Jalankan `docker compose exec assets npx vite build --bypass-lock`.
 - **Folder `vendor`** berada di volume Docker supaya cepat. Folder `vendor` di Windows hanya salinan lama untuk editor. Setelah `git pull` di komputer lain, jalankan `docker compose exec app composer install`.
 - **Port 8000 atau 8081 sudah dipakai:** ubah port di `compose.yaml`.
 - **Kata sandi MySQL berubah tidak berefek:** kata sandi hanya dibaca saat volume database dibuat pertama kali.

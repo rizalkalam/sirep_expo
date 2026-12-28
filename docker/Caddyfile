@@ -1,3 +1,15 @@
+{
+    # Saat aplikasi tidak bisa dihubungi, Caddy mencatat alamat permintaan. Token kelompok disembunyikan.
+    log default {
+        format filter {
+            wrap json
+            fields {
+                request>uri regexp /k/[^/?]+ /k/[disembunyikan]
+            }
+        }
+    }
+}
+
 {$DOMAIN} {
     reverse_proxy app:8080
 }
