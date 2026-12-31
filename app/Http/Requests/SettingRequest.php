@@ -14,8 +14,9 @@ class SettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Alasan wajib jika nominal diubah setelah ada pengajuan yang disetujui.
+            // Alasan wajib jika nominal diubah setelah dipakai menyetujui atau membayar.
             'alasan_plafon' => [Rule::requiredIf(fn (): bool => $this->integer('plafon') !== Setting::current()->plafon && UpdateSettings::hasApprovals()), 'nullable', 'string', 'max:500'],
+            'alasan_kas_awal' => [Rule::requiredIf(fn (): bool => $this->integer('kas_awal') !== Setting::current()->kas_awal && UpdateSettings::hasCashActivity()), 'nullable', 'string', 'max:500'],
             'plafon' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'kas_awal' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'metode_bayar' => ['required', Rule::enum(PaymentMethodOption::class)],

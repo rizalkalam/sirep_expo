@@ -69,6 +69,7 @@ return [
         'kelas' => 'kelas',
         'plafon' => 'maksimal diganti',
         'alasan_plafon' => 'alasan perubahan',
+        'alasan_kas_awal' => 'alasan mengubah kas awal',
         'perwakilan_nama' => 'nama perwakilan',
         'perwakilan_nim' => 'NIM perwakilan',
         'role' => 'peran',
