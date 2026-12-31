@@ -55,6 +55,8 @@ return [
         'name' => 'nama',
         'password' => 'kata sandi',
         'kas_awal' => 'kas awal',
+        'kas_dihitung' => 'uang tunai yang dihitung',
+        'tanda_terima_dihitung' => 'jumlah tanda terima',
         'bukti' => 'foto bukti',
         'izin' => 'foto pesan izin',
         'ktm' => 'centang KTM',

@@ -39,6 +39,7 @@ class ActivityLog extends Model
         'submit_dispute' => 'Sanggahan dikirim',
         'answer_dispute' => 'Sanggahan dijawab',
         'update_settings' => 'Maksimal diganti diubah',
+        'close_cash' => 'Kas ditutup',
     ];
 
     protected static function booted(): void
@@ -56,7 +57,7 @@ class ActivityLog extends Model
      * Isi "data" yang berguna bagi panitia. ID dan lokasi file sengaja tidak ditampilkan,
      * tetapi tetap tersimpan.
      *
-     * @return array<string, string>
+     * @return array<string, int|string>
      */
     public function details(): array
     {
@@ -82,6 +83,10 @@ class ActivityLog extends Model
             'Diambil oleh' => isset($data['pengambil_nama']) ? $data['pengambil_nama'].(($data['is_pengganti'] ?? false) ? ' (pengganti)' : '') : null,
             'NIM pengambil' => $data['pengambil_nim'] ?? null,
             'Alasan telat' => $data['alasan_telat'] ?? null,
+            'Kas seharusnya' => $rupiah('kas_seharusnya'),
+            'Tanda terima seharusnya' => $data['tanda_terima_seharusnya'] ?? null,
+            'Kas dihitung' => $rupiah('kas_dihitung'),
+            'Tanda terima dihitung' => $data['tanda_terima_dihitung'] ?? null,
         ], filled(...));
     }
 

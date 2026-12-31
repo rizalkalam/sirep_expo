@@ -4,14 +4,16 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 
 ## Keadaan sekarang
 
-- Selesai: Tahap 1 sampai 8, dan desain Figma untuk layar 1 sampai 6. Tahap 10 (pemeriksaan akhir) juga selesai. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Berikutnya: Tahap 9, lalu Tahap 11 data per semester ([Phases.md](Phases.md)).
-- Pengujian terakhir: 203 lulus.
-- Server sudah diperbarui pemilik proyek 31 Des 2026, setelah merge `8c851ee`. Tahap 8 belum dipasang di server.
+- Selesai: Tahap 1 sampai 10, dan desain Figma untuk layar 1 sampai 6. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Berikutnya: Tahap 11 data per semester ([Phases.md](Phases.md)).
+- Pengujian terakhir: 220 lulus.
+- Server sudah diperbarui pemilik proyek 31 Des 2026, setelah merge `8c851ee`. Tahap 8 dan 9 belum dipasang di server.
 - Database laptop dikosongkan 28 Des 2026, tersisa satu akun admin uji (`AkunUjiSeeder`) dan Pengaturan.
 
 Belum beres:
 
-- Halaman Sanggahan dan Pesan dibuat tanpa melihat Figma karena sambungannya perlu masuk ulang. Cocokkan jika desainnya ada.
+- Halaman Sanggahan, Pesan, dan Rekap dibuat tanpa melihat Figma karena sambungannya perlu masuk ulang. Cocokkan jika desainnya ada.
+- Perubahan kas awal di Pengaturan belum dicatat di riwayat, padahal mengubah kas seharusnya.
+- File Excel belum dibuka di Microsoft Excel. Isinya baru diperiksa lewat pembaca openspout.
 - Kelompok tidak mendapat pemberitahuan saat sanggahannya dijawab, jadi harus membuka tautannya.
 - Proses bayar belum dicoba dengan tangan: dua browser dengan dua akun, unggah dari kamera HP, dan cetak ke printer asli.
 - `vite build --watch` di Docker memegang kunci build. Untuk build manual: `docker compose exec assets npx vite build --bypass-lock`.
@@ -34,6 +36,16 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Kamis 31 Des 2026: Tahap 9, rekap, tutup kas, dan ekspor
+
+- Dasbor menampilkan nominal per status dan empat kartu uang. Sebelum disetujui yang dijumlahkan nominal nota, sesudahnya nominal disetujui.
+- Menu Rekap untuk admin dan panitia: kas sekarang, tutup kas hari ini, riwayatnya, dan Unduh Excel. Aturannya ada di Rule.md.
+- Aturan hitung ulang di hari yang sama dan larangan menutup tanggal lain disetujui pemilik proyek 31 Des 2026.
+- Jika kas seharusnya berubah setelah kas ditutup, halaman Rekap meminta hitung ulang.
+- Excel memuat nomor rekening lengkap, tetapi tidak memuat tautan rahasia kelompok.
+- Tidak ada migrasi baru, karena tabel `cash_closings` sudah ada sejak Tahap 2.
+- Pengujian: 220 lulus, termasuk yang mencocokkan dasbor, tutup kas, dan ekspor dari data yang sama. Tampilan diperiksa di Edge headless.
 
 ### Kamis 31 Des 2026: Tahap 8, pesan dan sanggahan
 
