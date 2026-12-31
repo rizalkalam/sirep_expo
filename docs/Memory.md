@@ -5,14 +5,13 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 ## Keadaan sekarang
 
 - Selesai: Tahap 1 sampai 10, dan desain Figma untuk layar 1 sampai 6. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Berikutnya: Tahap 11 data per semester ([Phases.md](Phases.md)).
-- Pengujian terakhir: 220 lulus.
+- Pengujian terakhir: 223 lulus.
 - Server sudah diperbarui pemilik proyek 31 Des 2026, setelah merge `8c851ee`. Tahap 8 dan 9 belum dipasang di server.
 - Database laptop dikosongkan 28 Des 2026, tersisa satu akun admin uji (`AkunUjiSeeder`) dan Pengaturan.
 
 Belum beres:
 
 - Halaman Sanggahan, Pesan, dan Rekap dibuat tanpa melihat Figma karena sambungannya perlu masuk ulang. Cocokkan jika desainnya ada.
-- Perubahan kas awal di Pengaturan belum dicatat di riwayat, padahal mengubah kas seharusnya.
 - File Excel belum dibuka di Microsoft Excel. Isinya baru diperiksa lewat pembaca openspout.
 - Kelompok tidak mendapat pemberitahuan saat sanggahannya dijawab, jadi harus membuka tautannya.
 - Proses bayar belum dicoba dengan tangan: dua browser dengan dua akun, unggah dari kamera HP, dan cetak ke printer asli.
@@ -36,6 +35,12 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Kamis 31 Des 2026: perubahan kas awal tercatat
+
+- Nilai lama, nilai baru, pengubah, waktu, dan alasan tampil di Pengaturan. Alasan wajib setelah ada pembayaran tunai atau tutup kas (disetujui pemilik proyek).
+- Perubahan sebelum pembaruan ini tidak tercatat. Tidak ada migrasi baru.
+- Pengujian: 223 lulus.
 
 ### Kamis 31 Des 2026: Tahap 9, rekap, tutup kas, dan ekspor
 

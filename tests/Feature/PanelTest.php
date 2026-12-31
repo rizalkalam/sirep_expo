@@ -7,7 +7,9 @@ use App\Enums\SubmissionStatus;
 use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\ActivityLog;
+use App\Models\CashClosing;
 use App\Models\Group;
+use App\Models\Payment;
 use App\Models\Setting;
 use App\Models\Submission;
 use App\Models\User;
@@ -250,6 +252,58 @@ class PanelTest extends TestCase
 
         $this->expectException(ActionNotAllowed::class);
         app(UpdateSettings::class)->handle(User::factory()->create(), ['plafon' => 90000]);
+    }
+
+    public function test_perubahan_kas_awal_tercatat_dan_alasan_wajib_setelah_ada_tunai(): void
+    {
+        Setting::factory()->create(['plafon' => 75000, 'kas_awal' => 0]);
+        $admin = User::factory()->create(['name' => 'Admin Kas']);
+        $this->actingAs($admin);
+        $data = ['plafon' => '75000', 'kas_awal' => '1000000', 'metode_bayar' => 'tunai', 'kontak' => 'baru'];
+        $logs = fn () => ActivityLog::where('aksi', 'update_opening_cash')->orderBy('id')->get();
+
+        // Transfer tidak memakai kas, jadi alasan masih boleh kosong.
+        Payment::factory()->transfer()->create();
+        $this->put('/panitia/pengaturan', $data)->assertSessionHasNoErrors();
+        $this->assertSame([$admin->id, null, null], [$logs()->sole()->user_id, $logs()->sole()->submission_id, $logs()->sole()->alasan]);
+        $this->assertEquals(['kas_awal_lama' => 0, 'kas_awal_baru' => 1000000], $logs()->sole()->data);
+
+        Payment::factory()->create();
+        foreach ([[], ['alasan_kas_awal' => '  ']] as $reason) {
+            $this->put('/panitia/pengaturan', ['kas_awal' => '900000', ...$reason] + $data)->assertSessionHasErrors('alasan_kas_awal');
+        }
+        $this->assertSame(1000000, Setting::current()->kas_awal);
+
+        // Pengaturan lain tetap bisa disimpan tanpa alasan, dan tidak dicatat sebagai perubahan kas awal.
+        $this->put('/panitia/pengaturan', ['kontak' => 'lain'] + $data)->assertSessionHasNoErrors();
+        $this->assertCount(1, $logs());
+
+        $this->put('/panitia/pengaturan', ['kas_awal' => '1500000', 'alasan_kas_awal' => 'Tambahan dana jurusan'] + $data)->assertSessionHasNoErrors();
+        $this->assertSame(1500000, Setting::current()->kas_awal);
+        $this->assertSame('Tambahan dana jurusan', $logs()->last()->alasan);
+        $this->assertSame(0, ActivityLog::where('aksi', 'update_settings')->count());
+        $this->get('/panitia/pengaturan')->assertSeeInOrder(['Perubahan kas awal', 'Rp1.000.000', 'Rp1.500.000', 'Admin Kas', 'Tambahan dana jurusan']);
+
+        $this->expectException(ActionNotAllowed::class);
+        app(UpdateSettings::class)->handle($admin, ['kas_awal' => 1]);
+    }
+
+    public function test_alasan_kas_awal_wajib_setelah_kas_pernah_ditutup(): void
+    {
+        Setting::factory()->create(['plafon' => 75000, 'kas_awal' => 1000000]);
+        CashClosing::factory()->create();
+        $this->actingAs(User::factory()->create());
+
+        $this->put('/panitia/pengaturan', ['plafon' => '80000', 'kas_awal' => '2000000', 'metode_bayar' => 'tunai'])->assertSessionHasErrors('alasan_kas_awal');
+
+        // Alasan yang ditolak membatalkan semuanya, termasuk catatan perubahan lain di isian yang sama.
+        try {
+            app(UpdateSettings::class)->handle(User::factory()->create(), ['plafon' => 80000, 'kas_awal' => 2000000]);
+            $this->fail('Seharusnya ditolak.');
+        } catch (ActionNotAllowed) {
+            $this->assertSame([75000, 1000000], [Setting::current()->plafon, Setting::current()->kas_awal]);
+            $this->assertDatabaseCount('activity_logs', 0);
+        }
     }
 
     public function test_persetujuan_ditolak_jika_plafon_berubah_saat_halaman_terbuka(): void

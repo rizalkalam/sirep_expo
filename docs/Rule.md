@@ -64,6 +64,7 @@ Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Panitia harus 
 - Kas hanya ditutup untuk hari ini. Hari yang terlewat tidak bisa disusulkan, dan sudah tercakup di hitungan berikutnya.
 - Selisih kas atau tanda terima selain nol wajib diberi catatan.
 - Di hari yang sama kas boleh dihitung ulang dan hasil terakhir yang dipakai. Setiap hitungan tetap tercatat di `activity_logs`. Tutup kas hari sebelumnya tidak berubah, termasuk jika pembayaran dibatalkan atau kas awal diubah.
+- Kas awal boleh diubah admin kapan saja lewat `UpdateSettings`. Setiap perubahan ditulis ke `activity_logs`, dan alasannya wajib jika sudah ada pembayaran tunai atau kas sudah pernah ditutup.
 
 ## Peran
 

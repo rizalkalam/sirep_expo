@@ -12,7 +12,12 @@
                     <x-isian name="alasan_plafon" label="Alasan mengubah maksimal diganti" maxlength="500"
                         hint="Wajib diisi hanya jika maksimal diganti diubah, karena sudah ada pengajuan yang disetujui." />
                 @endif
-                <x-isian name="kas_awal" label="Kas awal (rupiah)" type="number" min="0" :value="$setting->kas_awal" required />
+                <x-isian name="kas_awal" label="Kas awal (rupiah)" type="number" min="0" :value="$setting->kas_awal" required
+                    hint="Uang tunai yang disiapkan. Mengubahnya langsung mengubah kas seharusnya di Rekap." />
+                @if ($hasCashActivity)
+                    <x-isian name="alasan_kas_awal" label="Alasan mengubah kas awal" maxlength="500"
+                        hint="Wajib diisi hanya jika kas awal diubah, karena sudah ada pembayaran tunai atau kas sudah pernah ditutup." />
+                @endif
                 <x-isian name="metode_bayar" label="Metode bayar" type="select">
                     @foreach ($methods as $method)
                         <option value="{{ $method->value }}" @selected(old('metode_bayar', $setting->metode_bayar->value) === $method->value)>{{ $method->label() }}</option>
@@ -20,17 +25,19 @@
                 </x-isian>
             </div>
 
-            @if ($changes->isNotEmpty())
-                <h3 class="mt-6 text-sm font-semibold">Perubahan maksimal diganti</h3>
+            @foreach ($changes as $judul => $logs)
+                @continue($logs->isEmpty())
+                <h3 class="mt-6 text-sm font-semibold">{{ $judul }}</h3>
                 <ul class="mt-2 divide-y divide-garis-halus text-sm">
-                    @foreach ($changes as $change)
+                    @foreach ($logs as $change)
+                        @php([$lama, $baru] = array_values($change->details()))
                         <li class="py-2">
-                            <p>{{ $change->details()['Nominal lama'] }} menjadi <strong>{{ $change->details()['Nominal baru'] }}</strong></p>
+                            <p>{{ $lama }} menjadi <strong>{{ $baru }}</strong></p>
                             <p class="text-[13px] break-words text-teks-redup">{{ $change->created_at->format('d/m/Y H:i') }} oleh {{ $change->user->name }}@if ($change->alasan). Alasan: {{ $change->alasan }}@endif</p>
                         </li>
                     @endforeach
                 </ul>
-            @endif
+            @endforeach
         </section>
 
         <section class="kartu p-5">

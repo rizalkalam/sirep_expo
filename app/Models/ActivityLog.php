@@ -39,6 +39,7 @@ class ActivityLog extends Model
         'submit_dispute' => 'Sanggahan dikirim',
         'answer_dispute' => 'Sanggahan dijawab',
         'update_settings' => 'Maksimal diganti diubah',
+        'update_opening_cash' => 'Kas awal diubah',
         'close_cash' => 'Kas ditutup',
     ];
 
@@ -69,6 +70,8 @@ class ActivityLog extends Model
         return array_filter([
             'Nominal lama' => $rupiah('plafon_lama'),
             'Nominal baru' => $rupiah('plafon_baru'),
+            'Kas awal lama' => $rupiah('kas_awal_lama'),
+            'Kas awal baru' => $rupiah('kas_awal_baru'),
             'Nominal nota' => $rupiah('nominal_nota'),
             'Biaya tidak diganti' => $rupiah('biaya_tidak_diganti'),
             // Riwayat sebelum 28 Des 2026 memakai kunci "plafon".

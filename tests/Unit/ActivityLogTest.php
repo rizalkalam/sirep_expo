@@ -48,6 +48,10 @@ class ActivityLogTest extends TestCase
                 ['plafon_lama' => 0, 'plafon_baru' => 100000],
                 ['Nominal lama' => 'Rp0', 'Nominal baru' => 'Rp100.000'],
             ],
+            'kas awal diubah' => [
+                ['kas_awal_lama' => 0, 'kas_awal_baru' => 1000000],
+                ['Kas awal lama' => 'Rp0', 'Kas awal baru' => 'Rp1.000.000'],
+            ],
             'foto diganti' => [
                 ['nota_path_lama' => 'nota/acak.jpg', 'poster_path_lama' => 'poster/acak.jpg'],
                 ['Foto nota' => 'Diganti', 'Foto poster' => 'Diganti'],
