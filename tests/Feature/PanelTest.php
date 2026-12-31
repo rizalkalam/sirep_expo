@@ -41,7 +41,6 @@ class PanelTest extends TestCase
             'communicate' => $all,
             'export' => $all,
             'voidPayment' => ['admin'],
-            'payLate' => ['admin'],
         ];
 
         foreach (UserRole::cases() as $role) {

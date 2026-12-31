@@ -153,7 +153,7 @@ class SemesterTest extends TestCase
         $this->assertSame(100000, app(ApproveClaim::class)->handle($new, $this->panitia, 0, 100000)->nominal_disetujui);
     }
 
-    public function test_pembayaran_semester_lama_dibatasi_tujuh_hari_lalu_hanya_admin(): void
+    public function test_pembayaran_semester_lama_biasa_tujuh_hari_lalu_wajib_alasan(): void
     {
         $submissions = Submission::factory(3)->disetujui()->create();
         $this->startNext();
@@ -171,14 +171,15 @@ class SemesterTest extends TestCase
             }
         }
 
-        $payment = $this->pay($submissions[1], $this->admin, 'Kelompok baru bisa datang');
-        $this->assertSame('Kelompok baru bisa datang', $payment->alasan_telat);
+        $this->assertSame('Kelompok baru bisa datang', $this->pay($submissions[1], $this->panitia, 'Kelompok baru bisa datang')->alasan_telat);
+        $this->assertSame('Sakit', $this->pay($submissions[2], $this->admin, 'Sakit')->alasan_telat);
 
         // Pengajuan semester baru tidak ikut terkena.
         $this->pay(Submission::factory()->disetujui()->create(), $this->panitia);
     }
 
-    public function test_batas_pengambilan_yang_lebih_lama_tetap_berlaku(): void
+    /** Diputuskan pemilik proyek 1 Jan 2027: yang sudah lewat batas tidak terbuka lagi saat semester berganti. */
+    public function test_batas_pengambilan_semester_lama_tidak_berubah_saat_berganti(): void
     {
         $semester = Semester::current();
         $semester->update(['batas_pengambilan' => '2027-02-20']);
@@ -191,11 +192,76 @@ class SemesterTest extends TestCase
         $this->travelTo('2027-02-21 00:00:01');
         $this->assertTrue($semester->fresh()->isPaymentLate());
 
-        // Batas yang lebih cepat diperpanjang sampai hari ketujuh, dan pesannya memakai tanggal itu.
         $semester->update(['batas_pengambilan' => '2027-01-15']);
-        $this->assertSame('2027-02-08', $semester->fresh()->paymentDeadline()->format('Y-m-d'));
-        [$message] = Message::forSubmission(Submission::factory()->for(Group::factory()->state(['semester_id' => $semester->id]))->disetujui()->create(), $semester->fresh());
-        $this->assertStringContainsString('08/02/2027', $message->text);
+        $this->assertSame('2027-01-15', $semester->fresh()->paymentDeadline()->format('Y-m-d'));
+        [$message] = Message::forSubmission(Submission::factory()->for(Group::factory()->state(['semester_id' => $semester->id]))->disetujui()->create(['approved_at' => '2027-01-10']), $semester->fresh());
+        $this->assertStringContainsString('15/01/2027', $message->text);
+        $this->assertStringContainsString('22/01/2027 dianggap tidak diminta', $message->text);
+    }
+
+    public function test_yang_sudah_lewat_batas_tetap_wajib_alasan_setelah_semester_berganti(): void
+    {
+        Semester::current()->update(['batas_pengambilan' => '2027-01-15']);
+        $submission = Submission::factory()->disetujui()->create(['approved_at' => '2027-01-10']);
+        $this->startNext();
+
+        try {
+            $this->pay($submission, $this->panitia);
+            $this->fail('Seharusnya ditolak.');
+        } catch (ActionNotAllowed) {
+            $this->assertSame(SubmissionStatus::Disetujui, $submission->fresh()->status);
+        }
+
+        $this->assertSame('Panitia terlambat', $this->pay($submission, $this->panitia, 'Panitia terlambat')->alasan_telat);
+    }
+
+    public function test_tidak_diambil_lebih_dari_tujuh_hari_dianggap_tidak_diminta(): void
+    {
+        Semester::current()->update(['batas_pengambilan' => '2027-02-10']);
+        $submission = Submission::factory()->disetujui()->create();
+        $paid = Payment::factory()->create()->submission;
+        $url = "/k/{$submission->group->token}";
+        $this->actingAs($this->panitia);
+
+        $this->get($url)->assertSee('17/02/2027')->assertDontSee('Dianggap tidak diminta');
+
+        $this->travelTo('2027-02-17 23:59:00');
+        $this->assertFalse($submission->fresh()->isForfeited());
+        $this->get($url)->assertSee('Batas pengambilan sudah lewat')->assertSee('17/02/2027')->assertDontSee('Dianggap tidak diminta');
+
+        $this->travelTo('2027-02-18 00:00:01');
+        $this->assertTrue($submission->fresh()->isForfeited());
+        $this->assertFalse($paid->fresh()->isForfeited());
+        // Statusnya tidak berubah, jadi masih bisa dibayar dengan alasan.
+        $this->assertSame(SubmissionStatus::Disetujui, $submission->fresh()->status);
+        $this->get($url)->assertSee('Dianggap tidak diminta')->assertDontSee('Ambil uang sesuai jadwal');
+        $this->get("/panitia/pengajuan/{$submission->id}/bayar")->assertSee('Dianggap tidak diminta')->assertSee('alasan wajib diisi')->assertSee('Proses bayar</button>', false);
+        $this->get("/panitia/pengajuan/{$submission->id}")->assertSee('Dianggap tidak diminta');
+        // Sekali di tabel laptop dan sekali di kartu HP.
+        $this->assertSame(2, substr_count($this->get('/panitia/pengajuan')->getContent(), 'Dianggap tidak diminta'));
+        $this->assertSame(['unreviewed' => 0, 'unpaid' => 0, 'forfeited' => 1], Semester::current()->pending());
+
+        $this->actingAs($this->admin)->get('/panitia/semester/baru')->assertOk()
+            ->assertSee('Dianggap tidak diminta')->assertSee('Batas pengambilan 10/02/2027 sudah lewat')->assertDontSee('Masih ada yang belum selesai');
+
+        // Disetujui setelah batasnya lewat: kelompok belum sempat mengambil, jadi bukan dianggap tidak diminta.
+        $late = Submission::factory()->disetujui()->create();
+        $this->assertFalse($late->isForfeited());
+        $this->assertTrue($late->group->semester->isPaymentLate());
+        $this->assertStringNotContainsString('tidak diminta', Message::forSubmission($late, Semester::current())[0]->text);
+        $this->assertSame('Izin', $this->pay(Submission::factory()->disetujui()->create(['approved_at' => '2027-02-05']), $this->panitia, 'Izin')->alasan_telat);
+
+        // Batas yang diundur admin membatalkannya.
+        Semester::current()->update(['batas_pengambilan' => '2027-02-20']);
+        $this->assertFalse($submission->fresh()->isForfeited());
+        $this->pay($submission, $this->panitia);
+    }
+
+    public function test_aturan_tidak_diminta_diumumkan_ke_kelompok(): void
+    {
+        Semester::current()->update(['batas_pengambilan' => '2027-02-10']);
+
+        $this->get('/')->assertOk()->assertSee('7 hari setelah batas pengambilan')->assertSee('dianggap tidak diminta');
     }
 
     public function test_tautan_lama_biasa_lalu_hanya_dibaca_lalu_mati(): void

@@ -26,8 +26,11 @@ class Semester extends Model
     /** @use HasFactory<SemesterFactory> */
     use HasFactory;
 
-    /** Setelah semester berakhir, tautan kelompok dan tenggat bayar berjalan biasa selama ini. */
+    /** Setelah semester berakhir, tautan kelompok berjalan biasa selama ini. */
     public const TRANSITION_DAYS = 7;
+
+    /** Lewat batas pengambilan ditambah hari ini, uang yang tidak diambil dianggap tidak diminta. */
+    public const FORFEIT_DAYS = 7;
 
     /** Sampai hari ini tautan kelompok masih bisa dibaca, lalu mati. */
     public const READABLE_DAYS = 30;
@@ -109,12 +112,12 @@ class Semester extends Model
     }
 
     /**
-     * Hari terakhir pembayaran dicatat tanpa alasan. Setelah semester berakhir, minimal tujuh hari
-     * sejak semester baru dimulai, atau batas pengambilan jika lebih lama.
+     * Hari terakhir pembayaran dicatat tanpa alasan. Tidak berubah saat semester berganti, kecuali
+     * batasnya belum pernah diisi: tujuh hari sejak semester baru dimulai.
      */
     public function paymentDeadline(): ?CarbonInterface
     {
-        return $this->isActive() ? $this->batas_pengambilan : $this->endedPlus(self::TRANSITION_DAYS)->max($this->batas_pengambilan ?? $this->berakhir_pada);
+        return $this->batas_pengambilan ?? ($this->isActive() ? null : $this->endedPlus(self::TRANSITION_DAYS));
     }
 
     public function isPaymentLate(): bool
@@ -140,12 +143,18 @@ class Semester extends Model
         return ! $this->isActive() && now()->gt($this->endedPlus(self::READABLE_DAYS)->endOfDay());
     }
 
-    /** @return array{unreviewed: int, unpaid: int} pengajuan yang masih perlu dikerjakan panitia */
+    /** @return array{unreviewed: int, unpaid: int, forfeited: int} pengajuan yang belum selesai. "forfeited" dianggap tidak diminta */
     public function pending(): array
     {
-        $count = fn (SubmissionStatus $status): int => Submission::query()->inSemester($this)->where('status', $status)->count();
+        $approved = Submission::query()->inSemester($this)->where('status', SubmissionStatus::Disetujui)->get()
+            ->each(fn (Submission $submission) => $submission->setRelation('group', (new Group)->setRelation('semester', $this)));
+        $forfeited = $approved->filter->isForfeited()->count();
 
-        return ['unreviewed' => $count(SubmissionStatus::Diajukan), 'unpaid' => $count(SubmissionStatus::Disetujui)];
+        return [
+            'unreviewed' => Submission::query()->inSemester($this)->where('status', SubmissionStatus::Diajukan)->count(),
+            'unpaid' => $approved->count() - $forfeited,
+            'forfeited' => $forfeited,
+        ];
     }
 
     /** @return HasMany<Group, $this> */

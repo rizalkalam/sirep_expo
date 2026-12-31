@@ -54,7 +54,7 @@ class StartSemester
                     'semester_lama' => $old->kode,
                     'semester_baru' => $new->kode,
                     'belum_diperiksa' => $pending['unreviewed'],
-                    'belum_dibayar' => $pending['unpaid'],
+                    'belum_dibayar' => $pending['unpaid'] + $pending['forfeited'],
                 ],
             ]);
 

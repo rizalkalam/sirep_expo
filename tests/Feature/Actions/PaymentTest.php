@@ -19,6 +19,7 @@ use App\Models\User;
 use App\Support\PaymentDetails;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class PaymentTest extends TestCase
@@ -154,39 +155,34 @@ class PaymentTest extends TestCase
         $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Transfer, 'bukti/a.jpg', true)));
     }
 
-    public function test_lewat_batas_pengambilan_hanya_admin_dengan_alasan(): void
+    /** Diubah pemilik proyek 1 Jan 2027, sebelumnya hanya admin. */
+    #[TestWith(['admin'])]
+    #[TestWith(['panitia'])]
+    public function test_lewat_batas_pengambilan_wajib_alasan(string $role): void
     {
-        $this->start();
         Semester::current()->update(['batas_pengambilan' => '2027-01-15']);
         $this->travelTo('2027-01-16 00:00:00');
+        $user = $this->{$role};
 
-        $this->assertRejected(fn () => $this->pay($this->cash('Telat')));
-        $this->assertRejected(fn () => $this->start($this->panitia));
-
-        $this->start($this->admin);
-        $this->assertRejected(fn () => $this->pay($this->cash(), $this->admin));
-        $this->assertSame('Telat', $this->pay($this->cash('Telat'), $this->admin)->alasan_telat);
-    }
-
-    public function test_panitia_penyetuju_tidak_bisa_membayar(): void
-    {
-        $this->submission->forceFill(['approved_by' => $this->panitia->id])->save();
-        $this->assertRejected(fn () => $this->start($this->panitia), 'menyetujui');
-
-        $this->submission->forceFill(['processing_by' => $this->panitia->id, 'processing_at' => now()])->save();
-        $this->assertRejected(fn () => $this->pay($this->cash(), $this->panitia), 'menyetujui');
-
+        $this->start($user);
+        $this->assertRejected(fn () => $this->pay($this->cash(), $user));
+        $this->assertRejected(fn () => $this->pay($this->cash('   '), $user));
         $this->assertDatabaseCount('payments', 0);
+        $this->assertSame('Telat', $this->pay($this->cash('Telat'), $user)->alasan_telat);
     }
 
-    public function test_admin_penyetuju_boleh_membayar_dan_tercatat_di_riwayat(): void
+    /** Diubah pemilik proyek 1 Jan 2027, sebelumnya panitia yang menyetujui tidak boleh membayar. */
+    #[TestWith(['admin'])]
+    #[TestWith(['panitia'])]
+    public function test_penyetuju_boleh_membayar_dan_tercatat_di_riwayat(string $role): void
     {
-        $this->submission->forceFill(['approved_by' => $this->admin->id])->save();
-        $this->start($this->admin);
-        $this->pay($this->cash(), $this->admin);
+        $user = $this->{$role};
+        $this->submission->forceFill(['approved_by' => $user->id])->save();
+        $this->start($user);
+        $this->pay($this->cash(), $user);
 
         $log = $this->submission->activityLogs()->latest('id')->first();
-        $this->assertSame($this->admin->id, $log->user_id);
+        $this->assertSame($user->id, $log->user_id);
         $this->assertTrue($log->data['dibayar_penyetuju']);
     }
 

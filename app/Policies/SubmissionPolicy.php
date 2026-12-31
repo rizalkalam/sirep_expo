@@ -7,8 +7,8 @@ use App\Models\Submission;
 use App\Models\User;
 
 /**
- * Semua panitia aktif boleh memeriksa dan membayar. Larangan membayar pengajuan yang
- * disetujui sendiri (kecuali oleh admin) dijaga oleh StartPayment dan RecordPayment.
+ * Semua panitia aktif boleh memeriksa dan membayar, sama seperti admin. Membayar pengajuan
+ * yang disetujui sendiri juga boleh, dan RecordPayment mencatatnya di riwayat.
  */
 class SubmissionPolicy
 {
@@ -57,11 +57,6 @@ class SubmissionPolicy
     public function closeCash(User $user): bool
     {
         return true;
-    }
-
-    public function payLate(User $user, Submission $submission): bool
-    {
-        return $user->role === UserRole::Admin;
     }
 
     public function voidPayment(User $user, Submission $submission): bool

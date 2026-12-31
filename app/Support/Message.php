@@ -49,6 +49,8 @@ final readonly class Message
     {
         $opening = "Halo {$submission->group->fullName()}. Reimburse poster A1 sebesar ".Rupiah::format($submission->nominal_disetujui).' sudah disetujui';
         $byTransfer = filled($submission->no_rekening);
+        $forfeit = $submission->forfeitDeadline()?->format('d/m/Y');
+        $closing = $forfeit === null ? '' : ' Jika '.($byTransfer ? 'nota tidak diserahkan' : 'tidak diambil')." sampai {$forfeit} dianggap tidak diminta.";
 
         return self::make($byTransfer ? 'Jadwal penyerahan nota' : 'Jadwal pengambilan', [
             'Jadwal pengambilan' => $semester->jadwal_pengambilan,
@@ -56,9 +58,9 @@ final readonly class Message
             'Batas pengambilan' => $semester->paymentDeadline(),
         ], fn (string $jadwal, string $tempat, string $batas): string => $byTransfer
             ? "{$opening} dan akan ditransfer ke rekening {$submission->bank} berakhiran ".substr($submission->no_rekening, -4).'. '
-                ."Sebelum ditransfer, mohon serahkan *nota asli* ke panitia: {$jadwal}, di {$tempat}. Batas akhir {$batas}."
+                ."Sebelum ditransfer, mohon serahkan *nota asli* ke panitia: {$jadwal}, di {$tempat}. Batas akhir {$batas}.{$closing}"
             : "{$opening}. Pengambilan oleh {$submission->perwakilan_nama}: {$jadwal}, di {$tempat}. "
-                ."Mohon bawa *KTM dan nota asli*. Batas akhir pengambilan {$batas}.");
+                ."Mohon bawa *KTM dan nota asli*. Batas akhir pengambilan {$batas}.{$closing}");
     }
 
     private static function confirmation(Submission $submission, Semester $semester): self

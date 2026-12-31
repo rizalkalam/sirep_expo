@@ -24,7 +24,8 @@ Sediakan tombol Batal untuk melepas proses. Unique index di `payments.submission
 - `pengambil_nim` harus sama dengan NIM perwakilan terdaftar, kecuali `is_pengganti`.
 - Tunai: `pengambil_nama`, `pengambil_nim`, dan foto tanda terima yang sudah ditandatangani wajib. Jika `is_pengganti`, foto pesan izin juga wajib.
 - Transfer: bukti transfer wajib. Tampilkan peringatan jika nama pemilik rekening berbeda dari nama perwakilan.
-- Lewat batas pengambilan: hanya admin, `alasan_telat` wajib.
+- Lewat batas pengambilan: admin dan panitia masih boleh membayar, `alasan_telat` wajib. (Diubah 1 Jan 2027, sebelumnya hanya admin.)
+- Lewat 7 hari setelah batas pengambilan, pengajuan `disetujui` yang belum dibayar dianggap tidak diminta. Ini penanda yang dihitung (`Submission::isForfeited()`), bukan status baru, dan masih bisa dibayar dengan alasan. Yang baru disetujui setelah batasnya lewat tidak ditandai. Jika admin mengundur batasnya, penandanya hilang.
 - Pembatalan pencatatan: simpan salinan lengkap data pembayaran ke `activity_logs.data`, hapus baris `payments`, pertahankan file bukti, dan kembalikan status ke `disetujui`.
 
 ## Status
@@ -44,8 +45,8 @@ Hanya perpindahan ini yang boleh:
 | perlu_revisi | diajukan | kelompok | boleh walau sudah lewat batas pengajuan |
 | ditolak | perlu_revisi | panitia, admin | sanggahan diterima, alasan wajib |
 | disetujui | perlu_revisi | panitia, admin | alasan wajib, tidak sedang diproses bayar, nominal disetujui dikosongkan |
-| disetujui | sudah_diambil | panitia (bukan penyetujunya), admin | pembayaran tunai lengkap |
-| disetujui | sudah_ditransfer | panitia (bukan penyetujunya), admin | pembayaran transfer lengkap |
+| disetujui | sudah_diambil | panitia, admin | pembayaran tunai lengkap |
+| disetujui | sudah_ditransfer | panitia, admin | pembayaran transfer lengkap |
 | sudah_diambil, sudah_ditransfer | disetujui | admin | pembatalan pencatatan yang keliru, alasan wajib |
 
 Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Panitia harus meminta revisi lebih dulu.
@@ -71,7 +72,7 @@ Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Panitia harus 
 - Kelompok, pengaturan, dan tutup kas milik satu semester. Pengajuan dan pembayaran ikut semester kelompoknya, jadi plafon, metode bayar, tenggat, dan kasnya selalu memakai semester itu, bukan semester yang aktif.
 - Tepat satu semester aktif, dijaga unique index di database. Hanya admin yang memulai semester baru, lewat `StartSemester`, dan harus sesudah semester yang aktif. Semester yang sudah berakhir tidak bisa diaktifkan lagi.
 - Pengaturan disalin ke semester baru. Tanggal yang sudah lewat dikosongkan. Pengaturan semester lama tidak bisa diubah.
-- Setelah semester berakhir, pembayaran berjalan biasa sampai akhir hari ke-7, atau sampai batas pengambilan jika lebih lama. Setelahnya hanya admin, `alasan_telat` wajib.
+- Batas pengambilan tidak berubah saat semester berganti. Yang belum lewat tetap berjalan sampai tanggalnya, dan yang sudah lewat tidak terbuka lagi. Jika belum pernah diisi, batasnya hari ke-7 setelah semester berakhir. (Diubah 1 Jan 2027.)
 - Tautan kelompok lama berfungsi biasa sampai akhir hari ke-7, hanya bisa dibaca sampai akhir hari ke-30, lalu menghasilkan 410 tanpa data kelompok.
 - Nomor bukti memakai awalan semesternya (`RB-20262-001`) dan mulai dari 001. Semester pertama tetap `RB-001`. Nomor yang sudah terbit tidak diubah.
 - Peringatan nota yang sama dan daftar sanggahan mencakup semua semester.
@@ -84,12 +85,12 @@ Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun p
 |---|---|---|
 | Melihat pengajuan, foto nota, foto poster, nomor rekening | ya | ya |
 | Menyetujui, meminta revisi, menolak, membatalkan persetujuan, membuka kembali yang ditolak | ya | ya |
-| Memproses dan mencatat pembayaran, mencetak tanda terima, tutup kas | ya | ya |
+| Memproses dan mencatat pembayaran (termasuk lewat batas pengambilan), mencetak tanda terima, tutup kas | ya | ya |
 | Mengirim pesan, menjawab sanggahan, ekspor | ya | ya |
-| Membatalkan pencatatan bayar, mencatat bayar lewat batas pengambilan | ya | tidak |
+| Membatalkan pencatatan bayar | ya | tidak |
 | Pengaturan, semester baru, kelompok, akun | ya | tidak |
 
-- Panitia yang menyetujui tidak boleh memproses atau mencatat pembayaran pengajuan yang sama. Admin boleh, dan `record_payment` mencatat `dibayar_penyetuju` di riwayat.
+- Admin dan panitia boleh membayar pengajuan yang disetujuinya sendiri, dan `record_payment` mencatat `dibayar_penyetuju` di riwayat. (Diubah 1 Jan 2027, sebelumnya panitia tidak boleh.)
 - Panel panitia ada di `/panitia`. Semua route-nya memakai middleware `auth`, `auth.session`, dan `aktif` (`EnsureUserIsActive`), sehingga akun nonaktif langsung dikeluarkan.
 - Hak akses dijaga dengan Policy di server, dipasang pada route lewat `->can()`. Menyembunyikan tombol saja tidak cukup.
 

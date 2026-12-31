@@ -15,7 +15,7 @@
 
     @foreach ($leftovers as $sisa)
         <x-pemberitahuan jenis="peringatan" :judul="'Belum selesai di '.$sisa['semester']->label()" class="mb-6">
-            <p>{{ $sisa['unreviewed'] }} belum diperiksa, {{ $sisa['unpaid'] }} belum dibayar. {{ $sisa['semester']->isPaymentLate() ? 'Tenggatnya sudah lewat, jadi hanya admin yang bisa membayar, dengan alasan.' : 'Bisa dibayar seperti biasa sampai '.$sisa['semester']->paymentDeadline()->format('d/m/Y').'.' }}</p>
+            <p>{{ $sisa['unreviewed'] }} belum diperiksa, {{ $sisa['unpaid'] }} belum dibayar. {{ $sisa['semester']->isPaymentLate() ? 'Batas pengambilannya sudah lewat, jadi alasan wajib diisi saat membayar.' : 'Bisa dibayar seperti biasa sampai '.$sisa['semester']->paymentDeadline()->format('d/m/Y').'.' }}</p>
             <a href="{{ route('panitia.dasbor', $sisa['semester']->urlQuery()) }}" class="font-semibold underline">Buka semester itu</a>
         </x-pemberitahuan>
     @endforeach

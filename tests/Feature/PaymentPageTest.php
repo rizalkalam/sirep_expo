@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /** Halaman proses bayar dan tanda terima di panel. Aturan aksinya diuji di tests/Feature/Actions. */
@@ -135,11 +136,13 @@ class PaymentPageTest extends TestCase
         $this->assertNull($this->submission->fresh()->processing_by);
     }
 
-    public function test_admin_penyetuju_melihat_peringatan_dan_tercatat(): void
+    #[TestWith([UserRole::Admin])]
+    #[TestWith([UserRole::Panitia])]
+    public function test_penyetuju_melihat_peringatan_dan_tercatat(UserRole $role): void
     {
-        $admin = $this->submission->approver;
+        $this->submission->approver->update(['role' => $role]);
 
-        $this->actingAs($admin)->get($this->url('bayar'))->assertOk()
+        $this->actingAs($this->submission->approver->fresh())->get($this->url('bayar'))->assertOk()
             ->assertSee('bayar/mulai', false)->assertSee('Anda juga yang menyetujui');
         $this->post($this->url('bayar/mulai'));
         $this->post($this->url('bayar'), $this->cash())->assertSessionHas('success');
@@ -148,24 +151,13 @@ class PaymentPageTest extends TestCase
         $this->get("/panitia/pengajuan/{$this->submission->id}")->assertSee('Disetujui dan dibayar oleh orang yang sama');
     }
 
-    public function test_panitia_penyetuju_tidak_bisa_membayar(): void
-    {
-        $this->submission->approver->update(['role' => UserRole::Panitia]);
-
-        $this->actingAs($this->submission->approver->fresh())->get($this->url('bayar'))->assertOk()
-            ->assertSee('dilakukan panitia lain')->assertDontSee('bayar/mulai', false);
-        $this->post($this->url('bayar/mulai'))->assertSessionHas('error');
-
-        $this->assertNull($this->submission->fresh()->processing_by);
-    }
-
-    public function test_lewat_batas_hanya_admin_dengan_alasan(): void
+    public function test_lewat_batas_panitia_bisa_membayar_dengan_alasan(): void
     {
         Semester::current()->update(['batas_pengambilan' => today()->subDay()]);
 
-        $this->actingAs($this->payer)->get($this->url('bayar'))->assertSee('Hanya admin')->assertDontSee('bayar/mulai', false);
+        $this->actingAs($this->payer)->get($this->url('bayar'))->assertSee('Batas pengambilan sudah lewat')->assertSee('bayar/mulai', false);
 
-        $this->actingAs(User::factory()->create())->post($this->url('bayar/mulai'));
+        $this->post($this->url('bayar/mulai'));
         $this->get($this->url('bayar'))->assertSee('name="alasan_telat"', false);
         $this->post($this->url('bayar'), $this->cash())->assertSessionHas('error');
         $this->post($this->url('bayar'), $this->cash(['alasan_telat' => 'Sakit']))->assertSessionHas('success');

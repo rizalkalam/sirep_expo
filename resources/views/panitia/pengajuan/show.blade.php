@@ -141,6 +141,10 @@
                         </div>
                     @endif
 
+                    @if ($submission->isForfeited())
+                        <x-pemberitahuan jenis="peringatan" judul="Dianggap tidak diminta">Tidak diurus sampai {{ $submission->forfeitDeadline()->format('d/m/Y') }}. Masih bisa dibayar dengan alasan.</x-pemberitahuan>
+                    @endif
+
                     @if ($status !== SubmissionStatus::Diajukan && $submission->nominal_disetujui !== null)
                         <a href="{{ route('panitia.pengajuan.bayar', $submission) }}" class="tombol tombol-utama w-full">{{ $status === SubmissionStatus::Disetujui ? 'Buka pembayaran' : 'Lihat pembayaran' }}</a>
                     @endif

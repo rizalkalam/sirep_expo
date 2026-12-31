@@ -10,7 +10,6 @@ use App\Actions\VoidPayment;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentMethodOption;
 use App\Enums\SubmissionStatus;
-use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentRequest;
@@ -54,7 +53,6 @@ class PaymentController extends Controller
             'isLocked' => $submission->processing_by !== null && $lockedUntil?->isFuture(),
             'isMine' => $submission->processing_by === $request->user()->id,
             'isApprover' => $submission->approved_by === $request->user()->id,
-            'isBlocked' => $submission->approved_by === $request->user()->id && $request->user()->role !== UserRole::Admin,
             'isLate' => $semester->isPaymentLate(),
             'isNameDifferent' => $hasAccount && Str::lower(Str::squish((string) $submission->pemilik_rekening)) !== Str::lower(Str::squish($submission->perwakilan_nama)),
         ]);

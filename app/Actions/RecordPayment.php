@@ -12,7 +12,6 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Support\PaymentDetails;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\Gate;
 
 class RecordPayment extends ClaimAction
 {
@@ -23,8 +22,6 @@ class RecordPayment extends ClaimAction
 
         try {
             $this->onLocked($submission, [SubmissionStatus::Disetujui], function (Submission $submission) use ($user, $details, &$payment): void {
-                $this->ensureNotApprover($submission, $user);
-
                 if ($submission->processing_by !== $user->id) {
                     throw new ActionNotAllowed('Mulai proses bayar lebih dulu, atau proses ini sudah diambil alih orang lain.');
                 }
@@ -45,7 +42,7 @@ class RecordPayment extends ClaimAction
                         'payment_id' => $payment->id,
                         'nominal' => $payment->nominal,
                         'metode' => $payment->metode->value,
-                        // Hanya admin yang bisa sampai di sini sebagai penyetujunya sendiri.
+                        // Diizinkan, tetapi harus terlihat di riwayat.
                         ...($submission->approved_by === $user->id ? ['dibayar_penyetuju' => true] : []),
                     ],
                 );
@@ -76,10 +73,6 @@ class RecordPayment extends ClaimAction
         $payment->dibayar_oleh = $user->id;
 
         if ($semester->isPaymentLate()) {
-            if (Gate::forUser($user)->denies('payLate', $submission)) {
-                throw new ActionNotAllowed('Batas pengambilan sudah lewat. Hanya admin yang bisa mencatat pembayaran.');
-            }
-
             $payment->alasan_telat = $this->requireReason((string) $details->alasanTelat);
         }
 

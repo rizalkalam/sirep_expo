@@ -19,6 +19,8 @@
     };
 
     $waktuKeputusan = $submission->activityLogs->where('status_baru', $status)->sortBy('id')->last()?->created_at;
+    $hangus = $submission->isForfeited();
+    $batasHangus = $submission->forfeitDeadline()?->format('d/m/Y');
     $sudahDibayar = in_array($status, [SubmissionStatus::SudahDiambil, SubmissionStatus::SudahDitransfer], true);
 
     $tahap = [[
@@ -36,9 +38,11 @@
     };
 
     if (! $sudahDibayar) {
-        $tahap[] = $status === SubmissionStatus::Disetujui
-            ? ['keadaan' => 'aktif', 'judul' => $pakaiRekening ? 'Menunggu transfer' : 'Siap diambil', 'isi' => $pakaiRekening ? 'Serahkan nota asli ke panitia sebelum uang ditransfer.' : "{$submission->perwakilan_nama} mengambil uang. Bawa KTM dan nota asli."]
-            : ['keadaan' => 'menunggu', 'judul' => 'Disetujui', 'isi' => 'Panitia menentukan nominal yang diganti.'];
+        $tahap[] = match (true) {
+            $hangus => ['keadaan' => 'ditolak', 'judul' => 'Dianggap tidak diminta', 'isi' => "Tidak diurus sampai {$batasHangus}."],
+            $status === SubmissionStatus::Disetujui => ['keadaan' => 'aktif', 'judul' => $pakaiRekening ? 'Menunggu transfer' : 'Siap diambil', 'isi' => $pakaiRekening ? 'Serahkan nota asli ke panitia sebelum uang ditransfer.' : "{$submission->perwakilan_nama} mengambil uang. Bawa KTM dan nota asli."],
+            default => ['keadaan' => 'menunggu', 'judul' => 'Disetujui', 'isi' => 'Panitia menentukan nominal yang diganti.'],
+        };
     }
 
     $tahap[] = $sudahDibayar
@@ -67,14 +71,22 @@
                 <p class="mt-2">Tidak setuju? <a href="#sanggahan" data-turbo="false" class="font-semibold underline">Lihat bagian sanggahan</a>. {{ $kontak }}</p>
             </x-pemberitahuan>
         @elseif ($status === SubmissionStatus::Disetujui)
-            @if ($semester->isPaymentLate())
-                <x-pemberitahuan jenis="bahaya" judul="Batas pengambilan sudah lewat">{{ $kontak }}</x-pemberitahuan>
+            @if ($hangus)
+                <x-pemberitahuan jenis="bahaya" judul="Dianggap tidak diminta">
+                    Reimburse ini tidak diurus sampai {{ $batasHangus }}. Jika ada kendala, sampaikan alasannya ke panitia. {{ $kontak }}
+                </x-pemberitahuan>
+            @elseif ($semester->isPaymentLate())
+                <x-pemberitahuan jenis="bahaya" judul="Batas pengambilan sudah lewat">
+                    @if ($batasHangus) Segera urus sebelum {{ $batasHangus }} berakhir. @endif
+                    {{ $kontak }}
+                </x-pemberitahuan>
             @endif
 
+            @unless ($hangus)
             <x-pemberitahuan jenis="sukses" :judul="$pakaiRekening ? 'Pembayaran lewat transfer' : 'Ambil uang sesuai jadwal'">
                 <p class="whitespace-pre-line">{{ $semester->jadwal_pengambilan ?? 'Jadwal belum diumumkan' }}</p>
                 <p>Tempat: {{ $semester->tempat_pengambilan ?? 'belum diumumkan' }}.</p>
-                <p>Batas: {{ $semester->paymentDeadline()?->format('d/m/Y') ?? 'belum diumumkan' }}.</p>
+                <p>Batas: {{ $semester->paymentDeadline()?->format('d/m/Y') ?? 'belum diumumkan' }}.@if ($batasHangus) Lewat {{ $batasHangus }} dianggap tidak diminta.@endif</p>
                 <p>
                     @if ($pakaiRekening)
                         Serahkan nota asli ke panitia sebelum uang ditransfer.
@@ -83,6 +95,7 @@
                     @endif
                 </p>
             </x-pemberitahuan>
+            @endunless
         @endif
 
         @if ($payment)

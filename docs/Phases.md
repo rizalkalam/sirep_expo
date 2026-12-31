@@ -41,7 +41,7 @@ Cek: setujui satu pengajuan, minta revisi satu, dan tolak satu. Riwayat ketigany
 Baca Rule.md, PRD.md, dan Architecture.md, lalu kerjakan tahap 7: proses bayar dan tanda terima.
 Ikuti alur Proses bayar lalu Konfirmasi. Tampilkan status besar yang jelas: BOLEH DIBAYAR, SEDANG DIPROSES oleh siapa, atau SUDAH DIBAYAR beserta waktu dan pengambilnya.
 Untuk tunai, tampilkan daftar periksa: cocokkan KTM, terima nota asli, beri tanda SUDAH DIREIMBURSE, hitung uang bersama, tanda tangan dua rangkap. Untuk transfer, nota asli juga wajib diterima dan dicap.
-Jika pengguna adalah penyetujunya, tampilkan bahwa pembayaran harus dilakukan panitia lain.
+Jika pengguna adalah penyetujunya, tampilkan bahwa riwayat akan mencatatnya.
 Unggahan bukti harus bisa langsung memakai kamera HP.
 Buat halaman cetak tanda terima sesuai bagian "Tanda terima" di PRD.md, dua rangkap di satu halaman A4, memakai CSS cetak browser tanpa paket PDF. Tanda terima bisa dicetak sebelum konfirmasi, tetapi hanya untuk pengajuan yang disetujui.
 Admin bisa membatalkan pencatatan dengan alasan.
@@ -82,7 +82,7 @@ Selesai 31 Des 2026. Web dipakai lagi tiap akhir semester, dan data semester lam
 
 Aturan peralihan semester. Disetujui pemilik proyek 31 Des 2026.
 
-- **Belum dibayar:** pengajuan semester lama masih bisa diselesaikan sampai 7 hari setelah semester baru dimulai. Jika batas pengambilan yang sudah diumumkan lebih lama, batas itu yang berlaku. Setelahnya hanya admin yang bisa mencatat bayar, dengan alasan, sama seperti aturan lewat batas pengambilan.
+- **Belum dibayar:** batas pengambilan semester lama tetap berlaku. Jika belum pernah diisi, batasnya 7 hari setelah semester baru dimulai. Setelahnya masih bisa dibayar dengan alasan, dan 7 hari kemudian dianggap tidak diminta. (Diubah 1 Jan 2027.)
 - **Tautan kelompok lama:** 7 hari pertama berfungsi biasa, lalu hanya bisa dibaca sampai hari ke-30, lalu mati dengan pesan "Semester ini sudah ditutup, hubungi panitia" tanpa data kelompok. Datanya tetap ada di panel.
 - **Nomor bukti:** `RB-20262-001`, yaitu tahun akademik, semester (1 ganjil, 2 genap), lalu nomor urut yang mulai dari 001 tiap semester. Nomor yang sudah terbit tidak diubah, dan semester yang sedang berjalan tetap memakai `RB-001`.
 

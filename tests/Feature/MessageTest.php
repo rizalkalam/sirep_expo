@@ -64,7 +64,7 @@ class MessageTest extends TestCase
         $this->assertSame(
             'Halo Kelompok 7, Basis Data kelas A. Reimburse poster A1 sebesar Rp70.000 sudah disetujui. '
             .'Pengambilan oleh Ani: Senin sampai Jumat, 10.00 sampai 15.00, di Sekretariat. '
-            .'Mohon bawa *KTM dan nota asli*. Batas akhir pengambilan 22/01/2027.',
+            .'Mohon bawa *KTM dan nota asli*. Batas akhir pengambilan 22/01/2027. Jika tidak diambil sampai 29/01/2027 dianggap tidak diminta.',
             $message->text,
         );
 

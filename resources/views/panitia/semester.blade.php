@@ -11,8 +11,11 @@
             <dl>
                 <x-rincian label="Belum diperiksa"><strong class="text-lg">{{ $pending['unreviewed'] }}</strong></x-rincian>
                 <x-rincian label="Belum dibayar"><strong class="text-lg">{{ $pending['unpaid'] }}</strong></x-rincian>
+                @if ($pending['forfeited'] > 0)
+                    <x-rincian label="Dianggap tidak diminta"><strong class="text-lg">{{ $pending['forfeited'] }}</strong></x-rincian>
+                @endif
             </dl>
-            @if (array_sum($pending) > 0)
+            @if ($pending['unreviewed'] + $pending['unpaid'] > 0)
                 <x-pemberitahuan jenis="peringatan" judul="Masih ada yang belum selesai" class="mt-4">Sebaiknya selesaikan dulu. Setelah semester berganti, waktunya terbatas.</x-pemberitahuan>
             @endif
         </section>
@@ -23,7 +26,13 @@
                 <li>Pengaturan disalin ke semester baru dan bisa diubah. Tanggal yang sudah lewat dikosongkan.</li>
                 <li>Daftar kelompok semester baru kosong. Kelompok baru mendapat tautan baru.</li>
                 <li>Data {{ $semester->label() }} tetap tersimpan dan bisa dilihat dari pilihan semester.</li>
-                <li>Pengajuan lama bisa dibayar seperti biasa sampai {{ $hari(Semester::TRANSITION_DAYS) }}, atau sampai batas pengambilannya jika lebih lama. Setelah itu hanya admin, dengan alasan.</li>
+                <li>
+                    @if ($semester->isPaymentLate())
+                        Batas pengambilan {{ $semester->batas_pengambilan->format('d/m/Y') }} sudah lewat dan tidak dibuka lagi. Pengajuan lama hanya bisa dibayar dengan alasan.
+                    @else
+                        Pengajuan lama bisa dibayar seperti biasa sampai {{ $semester->batas_pengambilan?->format('d/m/Y') ?? $hari(Semester::TRANSITION_DAYS) }}. Setelah itu wajib dengan alasan, dan setelah {{ Semester::FORFEIT_DAYS }} hari dianggap tidak diminta.
+                    @endif
+                </li>
                 <li>Kas setiap semester dihitung terpisah. Sisihkan uang tunai untuk pengajuan lama yang belum dibayar, dan jangan memasukkannya ke kas awal semester baru.</li>
                 <li>Tautan kelompok lama berfungsi biasa sampai {{ $hari(Semester::TRANSITION_DAYS) }}, hanya bisa dibaca sampai {{ $hari(Semester::READABLE_DAYS) }}, lalu mati.</li>
             </ul>
