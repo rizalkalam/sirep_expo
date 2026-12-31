@@ -40,7 +40,7 @@ class SubmissionController extends Controller
             'paidCount' => collect($paid)->sum(fn (SubmissionStatus $item): int => (int) $counts->get($item->value, 0)),
             'groupCount' => $semester->groups()->count(),
             'submissions' => Submission::query()->inSemester($semester)
-                ->with('group')
+                ->with('group.semester')
                 ->when($validStatus, fn (Builder $query) => $query->where('status', $validStatus))
                 ->when($status === 'dibayar', fn (Builder $query) => $query->whereIn('status', $paid))
                 ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query

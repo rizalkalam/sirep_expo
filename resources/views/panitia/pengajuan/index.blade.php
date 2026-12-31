@@ -88,7 +88,12 @@
                             <td class="px-4 py-3 whitespace-nowrap">{{ $submission->created_at->format('d/m/Y') }}</td>
                             <td class="px-4 py-3 text-right">{{ Rupiah::format($submission->nominal_nota) }}</td>
                             <td class="px-4 py-3 text-right">{{ $disetujui($submission) }}</td>
-                            <td class="px-4 py-3 pr-6"><x-status :status="$submission->status" /></td>
+                            <td class="px-4 py-3 pr-6">
+                                <x-status :status="$submission->status" />
+                                @if ($submission->isForfeited())
+                                    <span class="mt-1 block text-[13px] text-bahaya">Dianggap tidak diminta</span>
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -106,6 +111,9 @@
                         </div>
                         <x-status :status="$submission->status" />
                     </div>
+                    @if ($submission->isForfeited())
+                        <p class="mt-2 text-[13px] text-bahaya">Dianggap tidak diminta</p>
+                    @endif
                     <dl class="mt-3 border-t border-garis-halus pt-2">
                         <x-rincian label="Perwakilan">{{ $submission->perwakilan_nama }}</x-rincian>
                         <x-rincian label="Dikirim">{{ $submission->created_at->format('d/m/Y') }}</x-rincian>

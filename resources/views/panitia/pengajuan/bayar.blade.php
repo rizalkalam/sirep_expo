@@ -7,8 +7,8 @@
     $status = $submission->status;
     $payment = $submission->payment;
     $disetujui = $status === SubmissionStatus::Disetujui;
-    $bolehMulai = $disetujui && ! $isBlocked && (! $isLate || auth()->user()->can('payLate', $submission));
-    $memproses = $bolehMulai && $isMine && $method;
+    $bolehMulai = $disetujui && $method;
+    $memproses = $bolehMulai && $isMine;
     $nominal = $payment?->nominal ?? $submission->nominal_disetujui;
     $kartu = 'kartu space-y-6 p-4 lg:p-6';
 @endphp
@@ -110,15 +110,6 @@
                 <x-pemberitahuan jenis="peringatan" judul="BELUM BOLEH DIBAYAR">
                     Status pengajuan ini {{ $status->label() }}. Hanya pengajuan yang disetujui yang bisa dibayar.
                 </x-pemberitahuan>
-            @elseif ($isBlocked)
-                <x-pemberitahuan jenis="bahaya" judul="Anda tidak bisa membayar pengajuan ini">
-                    Anda yang menyetujuinya, jadi pembayaran harus dilakukan panitia lain.
-                    @if ($isLocked) Sedang diproses oleh {{ $submission->processor->name }}. @endif
-                </x-pemberitahuan>
-            @elseif (! $bolehMulai)
-                <x-pemberitahuan jenis="bahaya" judul="Batas pengambilan sudah lewat">
-                    Hanya admin yang bisa mencatat pembayaran ini.
-                </x-pemberitahuan>
             @elseif (! $method)
                 <x-pemberitahuan jenis="bahaya" judul="Tidak bisa dibayar">
                     Metode yang berlaku hanya transfer, tetapi kelompok ini belum mengisi nomor rekening.
@@ -138,9 +129,15 @@
                 </form>
             @endif
 
+            @if ($bolehMulai && $isLate)
+                <x-pemberitahuan jenis="peringatan" :judul="$submission->isForfeited() ? 'Dianggap tidak diminta' : 'Batas pengambilan sudah lewat'">
+                    Batasnya {{ $semester->paymentDeadline()->format('d/m/Y') }}. Masih bisa dibayar, tetapi alasan wajib diisi.
+                </x-pemberitahuan>
+            @endif
+
             @if ($bolehMulai && $isApprover)
                 <x-pemberitahuan jenis="peringatan" judul="Anda juga yang menyetujui">
-                    Sebagai admin Anda boleh membayarnya. Riwayat akan mencatat bahwa persetujuan dan pembayaran dilakukan orang yang sama.
+                    Anda tetap boleh membayarnya. Riwayat akan mencatat bahwa persetujuan dan pembayaran dilakukan orang yang sama.
                 </x-pemberitahuan>
             @endif
 

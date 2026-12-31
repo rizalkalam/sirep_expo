@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SubmissionStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\SubmissionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -91,6 +92,29 @@ class Submission extends Model
             ->where(fn (Builder $query) => $query
                 ->where('nota_hash', $this->nota_hash)
                 ->when(filled($this->nomor_nota), fn (Builder $query) => $query->orWhere('nomor_nota', $this->nomor_nota)));
+    }
+
+    /**
+     * Hari terakhir sebelum uangnya dianggap tidak diminta. Kosong jika batas pengambilan belum diisi,
+     * atau jika baru disetujui setelah batas itu lewat, karena kelompok belum sempat mengambil.
+     */
+    public function forfeitDeadline(): ?CarbonInterface
+    {
+        $deadline = $this->group->semester->paymentDeadline();
+
+        if ($deadline === null || $this->approved_at?->gt($deadline->copy()->endOfDay())) {
+            return null;
+        }
+
+        return $deadline->copy()->addDays(Semester::FORFEIT_DAYS);
+    }
+
+    /** Hanya penanda. Statusnya tetap disetujui, dan masih bisa dibayar dengan alasan. */
+    public function isForfeited(): bool
+    {
+        $deadline = $this->status === SubmissionStatus::Disetujui ? $this->forfeitDeadline() : null;
+
+        return $deadline !== null && now()->gt($deadline->copy()->endOfDay());
     }
 
     /** Plafon yang berlaku saat pengajuan ini disetujui. Bisa berbeda dari Pengaturan sekarang. */

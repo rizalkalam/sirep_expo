@@ -6,7 +6,6 @@ use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Submission;
 use App\Models\User;
-use Illuminate\Support\Facades\Gate;
 
 class StartPayment extends ClaimAction
 {
@@ -15,14 +14,8 @@ class StartPayment extends ClaimAction
         $this->authorize($user, 'pay', $submission);
 
         return $this->onLocked($submission, [SubmissionStatus::Disetujui], function (Submission $submission) use ($user): void {
-            $this->ensureNotApprover($submission, $user);
-
             if ($submission->processing_by !== $user->id && $this->isBeingProcessed($submission)) {
                 throw new ActionNotAllowed("Pembayaran sedang diproses oleh {$submission->processor->name}.");
-            }
-
-            if ($submission->group->semester->isPaymentLate() && Gate::forUser($user)->denies('payLate', $submission)) {
-                throw new ActionNotAllowed('Batas pengambilan sudah lewat. Hanya admin yang bisa mencatat pembayaran.');
             }
 
             $submission->processing_by = $user->id;
