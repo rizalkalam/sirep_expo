@@ -4,7 +4,6 @@ namespace App\Actions;
 
 use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
-use App\Models\Setting;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\Reimbursement;
@@ -22,11 +21,11 @@ class ApproveClaim extends ClaimAction
             throw new ActionNotAllowed('Biaya tidak diganti tidak boleh negatif.');
         }
 
-        Setting::current();
+        $semester = $submission->group->semester;
 
-        return DB::transaction(function () use ($submission, $user, $biayaTidakDiganti, $plafonDilihat): Submission {
+        return DB::transaction(function () use ($submission, $user, $biayaTidakDiganti, $plafonDilihat, $semester): Submission {
             // Plafon dikunci supaya tidak berubah di tengah persetujuan.
-            $plafon = Setting::locked()->plafon;
+            $plafon = $semester->lock()->plafon;
 
             // Admin bisa mengubah plafon saat halaman persetujuan sedang terbuka.
             if ($plafonDilihat !== null && $plafonDilihat !== $plafon) {

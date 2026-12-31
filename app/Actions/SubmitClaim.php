@@ -5,7 +5,7 @@ namespace App\Actions;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Group;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -24,15 +24,16 @@ class SubmitClaim extends ClaimAction
         $this->requireFile($notaPath, 'Foto nota');
         $this->requireFile($posterPath, 'Foto poster');
 
-        // Baris pengaturan dipastikan ada sebelum transaksi, supaya kunci di bawah menjadi pembacaan pertama.
-        Setting::current();
+        // Dibaca sebelum transaksi, supaya kunci di bawah menjadi pembacaan pertama.
+        $semester = $group->semester;
 
         try {
-            return DB::transaction(function () use ($group, $data, $notaPath, $posterPath): Submission {
+            return DB::transaction(function () use ($group, $data, $notaPath, $posterPath, $semester): Submission {
                 // Kunci ini membuat pengajuan antre satu per satu, sehingga nomor bukti tidak kembar.
-                $setting = Setting::locked();
+                $semester = $semester->lock();
+                $this->ensureLinkWritable($semester);
 
-                if ($setting->isPast('batas_pengajuan')) {
+                if ($semester->isPast('batas_pengajuan')) {
                     throw new ActionNotAllowed('Batas waktu pengajuan sudah lewat.');
                 }
 
@@ -41,10 +42,10 @@ class SubmitClaim extends ClaimAction
                 }
 
                 $submission = new Submission;
-                $this->fillClaim($submission, $data, $setting);
+                $this->fillClaim($submission, $data, $semester);
                 $this->fillRepresentative($submission, $group);
                 $submission->group_id = $group->id;
-                $submission->no_bukti = $this->nextNumber();
+                $submission->no_bukti = $this->nextNumber($semester);
                 $submission->nota_path = $notaPath;
                 $submission->nota_hash = $this->hashOf($notaPath);
                 $submission->poster_path = $posterPath;
@@ -58,10 +59,13 @@ class SubmitClaim extends ClaimAction
         }
     }
 
-    private function nextNumber(): string
+    /** Nomor urut mulai dari 001 di setiap semester. */
+    private function nextNumber(Semester $semester): string
     {
-        $last = (int) Submission::query()->selectRaw('MAX(CAST(SUBSTRING(no_bukti, 4) AS UNSIGNED)) AS nomor')->value('nomor');
+        $last = (int) Submission::query()->inSemester($semester)
+            ->selectRaw('MAX(CAST(SUBSTRING(no_bukti, ?) AS UNSIGNED)) AS nomor', [strlen($semester->awalan_bukti) + 1])
+            ->value('nomor');
 
-        return sprintf('RB-%03d', $last + 1);
+        return $semester->awalan_bukti.sprintf('%03d', $last + 1);
     }
 }

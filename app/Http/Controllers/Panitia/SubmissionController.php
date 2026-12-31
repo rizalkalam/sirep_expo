@@ -11,8 +11,7 @@ use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubmissionReviewRequest;
-use App\Models\Group;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Support\Message;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,19 +25,21 @@ class SubmissionController extends Controller
 {
     public function index(Request $request): View
     {
+        $semester = Semester::viewed($request);
         $search = trim($request->string('cari')->value());
         $status = $request->string('status')->value();
         $validStatus = collect(SubmissionStatus::cases())->first(fn (SubmissionStatus $item): bool => $item->value === $status);
 
         // "dibayar" mencakup dua status: tunai sudah diambil dan transfer sudah dikirim.
         $paid = [SubmissionStatus::SudahDiambil, SubmissionStatus::SudahDitransfer];
-        $counts = Submission::query()->toBase()->selectRaw('status, count(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status');
+        $counts = Submission::query()->inSemester($semester)->toBase()->selectRaw('status, count(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status');
 
         return view('panitia.pengajuan.index', [
+            'semester' => $semester,
             'counts' => $counts,
             'paidCount' => collect($paid)->sum(fn (SubmissionStatus $item): int => (int) $counts->get($item->value, 0)),
-            'groupCount' => Group::query()->count(),
-            'submissions' => Submission::query()
+            'groupCount' => $semester->groups()->count(),
+            'submissions' => Submission::query()->inSemester($semester)
                 ->with('group')
                 ->when($validStatus, fn (Builder $query) => $query->where('status', $validStatus))
                 ->when($status === 'dibayar', fn (Builder $query) => $query->whereIn('status', $paid))
@@ -60,7 +61,7 @@ class SubmissionController extends Controller
     public function show(Submission $submission): View
     {
         $submission->load([
-            'group',
+            'group.semester',
             'approver',
             'processor',
             'payment',
@@ -68,13 +69,13 @@ class SubmissionController extends Controller
             'activityLogs' => fn ($query) => $query->with('user')->latest('id'),
         ]);
 
-        $setting = Setting::current();
+        $semester = $submission->group->semester;
 
         return view('panitia.pengajuan.show', [
             'submission' => $submission,
             'duplicates' => $submission->suspectedDuplicates()->with('group')->get(),
-            'setting' => $setting,
-            'messages' => Message::forSubmission($submission, $setting),
+            'semester' => $semester,
+            'messages' => Message::forSubmission($submission, $semester),
         ]);
     }
 

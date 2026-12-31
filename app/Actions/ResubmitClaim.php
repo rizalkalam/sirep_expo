@@ -3,7 +3,6 @@
 namespace App\Actions;
 
 use App\Enums\SubmissionStatus;
-use App\Models\Setting;
 use App\Models\Submission;
 
 /** Boleh dilakukan walau batas pengajuan sudah lewat. */
@@ -16,7 +15,9 @@ class ResubmitClaim extends ClaimAction
     public function handle(Submission $submission, array $data, ?string $notaPath = null, ?string $posterPath = null): Submission
     {
         return $this->onLocked($submission, [SubmissionStatus::PerluRevisi], function (Submission $submission) use ($data, $notaPath, $posterPath): void {
-            $this->fillClaim($submission, $data, Setting::current());
+            $semester = $submission->group->semester;
+            $this->ensureLinkWritable($semester);
+            $this->fillClaim($submission, $data, $semester);
             $this->fillRepresentative($submission, $submission->group);
             $submission->catatan = null;
             $replaced = [];

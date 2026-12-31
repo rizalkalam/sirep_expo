@@ -8,7 +8,7 @@ use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\ActivityLog;
 use App\Models\Group;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use Closure;
@@ -99,7 +99,7 @@ abstract class ClaimAction
      *
      * @param  array<string, mixed>  $data
      */
-    protected function fillClaim(Submission $submission, array $data, Setting $setting): void
+    protected function fillClaim(Submission $submission, array $data, Semester $semester): void
     {
         $submission->fill($data);
 
@@ -109,17 +109,25 @@ abstract class ClaimAction
 
         $columns = ['bank', 'no_rekening', 'pemilik_rekening'];
 
-        if ($setting->metode_bayar === PaymentMethodOption::Tunai) {
+        if ($semester->metode_bayar === PaymentMethodOption::Tunai) {
             $submission->fill(array_fill_keys($columns, null));
 
             return;
         }
 
         $filled = count(array_filter($columns, fn (string $column): bool => filled($submission->{$column})));
-        $isOptional = $setting->metode_bayar === PaymentMethodOption::Keduanya;
+        $isOptional = $semester->metode_bayar === PaymentMethodOption::Keduanya;
 
         if ($filled !== 3 && ! ($isOptional && $filled === 0)) {
             throw new ActionNotAllowed('Nama bank, nomor rekening, dan nama pemilik wajib diisi lengkap.');
+        }
+    }
+
+    /** Setelah masa peralihan, tautan kelompok semester lama hanya bisa dibaca. */
+    protected function ensureLinkWritable(Semester $semester): void
+    {
+        if ($semester->isReadOnly()) {
+            throw new ActionNotAllowed('Semester ini sudah ditutup, jadi halaman ini hanya bisa dibaca. Hubungi panitia.');
         }
     }
 

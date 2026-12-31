@@ -9,7 +9,6 @@ use App\Exceptions\ActionNotAllowed;
 use App\Http\Requests\ClaimRequest;
 use App\Http\Requests\DisputeRequest;
 use App\Models\Group;
-use App\Models\Setting;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -22,13 +21,13 @@ class KelompokController extends Controller
     public function show(Group $group): View
     {
         $submission = $group->submission()->with(['payment', 'disputes'])->first();
-        $setting = Setting::current();
+        $semester = $group->semester;
 
         return view('kelompok.show', [
             'group' => $group,
             'submission' => $submission,
-            'setting' => $setting,
-            'sanggahanDitutup' => $submission ? SubmitDispute::closedReason($submission, $setting) : null,
+            'semester' => $semester,
+            'sanggahanDitutup' => $submission ? SubmitDispute::closedReason($submission, $semester) : null,
         ]);
     }
 

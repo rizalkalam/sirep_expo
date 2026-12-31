@@ -14,7 +14,6 @@ use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentRequest;
-use App\Models\Setting;
 use App\Models\Submission;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -27,13 +26,13 @@ class PaymentController extends Controller
 {
     public function show(Request $request, Submission $submission): View
     {
-        $submission->load(['group', 'approver', 'processor', 'payment.payer']);
-        $setting = Setting::current();
+        $submission->load(['group.semester', 'approver', 'processor', 'payment.payer']);
+        $semester = $submission->group->semester;
         $hasAccount = filled($submission->no_rekening);
 
         $methods = array_values(array_filter(
             PaymentMethod::cases(),
-            fn (PaymentMethod $method): bool => ($setting->metode_bayar === PaymentMethodOption::Keduanya || $setting->metode_bayar->value === $method->value)
+            fn (PaymentMethod $method): bool => ($semester->metode_bayar === PaymentMethodOption::Keduanya || $semester->metode_bayar->value === $method->value)
                 && ($method === PaymentMethod::Tunai || $hasAccount),
         ));
 
@@ -48,7 +47,7 @@ class PaymentController extends Controller
 
         return view('panitia.pengajuan.bayar', [
             'submission' => $submission,
-            'setting' => $setting,
+            'semester' => $semester,
             'methods' => $methods,
             'method' => $method,
             'lockedUntil' => $lockedUntil,
@@ -56,7 +55,7 @@ class PaymentController extends Controller
             'isMine' => $submission->processing_by === $request->user()->id,
             'isApprover' => $submission->approved_by === $request->user()->id,
             'isBlocked' => $submission->approved_by === $request->user()->id && $request->user()->role !== UserRole::Admin,
-            'isLate' => $setting->isPast('batas_pengambilan'),
+            'isLate' => $semester->isPaymentLate(),
             'isNameDifferent' => $hasAccount && Str::lower(Str::squish((string) $submission->pemilik_rekening)) !== Str::lower(Str::squish($submission->perwakilan_nama)),
         ]);
     }

@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentMethodOption;
-use App\Models\Setting;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
@@ -102,6 +101,6 @@ class ClaimRequest extends FormRequest
 
     private function methodOption(): PaymentMethodOption
     {
-        return Setting::current()->metode_bayar;
+        return $this->route('group')->semester->metode_bayar;
     }
 }

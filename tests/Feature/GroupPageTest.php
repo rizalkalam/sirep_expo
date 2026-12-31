@@ -6,7 +6,7 @@ use App\Enums\PaymentMethodOption;
 use App\Enums\SubmissionStatus;
 use App\Models\Group;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -24,13 +24,13 @@ class GroupPageTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        Setting::factory()->create();
+        Semester::factory()->create();
         $this->group = Group::factory()->create(['perwakilan_nama' => 'Ani Lestari', 'perwakilan_nim' => '0077123']);
     }
 
     public function test_beranda_menampilkan_nilai_dari_pengaturan(): void
     {
-        Setting::current()->update([
+        Semester::current()->update([
             'plafon' => 65000,
             'batas_pengajuan' => '2027-01-15',
             'tempat_pengambilan' => 'Ruang BEM lantai 2',
@@ -58,7 +58,7 @@ class GroupPageTest extends TestCase
 
     public function test_tombol_chat_memakai_nomor_kontak_tanpa_membocorkan_tautan(): void
     {
-        Setting::current()->update(['kontak' => '0812-1111-2222']);
+        Semester::current()->update(['kontak' => '0812-1111-2222']);
 
         $this->get('/')->assertSee('https://wa.me/6281211112222?text=', false);
 
@@ -109,7 +109,7 @@ class GroupPageTest extends TestCase
 
     public function test_batas_pengajuan_menutup_formulir(): void
     {
-        Setting::current()->update(['batas_pengajuan' => today()->subDay()]);
+        Semester::current()->update(['batas_pengajuan' => today()->subDay()]);
 
         $this->get($this->url())->assertSee('Pengajuan sudah ditutup')->assertDontSee('name="nota"', false);
         $this->post($this->url(), $this->form())->assertSessionHas('error');
@@ -176,7 +176,7 @@ class GroupPageTest extends TestCase
         $this->assertNull(Submission::sole()->no_rekening);
 
         $this->group = Group::factory()->create();
-        Setting::current()->update(['metode_bayar' => PaymentMethodOption::Tunai]);
+        Semester::current()->update(['metode_bayar' => PaymentMethodOption::Tunai]);
 
         $this->get($this->url())->assertDontSee('name="no_rekening"', false);
         $this->post($this->url(), ['metode' => 'transfer'] + $this->rekening() + $this->form())->assertSessionHasNoErrors();
@@ -185,7 +185,7 @@ class GroupPageTest extends TestCase
 
     public function test_metode_hanya_transfer_mewajibkan_rekening(): void
     {
-        Setting::current()->update(['metode_bayar' => PaymentMethodOption::Transfer]);
+        Semester::current()->update(['metode_bayar' => PaymentMethodOption::Transfer]);
 
         $this->post($this->url(), $this->form())->assertSessionHasErrors(['bank', 'no_rekening', 'pemilik_rekening']);
     }
@@ -195,7 +195,7 @@ class GroupPageTest extends TestCase
         $this->post($this->url(), $this->form());
         $old = Submission::sole();
         $old->forceFill(['status' => SubmissionStatus::PerluRevisi, 'catatan' => 'Foto nota buram.'])->save();
-        Setting::current()->update(['batas_pengajuan' => today()->subDay()]);
+        Semester::current()->update(['batas_pengajuan' => today()->subDay()]);
 
         $this->get($this->url())
             ->assertSee('Foto nota buram.')

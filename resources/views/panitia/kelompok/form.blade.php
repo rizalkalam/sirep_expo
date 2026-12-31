@@ -17,7 +17,7 @@
 
         <div class="flex gap-2">
             <button class="tombol tombol-utama">Simpan</button>
-            <a href="{{ route('panitia.kelompok.index') }}" class="tombol tombol-biasa">Batal</a>
+            <a href="{{ route('panitia.kelompok.index', $group->semester?->urlQuery() ?? []) }}" class="tombol tombol-biasa">Batal</a>
         </div>
     </form>
 </x-layouts.panitia>

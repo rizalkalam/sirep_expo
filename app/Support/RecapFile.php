@@ -3,7 +3,7 @@
 namespace App\Support;
 
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
@@ -19,21 +19,21 @@ use OpenSpout\Writer\XLSX\Writer;
 class RecapFile
 {
     /** Menulis ke file sementara dan mengembalikan lokasinya. */
-    public static function create(): string
+    public static function create(?Semester $semester = null): string
     {
-        Setting::current();
+        $semester ??= Semester::current();
         $path = tempnam(sys_get_temp_dir(), 'rekap');
         $writer = new Writer;
         $writer->openToFile($path);
 
         // Dalam satu transaksi, pembayaran yang masuk di tengah ekspor tidak membuat antarlembar berbeda.
-        DB::transaction(function () use ($writer): void {
+        DB::transaction(function () use ($writer, $semester): void {
             $writer->getCurrentSheet()->setName('Pengajuan');
-            self::claims($writer);
+            self::claims($writer, $semester);
             $writer->addNewSheetAndMakeItCurrent()->setName('Pembayaran');
-            self::payments($writer);
+            self::payments($writer, $semester);
             $writer->addNewSheetAndMakeItCurrent()->setName('Rekap');
-            self::recap($writer);
+            self::recap($writer, $semester);
         });
 
         $writer->close();
@@ -41,7 +41,7 @@ class RecapFile
         return $path;
     }
 
-    private static function claims(Writer $writer): void
+    private static function claims(Writer $writer, Semester $semester): void
     {
         $writer->addRow(self::heading(
             'No. bukti', 'Mata kuliah', 'Kelas', 'Angkatan', 'Kelompok', 'Perwakilan', 'NIM', 'WhatsApp', 'Judul poster', 'Percetakan',
@@ -49,7 +49,7 @@ class RecapFile
             'Disetujui oleh', 'Disetujui pada', 'Bank', 'Nomor rekening', 'Pemilik rekening',
         ));
 
-        foreach (Submission::query()->with(['group', 'approver'])->lazyById() as $claim) {
+        foreach (Submission::query()->inSemester($semester)->with(['group', 'approver'])->lazyById() as $claim) {
             $writer->addRow(self::row(
                 $claim->no_bukti, $claim->group->mata_kuliah, $claim->group->kelas, (string) $claim->group->angkatan, $claim->group->nama,
                 $claim->perwakilan_nama, $claim->perwakilan_nim, $claim->whatsapp, $claim->judul_poster, $claim->percetakan,
@@ -60,13 +60,13 @@ class RecapFile
         }
     }
 
-    private static function payments(Writer $writer): void
+    private static function payments(Writer $writer, Semester $semester): void
     {
         $writer->addRow(self::heading(
             'No. bukti', 'Kelompok', 'Metode', 'Nominal', 'Dibayar pada', 'Dicatat oleh', 'Pengambil', 'NIM pengambil', 'Pengganti', 'Alasan telat',
         ));
 
-        foreach (Payment::query()->with(['submission.group', 'payer'])->lazyById() as $payment) {
+        foreach (Payment::query()->inSemester($semester)->with(['submission.group', 'payer'])->lazyById() as $payment) {
             $writer->addRow(self::row(
                 $payment->submission->no_bukti, $payment->submission->group->fullName(), $payment->metode->label(), $payment->nominal, $payment->dibayar_pada,
                 $payment->payer->name, $payment->pengambil_nama, $payment->pengambil_nim, $payment->is_pengganti ? 'Ya' : 'Tidak', $payment->alasan_telat,
@@ -74,9 +74,9 @@ class RecapFile
         }
     }
 
-    private static function recap(Writer $writer): void
+    private static function recap(Writer $writer, Semester $semester): void
     {
-        $recap = Recap::of(Setting::query()->findOrFail(1));
+        $recap = Recap::of($semester->fresh());
 
         $writer->addRow(self::heading('Status', 'Jumlah', 'Nominal', 'Dihitung dari'));
         foreach ($recap->statuses as $row) {
@@ -86,6 +86,7 @@ class RecapFile
         $writer->addRow(self::row(''));
         $writer->addRow(self::heading('Uang dan kas', 'Nilai'));
         foreach ([
+            'Semester' => $semester->label(),
             'Kas awal' => $recap->openingCash,
             'Total tunai' => $recap->cashPaid,
             'Kas seharusnya' => $recap->expectedCash(),

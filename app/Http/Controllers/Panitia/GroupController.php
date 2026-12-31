@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Panitia;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GroupRequest;
 use App\Models\Group;
+use App\Models\Semester;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,14 +15,16 @@ class GroupController extends Controller
 {
     public function index(Request $request): View
     {
+        $semester = Semester::viewed($request);
         $search = trim($request->string('cari')->value());
         $angkatan = $request->integer('angkatan') ?: null;
         $mataKuliah = $request->string('mata_kuliah')->value();
         $pengajuan = $request->string('pengajuan')->value();
 
         return view('panitia.kelompok.index', [
+            'semester' => $semester,
             'pengajuan' => $pengajuan,
-            'groups' => Group::query()
+            'groups' => $semester->groups()
                 ->with('submission')
                 ->when($pengajuan === 'belum', fn (Builder $query) => $query->doesntHave('submission'))
                 ->when($pengajuan === 'sudah', fn (Builder $query) => $query->has('submission'))
@@ -34,9 +37,9 @@ class GroupController extends Controller
                 ->orderBy('mata_kuliah')->orderBy('kelas')->orderByRaw('CHAR_LENGTH(nama)')->orderBy('nama')
                 ->paginate(25)
                 ->withQueryString(),
-            'courseOptions' => Group::query()->whereNotNull('mata_kuliah')->distinct()->orderBy('mata_kuliah')->pluck('mata_kuliah'),
+            'courseOptions' => $semester->groups()->whereNotNull('mata_kuliah')->distinct()->orderBy('mata_kuliah')->pluck('mata_kuliah'),
             'mataKuliah' => $mataKuliah,
-            'angkatanOptions' => Group::query()->whereNotNull('angkatan')->distinct()->orderBy('angkatan')->pluck('angkatan'),
+            'angkatanOptions' => $semester->groups()->whereNotNull('angkatan')->distinct()->orderBy('angkatan')->pluck('angkatan'),
             'search' => $search,
             'angkatan' => $angkatan,
         ]);
@@ -63,13 +66,13 @@ class GroupController extends Controller
     {
         $group->update($request->validated());
 
-        return redirect()->route('panitia.kelompok.index')->with('success', "{$group->fullName()} disimpan.");
+        return redirect()->route('panitia.kelompok.index', $group->semester->urlQuery())->with('success', "{$group->fullName()} disimpan.");
     }
 
     public function destroy(Group $group): RedirectResponse
     {
         $group->delete();
 
-        return redirect()->route('panitia.kelompok.index')->with('success', "{$group->fullName()} dihapus.");
+        return redirect()->route('panitia.kelompok.index', $group->semester->urlQuery())->with('success', "{$group->fullName()} dihapus.");
     }
 }

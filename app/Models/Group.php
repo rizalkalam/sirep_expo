@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
@@ -22,6 +23,7 @@ class Group extends Model
     {
         static::creating(function (Group $group): void {
             $group->token ??= self::newToken();
+            $group->semester_id ??= Semester::current()->id;
         });
     }
 
@@ -58,6 +60,12 @@ class Group extends Model
     public function isRepresentativeLocked(): bool
     {
         return $this->submission !== null && $this->submission->status !== SubmissionStatus::PerluRevisi;
+    }
+
+    /** @return BelongsTo<Semester, $this> */
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class);
     }
 
     /** @return HasOne<Submission, $this> */

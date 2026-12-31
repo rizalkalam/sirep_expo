@@ -7,7 +7,7 @@ use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\Group;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -27,7 +27,7 @@ class DemoSeeder extends Seeder
         $pemeriksa = User::factory()->role(UserRole::Panitia)->create(['name' => 'Panitia Satu', 'email' => 'panitia1@contoh.test']);
         $pembayar = User::factory()->role(UserRole::Panitia)->create(['name' => 'Panitia Dua', 'email' => 'panitia2@contoh.test']);
 
-        Setting::factory()->create();
+        Semester::factory()->create();
 
         // Plafon 75.000: nota 85.000 dikurangi 15.000 menghasilkan 70.000.
         $this->submission(1, Submission::factory());

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Group;
+use App\Models\Semester;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,7 +24,7 @@ class GroupImport
     public static function preview(?string $text): array
     {
         $seen = [];
-        foreach (Group::query()->get(['mata_kuliah', 'kelas', 'nama']) as $group) {
+        foreach (Semester::current()->groups()->get(['mata_kuliah', 'kelas', 'nama']) as $group) {
             $seen[self::key($group->mata_kuliah, $group->kelas, $group->nama)] = true;
         }
 
@@ -67,8 +68,10 @@ class GroupImport
     /** @return int jumlah kelompok yang dibuat */
     public static function run(?string $text): int
     {
+        $semester = Semester::current();
+
         return DB::transaction(fn (): int => collect(self::preview($text)['new'])
-            ->map(fn (array $row): Group => Group::query()->firstOrCreate(Arr::only($row, ['mata_kuliah', 'kelas', 'nama']), $row))
+            ->map(fn (array $row): Group => $semester->groups()->firstOrCreate(Arr::only($row, ['mata_kuliah', 'kelas', 'nama']), $row))
             ->filter(fn (Group $group): bool => $group->wasRecentlyCreated)
             ->count());
     }

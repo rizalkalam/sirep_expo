@@ -15,7 +15,7 @@
 
 <x-layouts.panitia :title="'Bayar '.$submission->no_bukti" :heading="false">
     <div class="mb-6 space-y-2 lg:mb-8">
-        <a href="{{ route('panitia.pengajuan.index', ['status' => 'disetujui']) }}" class="tautan inline-flex min-h-11 items-center gap-2">
+        <a href="{{ route('panitia.pengajuan.index', [...$semester->urlQuery(), 'status' => 'disetujui']) }}" class="tautan inline-flex min-h-11 items-center gap-2">
             <img src="/images/figma/arrow-left.svg" alt="" width="24" height="24">
             Kembali ke daftar pembayaran
         </a>

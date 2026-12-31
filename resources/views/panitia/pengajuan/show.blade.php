@@ -5,13 +5,13 @@
 
     $status = $submission->status;
     $biaya = max((int) old('biaya_tidak_diganti', 0), 0);
-    $hasil = Rupiah::format(Reimbursement::approvedAmount($submission->nominal_nota, $biaya, $setting->plafon));
+    $hasil = Rupiah::format(Reimbursement::approvedAmount($submission->nominal_nota, $biaya, $semester->plafon));
     $kartu = 'kartu space-y-6 p-4 lg:p-6';
 @endphp
 
 <x-layouts.panitia :title="$submission->no_bukti" :heading="false">
     <div class="mb-6 space-y-2 lg:mb-8">
-        <a href="{{ route('panitia.pengajuan.index') }}" class="tautan inline-flex min-h-11 items-center gap-2">
+        <a href="{{ route('panitia.pengajuan.index', $semester->urlQuery()) }}" class="tautan inline-flex min-h-11 items-center gap-2">
             <img src="/images/figma/arrow-left.svg" alt="" width="24" height="24">
             Kembali ke daftar pengajuan
         </a>
@@ -65,6 +65,7 @@
                 <h2 class="judul-kartu">Data pengajuan</h2>
                 <dl class="space-y-1">
                     <x-rincian label="Kelompok">{{ $submission->group->fullName() }}@if ($submission->group->angkatan) (angkatan {{ $submission->group->angkatan }})@endif</x-rincian>
+                    <x-rincian label="Semester">{{ $semester->label() }}</x-rincian>
                     <x-rincian label="Judul poster">{{ $submission->judul_poster }}</x-rincian>
                     <x-rincian label="Percetakan">{{ $submission->percetakan }}</x-rincian>
                     <x-rincian label="Tanggal cetak">{{ $submission->tanggal_cetak->format('d/m/Y') }}</x-rincian>
@@ -87,15 +88,15 @@
                 <section class="{{ $kartu }}">
                     <h2 class="judul-kartu">Hitung nominal</h2>
 
-                    <form method="post" action="{{ route('panitia.pengajuan.setujui', $submission) }}" data-hitung data-nota="{{ $submission->nominal_nota }}" data-plafon="{{ $setting->plafon }}" class="space-y-6">
+                    <form method="post" action="{{ route('panitia.pengajuan.setujui', $submission) }}" data-hitung data-nota="{{ $submission->nominal_nota }}" data-plafon="{{ $semester->plafon }}" class="space-y-6">
                         @csrf
                         {{-- Dicocokkan server, supaya nominal yang disetujui sama dengan yang terlihat di layar. --}}
-                        <input type="hidden" name="maksimal_diganti" value="{{ $setting->plafon }}">
+                        <input type="hidden" name="maksimal_diganti" value="{{ $semester->plafon }}">
                         <x-isian name="biaya_tidak_diganti" label="Biaya yang tidak diganti" type="number" min="0" :value="0" hint="Ongkos kirim, jasa desain, bingkai, atau cetak ulang karena salah file." />
                         <dl class="space-y-1">
                             <x-rincian label="Nominal nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
                             <x-rincian label="Biaya tidak diganti"><span data-biaya>−{{ Rupiah::format($biaya) }}</span></x-rincian>
-                            <x-rincian label="Maksimal diganti">{{ Rupiah::format($setting->plafon) }}</x-rincian>
+                            <x-rincian label="Maksimal diganti">{{ Rupiah::format($semester->plafon) }}</x-rincian>
                         </dl>
                         <div class="border-t border-garis-halus pt-4">
                             <p class="text-[13px] text-teks-redup">Nominal disetujui</p>

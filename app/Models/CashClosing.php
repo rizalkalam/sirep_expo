@@ -16,6 +16,11 @@ class CashClosing extends Model
     /** @use HasFactory<CashClosingFactory> */
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        static::creating(fn (CashClosing $closing) => $closing->semester_id ??= Semester::current()->id);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function closer(): BelongsTo
     {

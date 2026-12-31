@@ -40,6 +40,7 @@ class ActivityLog extends Model
         'answer_dispute' => 'Sanggahan dijawab',
         'update_settings' => 'Maksimal diganti diubah',
         'update_opening_cash' => 'Kas awal diubah',
+        'start_semester' => 'Semester dimulai',
         'close_cash' => 'Kas ditutup',
     ];
 
@@ -67,6 +68,8 @@ class ActivityLog extends Model
         $rupiah = fn (string $key): ?string => isset($data[$key]) ? Rupiah::format((int) $data[$key]) : null;
         $diganti = fn (string $key): ?string => isset($data[$key]) ? 'Diganti' : null;
 
+        $semester = fn (string $key): ?string => isset($data[$key]) ? Semester::labelFor((int) $data[$key]) : null;
+
         return array_filter([
             'Nominal lama' => $rupiah('plafon_lama'),
             'Nominal baru' => $rupiah('plafon_baru'),
@@ -86,6 +89,10 @@ class ActivityLog extends Model
             'Diambil oleh' => isset($data['pengambil_nama']) ? $data['pengambil_nama'].(($data['is_pengganti'] ?? false) ? ' (pengganti)' : '') : null,
             'NIM pengambil' => $data['pengambil_nim'] ?? null,
             'Alasan telat' => $data['alasan_telat'] ?? null,
+            'Semester lama' => $semester('semester_lama'),
+            'Semester baru' => $semester('semester_baru'),
+            'Belum diperiksa' => $data['belum_diperiksa'] ?? null,
+            'Belum dibayar' => $data['belum_dibayar'] ?? null,
             'Kas seharusnya' => $rupiah('kas_seharusnya'),
             'Tanda terima seharusnya' => $data['tanda_terima_seharusnya'] ?? null,
             'Kas dihitung' => $rupiah('kas_dihitung'),

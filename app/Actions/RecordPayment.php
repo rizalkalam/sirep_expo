@@ -7,7 +7,7 @@ use App\Enums\PaymentMethodOption;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\PaymentDetails;
@@ -33,7 +33,7 @@ class RecordPayment extends ClaimAction
                     throw new ActionNotAllowed('Nominal yang disetujui tidak sah.');
                 }
 
-                $payment = $this->build($submission, $user, $details, Setting::current());
+                $payment = $this->build($submission, $user, $details, $submission->group->semester);
                 $payment->save();
 
                 $this->clearProcessing($submission);
@@ -57,10 +57,10 @@ class RecordPayment extends ClaimAction
         return $payment;
     }
 
-    private function build(Submission $submission, User $user, PaymentDetails $details, Setting $setting): Payment
+    private function build(Submission $submission, User $user, PaymentDetails $details, Semester $semester): Payment
     {
-        if ($setting->metode_bayar !== PaymentMethodOption::Keduanya && $setting->metode_bayar->value !== $details->metode->value) {
-            throw new ActionNotAllowed("Metode bayar yang berlaku hanya {$setting->metode_bayar->label()}.");
+        if ($semester->metode_bayar !== PaymentMethodOption::Keduanya && $semester->metode_bayar->value !== $details->metode->value) {
+            throw new ActionNotAllowed("Metode bayar yang berlaku hanya {$semester->metode_bayar->label()}.");
         }
 
         if (! $details->notaAsliDiterima) {
@@ -75,7 +75,7 @@ class RecordPayment extends ClaimAction
         $payment->dibayar_pada = now();
         $payment->dibayar_oleh = $user->id;
 
-        if ($setting->isPast('batas_pengambilan')) {
+        if ($semester->isPaymentLate()) {
             if (Gate::forUser($user)->denies('payLate', $submission)) {
                 throw new ActionNotAllowed('Batas pengambilan sudah lewat. Hanya admin yang bisa mencatat pembayaran.');
             }

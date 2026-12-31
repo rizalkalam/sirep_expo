@@ -35,6 +35,12 @@ class Submission extends Model
         'biaya_tidak_diganti' => 0,
     ];
 
+    /** @param  Builder<$this>  $query */
+    public function scopeInSemester(Builder $query, Semester $semester): void
+    {
+        $query->whereRelation('group', 'semester_id', $semester->id);
+    }
+
     /** @return BelongsTo<Group, $this> */
     public function group(): BelongsTo
     {

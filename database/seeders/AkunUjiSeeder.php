@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\PaymentMethodOption;
 use App\Enums\UserRole;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use RuntimeException;
@@ -27,8 +27,8 @@ class AkunUjiSeeder extends Seeder
         );
 
         // Pengaturan dasar supaya pengajuan langsung bisa disetujui. Kontak diisi sendiri dari panel.
-        if (! Setting::query()->exists()) {
-            Setting::query()->create(['plafon' => 75000, 'metode_bayar' => PaymentMethodOption::Keduanya]);
+        if (! Semester::query()->exists()) {
+            Semester::current()->update(['plafon' => 75000, 'metode_bayar' => PaymentMethodOption::Keduanya]);
         }
     }
 }

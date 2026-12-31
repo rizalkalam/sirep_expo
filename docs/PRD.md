@@ -69,7 +69,8 @@ Diputuskan Rabu 23 Des 2026. Sistem ini tidak bisa menjamin nol protes atau nol 
 | Sanggahan | Isi, balasan, status. Bisa dikirim setelah disetujui, ditolak, atau dibayar | Kelompok melihat balasan di tautannya |
 | Rekap dan tutup kas | Kas seharusnya, kas dihitung, jumlah tanda terima, selisih | Selisih selain nol wajib diberi catatan |
 | Ekspor | Data pengajuan dan pembayaran ke Excel | NIM dan nomor rekening tetap utuh, termasuk nol di depan |
-| Pengaturan | Plafon, metode bayar, tanggal, tempat, kontak, kas awal | Hanya admin yang bisa mengubah |
+| Pengaturan | Plafon, metode bayar, tanggal, tempat, kontak, kas awal untuk semester aktif | Hanya admin yang bisa mengubah |
+| Mulai semester baru | Jumlah yang belum selesai, akibatnya, konfirmasi | Data semester lama tetap bisa dilihat dan tidak berubah |
 | Kelompok dan akun | Impor kelompok, salin atau ganti tautan, kelola panitia | Tautan lama mati setelah diganti |
 
 ## Isi formulir pengajuan

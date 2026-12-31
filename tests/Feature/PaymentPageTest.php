@@ -6,7 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\SubmissionStatus;
 use App\Enums\UserRole;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +27,7 @@ class PaymentPageTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        Setting::factory()->create();
+        Semester::factory()->create();
         $this->payer = User::factory()->role(UserRole::Panitia)->create(['name' => 'Fajar Nugroho']);
         $this->submission = Submission::factory()->disetujui(70000)->create();
     }
@@ -161,7 +161,7 @@ class PaymentPageTest extends TestCase
 
     public function test_lewat_batas_hanya_admin_dengan_alasan(): void
     {
-        Setting::current()->update(['batas_pengambilan' => today()->subDay()]);
+        Semester::current()->update(['batas_pengambilan' => today()->subDay()]);
 
         $this->actingAs($this->payer)->get($this->url('bayar'))->assertSee('Hanya admin')->assertDontSee('bayar/mulai', false);
 

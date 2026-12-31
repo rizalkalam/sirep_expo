@@ -29,6 +29,9 @@
             <p class="text-teks-redup">{{ $total }} dari {{ $groupCount }} kelompok sudah mengajukan. {{ $counts->get('diajukan', 0) }} pengajuan menunggu diperiksa.</p>
         </div>
         <form method="get" role="search" class="lg:hidden">
+            @unless ($semester->isActive())
+                <input type="hidden" name="semester" value="{{ $semester->kode }}">
+            @endunless
             @if ($status)
                 <input type="hidden" name="status" value="{{ $status }}">
             @endif
@@ -37,9 +40,11 @@
         </form>
     </div>
 
+    <x-pilih-semester :semester="$semester" />
+
     <nav aria-label="Saring status" class="mb-4 flex flex-wrap gap-2 lg:mb-8">
         @foreach ($saringan as [$value, $label, $jumlah])
-            <a href="{{ route('panitia.pengajuan.index', array_filter(['status' => $value, 'cari' => $search], 'filled')) }}"
+            <a href="{{ route('panitia.pengajuan.index', [...$semester->urlQuery(), ...array_filter(['status' => $value, 'cari' => $search], 'filled')]) }}"
                 @if ((string) $status === $value) aria-current="true" @endif
                 class="flex min-h-11 items-center gap-2 rounded-full border border-garis bg-white px-4 text-sm font-semibold aria-[current=true]:border-utama aria-[current=true]:bg-utama aria-[current=true]:text-white">
                 {{ $label }} <span class="opacity-70">{{ $jumlah }}</span>
@@ -51,7 +56,7 @@
         <div class="kartu px-4 py-10 text-center">
             <p class="font-semibold">Tidak ada pengajuan yang cocok.</p>
             @if ($status || $search !== '')
-                <a href="{{ route('panitia.pengajuan.index') }}" class="tombol tombol-biasa mt-4">Hapus saringan</a>
+                <a href="{{ route('panitia.pengajuan.index', $semester->urlQuery()) }}" class="tombol tombol-biasa mt-4">Hapus saringan</a>
             @endif
         </div>
     @else

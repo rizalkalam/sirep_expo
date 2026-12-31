@@ -3,7 +3,7 @@
 namespace App\Support;
 
 use App\Enums\PaymentMethod;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
@@ -23,12 +23,12 @@ final readonly class Message
         public array $missing = [],
     ) {}
 
-    public static function announcement(Setting $setting): self
+    public static function announcement(Semester $semester): self
     {
         return self::make('Pengumuman aturan', [
-            'Maksimal diganti per kelompok' => $setting->plafon > 0 ? Rupiah::format($setting->plafon) : null,
-            'Batas pengajuan' => $setting->batas_pengajuan,
-            'Kontak panitia' => $setting->kontak,
+            'Maksimal diganti per kelompok' => $semester->plafon > 0 ? Rupiah::format($semester->plafon) : null,
+            'Batas pengajuan' => $semester->batas_pengajuan,
+            'Kontak panitia' => $semester->kontak,
         ], fn (string $plafon, string $batas, string $kontak): string => "Halo semuanya! Biaya cetak poster A1 akan diganti panitia maksimal {$plafon} per kelompok. "
             .'Mohon simpan *nota asli*, foto poster yang sudah dicetak, dan tentukan *satu perwakilan* untuk pengambilan. '
             ."Isi formulir lewat tautan khusus yang dikirim panitia ke setiap kelompok, paling lambat {$batas}. "
@@ -36,24 +36,24 @@ final readonly class Message
     }
 
     /** @return list<self> pesan yang cocok dengan status pengajuan */
-    public static function forSubmission(Submission $submission, Setting $setting): array
+    public static function forSubmission(Submission $submission, Semester $semester): array
     {
         if ($submission->payment !== null) {
-            return [self::confirmation($submission, $setting), self::claimAnswer($submission)];
+            return [self::confirmation($submission, $semester), self::claimAnswer($submission)];
         }
 
-        return $submission->nominal_disetujui !== null ? [self::schedule($submission, $setting)] : [];
+        return $submission->nominal_disetujui !== null ? [self::schedule($submission, $semester)] : [];
     }
 
-    private static function schedule(Submission $submission, Setting $setting): self
+    private static function schedule(Submission $submission, Semester $semester): self
     {
         $opening = "Halo {$submission->group->fullName()}. Reimburse poster A1 sebesar ".Rupiah::format($submission->nominal_disetujui).' sudah disetujui';
         $byTransfer = filled($submission->no_rekening);
 
         return self::make($byTransfer ? 'Jadwal penyerahan nota' : 'Jadwal pengambilan', [
-            'Jadwal pengambilan' => $setting->jadwal_pengambilan,
-            'Tempat pengambilan' => $setting->tempat_pengambilan,
-            'Batas pengambilan' => $setting->batas_pengambilan,
+            'Jadwal pengambilan' => $semester->jadwal_pengambilan,
+            'Tempat pengambilan' => $semester->tempat_pengambilan,
+            'Batas pengambilan' => $semester->paymentDeadline(),
         ], fn (string $jadwal, string $tempat, string $batas): string => $byTransfer
             ? "{$opening} dan akan ditransfer ke rekening {$submission->bank} berakhiran ".substr($submission->no_rekening, -4).'. '
                 ."Sebelum ditransfer, mohon serahkan *nota asli* ke panitia: {$jadwal}, di {$tempat}. Batas akhir {$batas}."
@@ -61,10 +61,10 @@ final readonly class Message
                 ."Mohon bawa *KTM dan nota asli*. Batas akhir pengambilan {$batas}.");
     }
 
-    private static function confirmation(Submission $submission, Setting $setting): self
+    private static function confirmation(Submission $submission, Semester $semester): self
     {
         return self::make('Konfirmasi pembayaran', [
-            'Batas sanggahan' => $setting->batas_sanggahan,
+            'Batas sanggahan' => $semester->disputeDeadline(),
         ], fn (string $batas): string => "Halo {$submission->group->fullName()}. Reimburse poster A1 sebesar ".Rupiah::format($submission->payment->nominal)
             .' '.self::received($submission).". Jika ada yang tidak sesuai, mohon kabari kami paling lambat {$batas}. Terima kasih!");
     }

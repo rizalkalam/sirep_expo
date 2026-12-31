@@ -17,7 +17,7 @@ use App\Enums\SubmissionStatus as S;
 use App\Enums\UserRole as R;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\PaymentDetails;
@@ -37,7 +37,7 @@ class TransitionTest extends TestCase
         parent::setUp();
         Storage::fake('local');
         Storage::disk('local')->put('bukti/ttd.jpg', 'x');
-        Setting::factory()->create();
+        Semester::factory()->create();
     }
 
     /** @return array<string, array{string, list<S>, list<S>, list<R>|null}> aksi, status awal yang sah, status akhir, peran */
