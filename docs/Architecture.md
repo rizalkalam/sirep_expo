@@ -17,6 +17,8 @@ Teknologi, susunan kode, dan skema data. Aturan yang harus dijaga kode ada di [R
 - Setiap perubahan status ada di kelas aksi `app/Actions/`: `SubmitClaim`, `ResubmitClaim`, `RequestRevision`, `RejectClaim`, `ApproveClaim`, `CancelApproval`, `ReopenRejectedClaim`, `StartPayment`, `ReleasePayment`, `RecordPayment`, `VoidPayment`.
 - Alurnya: `routes/web.php`, Form Request (validasi), Controller, kelas aksi, Model, lalu Blade. Controller panitia ada di `app/Http/Controllers/Panitia`, dan komponen Blade di `resources/views/components`.
 - Controller hanya memanggil kelas aksi. Jangan mengubah `status` langsung dari Controller, dan jangan menyediakan kolom status di formulir edit.
+- `UpdateSettings` mengubah Pengaturan dan mencatat perubahan plafon di `activity_logs` tanpa `submission_id`.
+- Riwayat ditampilkan lewat `ActivityLog::title()` dan `details()`. Aksi atau isi `data` yang baru harus ditambahkan di sana, jangan menampilkan JSON mentah.
 - Setiap kelas aksi memeriksa hak akses, memeriksa status awal, memakai transaksi, dan menulis `activity_logs`.
 
 ## Alamat

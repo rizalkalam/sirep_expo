@@ -6,7 +6,7 @@ Aturan yang wajib diikuti. Jika ada aturan uang yang bertentangan atau belum jel
 
 1. `nominal_disetujui = min(max(nominal_nota - biaya_tidak_diganti, 0), plafon)`. Buat satu fungsi untuk rumus ini dan pakai di semua tempat.
 2. `biaya_tidak_diganti` diisi panitia yang memeriksa: jasa desain, ongkos kirim, bingkai, dan cetak ulang karena salah file.
-3. `nominal_disetujui` disimpan saat persetujuan. Plafon tidak bisa diubah selama ada pengajuan berstatus disetujui atau sudah dibayar.
+3. `nominal_disetujui` disimpan saat persetujuan. Admin boleh mengubah plafon kapan saja lewat `UpdateSettings`, dan plafon baru hanya berlaku untuk persetujuan berikutnya: pengajuan yang sudah disetujui atau dibayar tidak dihitung ulang. Setiap perubahan ditulis ke `activity_logs`, dan alasannya wajib jika sudah ada pengajuan yang disetujui atau dibayar. Persetujuan ditolak jika plafon berubah sejak halamannya dibuka. (Diubah 31 Des 2026, sebelumnya terkunci.)
 4. Nominal pembayaran diambil dari `nominal_disetujui` di server. Jangan menerima nominal dari formulir bayar.
 5. Semua nominal bertipe integer rupiah. Jangan memakai float.
 6. Metode bayar harus sesuai Pengaturan: `tunai`, `transfer`, atau `keduanya`.

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Actions\UpdateSettings;
 use App\Enums\PaymentMethodOption;
+use App\Models\Setting;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -13,8 +14,9 @@ class SettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Kolom plafon dinonaktifkan di formulir saat terkunci, sehingga tidak ikut terkirim.
-            'plafon' => [Rule::requiredIf(fn (): bool => ! UpdateSettings::isPlafonLocked()), 'integer', 'min:0', 'max:1000000000'],
+            // Alasan wajib jika nominal diubah setelah ada pengajuan yang disetujui.
+            'alasan_plafon' => [Rule::requiredIf(fn (): bool => $this->integer('plafon') !== Setting::current()->plafon && UpdateSettings::hasApprovals()), 'nullable', 'string', 'max:500'],
+            'plafon' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'kas_awal' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'metode_bayar' => ['required', Rule::enum(PaymentMethodOption::class)],
             'batas_pengajuan' => ['nullable', 'date_format:Y-m-d'],

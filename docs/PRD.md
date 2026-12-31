@@ -24,7 +24,7 @@ Diputuskan Rabu 23 Des 2026. Sistem ini tidak bisa menjamin nol protes atau nol 
 
 ## Alur
 
-1. **Persiapan.** Admin mengisi pengaturan, lalu mendaftarkan kelompok beserta mata kuliah, kelas, angkatan, nama perwakilan, dan NIM-nya. Satu kelompok berisi satu angkatan, dan nama kelompok cukup unik di dalam satu mata kuliah dan kelas. Reimburse dihitung per kelompok per mata kuliah, masing-masing dengan satu perwakilan; mahasiswa yang ikut dua mata kuliah terdaftar di dua kelompok. Maksimal diganti sama untuk semua mata kuliah. Setiap semester data dicadangkan lalu dimulai dari kosong. Setiap kelompok dikirimi tautannya sendiri.
+1. **Persiapan.** Admin mengisi pengaturan, lalu mendaftarkan kelompok beserta mata kuliah, kelas, angkatan, nama perwakilan, dan NIM-nya. Satu kelompok berisi satu angkatan, dan nama kelompok cukup unik di dalam satu mata kuliah dan kelas. Reimburse dihitung per kelompok per mata kuliah, masing-masing dengan satu perwakilan; mahasiswa yang ikut dua mata kuliah terdaftar di dua kelompok. Maksimal diganti sama untuk semua mata kuliah, dan admin bisa mengubahnya kapan saja untuk persetujuan berikutnya. Sampai Tahap 11 selesai, setiap semester data dicadangkan lalu dimulai dari kosong. Setiap kelompok dikirimi tautannya sendiri.
 2. **Pengajuan.** Kelompok mencetak poster, lalu mengirim foto nota, nomor nota, foto poster, dan persetujuan aturan. Nama perwakilan tidak bisa diubah dari halaman ini.
 3. **Pemeriksaan.** Seorang panitia menyetujui, meminta revisi, atau menolak dengan alasan. Nominal dihitung sistem dari nota, potongan, dan plafon.
 4. **Pembayaran oleh panitia lain, atau oleh admin.** Nota asli diterima dan dicap SUDAH DIREIMBURSE, untuk tunai maupun transfer.
@@ -40,7 +40,7 @@ Diputuskan Rabu 23 Des 2026. Sistem ini tidak bisa menjamin nol protes atau nol 
 | "Kami belum dibayar" | Tanda terima atau bukti transfer, nama penerima, dan waktu |
 | Menagih dua kali | Satu kelompok hanya bisa punya satu pengajuan dan satu pembayaran |
 | Satu nota dipakai dua kelompok | Peringatan jika nomor nota atau file fotonya sama. Nota asli diambil dan dicap |
-| "Kok cuma segini?" | Rincian nota, potongan, dan plafon |
+| "Kok cuma segini?" | Rincian nota, potongan, dan plafon yang berlaku saat disetujui |
 | "Kenapa ditolak?" | Alasan tertulis dan jalur sanggahan |
 | Orang lain mengaku perwakilan | Perwakilan didaftarkan panitia, dan NIM dicocokkan dengan KTM |
 | Panitia menaikkan nominal | Nominal bayar selalu diambil dari persetujuan, tidak bisa diketik |
@@ -61,7 +61,7 @@ Diputuskan Rabu 23 Des 2026. Sistem ini tidak bisa menjamin nol protes atau nol 
 | --- | --- | --- |
 | Beranda | Aturan, plafon, jadwal, tempat, kontak | Semua nilai berasal dari Pengaturan |
 | Tautan kelompok | Formulir, status, alasan revisi, sanggahan | Tautan salah menampilkan 404, dan pengajuan kedua tidak bisa dibuat |
-| Dasbor panitia | Jumlah dan nominal per status, belum mengajukan, sisa kas | Angka cocok dengan data pengajuan |
+| Dasbor panitia | Jumlah dan nominal per status, belum mengajukan, sisa kas | Angka cocok dengan data pengajuan, dan setiap kartu membuka daftarnya |
 | Daftar pengajuan | Cari, saring status, foto bukti, riwayat | Panitia bisa memutuskan tanpa pindah halaman |
 | Proses bayar | Peringatan status, data pengambil, unggah bukti | Dua klik bersamaan tetap menghasilkan satu pembayaran |
 | Tanda terima | Dua rangkap A4, nominal, terbilang | Hasil cetak muat satu halaman |

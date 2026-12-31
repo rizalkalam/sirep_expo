@@ -76,6 +76,28 @@ Cari: akses file tanpa izin, aksi yang hanya dijaga dengan menyembunyikan tombol
 Laporkan temuan dari yang paling berbahaya, perbaiki, lalu jalankan semua pengujian.
 ```
 
+### Tahap 11. Data per semester
+
+Diputuskan 31 Des 2026: web dipakai lagi tiap akhir semester, dan data semester lama tetap bisa dilihat. Tahap ini mengubah database server yang sudah berisi data, jadi cadangkan dulu dan coba migrasinya pada salinan database.
+
+Aturan peralihan semester. Disetujui pemilik proyek 31 Des 2026.
+
+- **Belum dibayar:** pengajuan semester lama masih bisa diselesaikan sampai 7 hari setelah semester baru dimulai. Jika batas pengambilan yang sudah diumumkan lebih lama, batas itu yang berlaku. Setelahnya hanya admin yang bisa mencatat bayar, dengan alasan, sama seperti aturan lewat batas pengambilan.
+- **Tautan kelompok lama:** 7 hari pertama berfungsi biasa, lalu hanya bisa dibaca sampai hari ke-30, lalu mati dengan pesan "Semester ini sudah ditutup, hubungi panitia" tanpa data kelompok. Datanya tetap ada di panel.
+- **Nomor bukti:** `RB-20262-001`, yaitu tahun akademik, semester (1 ganjil, 2 genap), lalu nomor urut yang mulai dari 001 tiap semester. Nomor yang sudah terbit tidak diubah, dan semester yang sedang berjalan tetap memakai `RB-001`.
+
+```text
+Baca docs/Rule.md, docs/PRD.md, dan docs/Architecture.md, lalu kerjakan tahap 11: data per semester.
+Buat tabel semester. Plafon, metode bayar, kas awal, jadwal, tempat, dan kontak menjadi milik semester. Tepat satu semester aktif.
+Kelompok dan tutup kas menjadi milik satu semester. Nama kelompok unik di dalam satu semester, mata kuliah, dan kelas. Akun panitia dipakai bersama.
+Migrasi memindahkan semua data yang ada ke satu semester pertama tanpa mengubah status, nominal, tautan, nomor bukti, atau riwayat.
+Admin bisa memulai semester baru dari panel. Pengaturannya disalin dari semester sebelumnya dan bisa diubah. Sebelum dikonfirmasi, tampilkan jumlah pengajuan yang belum diperiksa dan belum dibayar.
+Ikuti "Aturan peralihan semester" di atas untuk tenggat, tautan lama, dan nomor bukti.
+Dasbor, daftar pengajuan, kelompok, dan ekspor menampilkan semester aktif, dengan pilihan untuk melihat semester lama.
+Peringatan nota yang sama tetap memeriksa semua semester, supaya nota lama tidak dipakai lagi.
+Tulis pengujian lebih dulu, termasuk pengujian migrasi dari data yang sudah ada.
+```
+
 Lalu simulasikan tiga kelompok sendiri: satu tunai, satu transfer, dan satu ditolak lalu menyanggah. Pastikan angka di dasbor dan Excel cocok dengan hitungan manual.
 
 ### Jika AI mulai melenceng

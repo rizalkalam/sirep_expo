@@ -8,11 +8,13 @@ use App\Models\Setting;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\Reimbursement;
+use App\Support\Rupiah;
 use Illuminate\Support\Facades\DB;
 
 class ApproveClaim extends ClaimAction
 {
-    public function handle(Submission $submission, User $user, int $biayaTidakDiganti): Submission
+    /** @param  int|null  $plafonDilihat  plafon yang tampil saat tombol Setujui ditekan */
+    public function handle(Submission $submission, User $user, int $biayaTidakDiganti, ?int $plafonDilihat = null): Submission
     {
         $this->authorize($user, 'review', $submission);
 
@@ -22,9 +24,14 @@ class ApproveClaim extends ClaimAction
 
         Setting::current();
 
-        return DB::transaction(function () use ($submission, $user, $biayaTidakDiganti): Submission {
+        return DB::transaction(function () use ($submission, $user, $biayaTidakDiganti, $plafonDilihat): Submission {
             // Plafon dikunci supaya tidak berubah di tengah persetujuan.
             $plafon = Setting::locked()->plafon;
+
+            // Admin bisa mengubah plafon saat halaman persetujuan sedang terbuka.
+            if ($plafonDilihat !== null && $plafonDilihat !== $plafon) {
+                throw new ActionNotAllowed('Maksimal diganti baru saja diubah menjadi '.Rupiah::format($plafon).'. Periksa lagi nominalnya sebelum menyetujui.');
+            }
 
             return $this->onLocked($submission, [SubmissionStatus::Diajukan], function (Submission $submission) use ($user, $biayaTidakDiganti, $plafon): void {
                 $nominal = Reimbursement::approvedAmount($submission->nominal_nota, $biayaTidakDiganti, $plafon);

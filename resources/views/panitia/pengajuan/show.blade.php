@@ -89,6 +89,8 @@
 
                     <form method="post" action="{{ route('panitia.pengajuan.setujui', $submission) }}" data-hitung data-nota="{{ $submission->nominal_nota }}" data-plafon="{{ $setting->plafon }}" class="space-y-6">
                         @csrf
+                        {{-- Dicocokkan server, supaya nominal yang disetujui sama dengan yang terlihat di layar. --}}
+                        <input type="hidden" name="maksimal_diganti" value="{{ $setting->plafon }}">
                         <x-isian name="biaya_tidak_diganti" label="Biaya yang tidak diganti" type="number" min="0" :value="0" hint="Ongkos kirim, jasa desain, bingkai, atau cetak ulang karena salah file." />
                         <dl class="space-y-1">
                             <x-rincian label="Nominal nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
@@ -128,6 +130,9 @@
                         <dl class="space-y-1">
                             <x-rincian label="Nominal nota">{{ Rupiah::format($submission->nominal_nota) }}</x-rincian>
                             <x-rincian label="Biaya tidak diganti">{{ Rupiah::format($submission->biaya_tidak_diganti) }}</x-rincian>
+                            @if ($submission->approvedLimit() !== null)
+                                <x-rincian label="Maksimal diganti saat disetujui">{{ Rupiah::format($submission->approvedLimit()) }}</x-rincian>
+                            @endif
                         </dl>
                         <div class="border-t border-garis-halus pt-4">
                             <p class="text-[13px] text-teks-redup">Nominal disetujui</p>
@@ -167,10 +172,10 @@
             @forelse ($submission->activityLogs as $log)
                 <article class="py-3">
                     <div class="flex flex-wrap justify-between gap-2 text-sm">
-                        <p class="font-semibold">{{ $log->aksi }}{{ $log->user ? ' oleh '.$log->user->name : ' oleh kelompok' }}</p>
+                        <p class="font-semibold">{{ $log->title() }}{{ $log->user ? ' oleh '.$log->user->name : ' oleh kelompok' }}</p>
                         <time datetime="{{ $log->created_at->toIso8601String() }}" class="text-teks-redup">{{ $log->created_at->format('d/m/Y H:i') }}</time>
                     </div>
-                    @if ($log->status_lama || $log->status_baru)
+                    @if ($log->status_lama !== $log->status_baru)
                         <p class="mt-1 text-sm text-teks-redup">{{ $log->status_lama?->label() ?? 'Baru' }} → {{ $log->status_baru?->label() }}</p>
                     @endif
                     @if ($log->alasan)
@@ -179,8 +184,15 @@
                     @if ($log->data['dibayar_penyetuju'] ?? false)
                         <p class="mt-1 text-sm font-semibold">Disetujui dan dibayar oleh orang yang sama.</p>
                     @endif
-                    @if ($log->data)
-                        <p class="mt-1 text-[13px] break-words text-teks-redup">{{ json_encode($log->data, JSON_UNESCAPED_UNICODE) }}</p>
+                    @if ($details = $log->details())
+                        <dl class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[13px] leading-5">
+                            @foreach ($details as $label => $value)
+                                <div class="flex min-w-0 gap-1">
+                                    <dt class="shrink-0 text-teks-redup">{{ $label }}:</dt>
+                                    <dd class="min-w-0 break-words">{{ $value }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
                     @endif
                 </article>
             @empty

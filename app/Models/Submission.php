@@ -87,6 +87,18 @@ class Submission extends Model
                 ->when(filled($this->nomor_nota), fn (Builder $query) => $query->orWhere('nomor_nota', $this->nomor_nota)));
     }
 
+    /** Plafon yang berlaku saat pengajuan ini disetujui. Bisa berbeda dari Pengaturan sekarang. */
+    public function approvedLimit(): ?int
+    {
+        if ($this->nominal_disetujui === null) {
+            return null;
+        }
+
+        $data = $this->activityLogs->where('aksi', 'approve_claim')->sortBy('id')->last()?->data;
+
+        return $data['maksimal_diganti'] ?? $data['plafon'] ?? null;
+    }
+
     /** @return Attribute<string|null, string|null> */
     protected function nomorNota(): Attribute
     {

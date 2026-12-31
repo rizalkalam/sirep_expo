@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Actions\UpdateSettings;
 use App\Enums\SubmissionStatus;
 use App\Enums\UserRole;
+use App\Exceptions\ActionNotAllowed;
+use App\Models\ActivityLog;
 use App\Models\Group;
 use App\Models\Setting;
 use App\Models\Submission;
@@ -123,6 +125,54 @@ class PanelTest extends TestCase
         $this->post('/panitia/login', ['email' => 'b@contoh.test', 'password' => 'password'])->assertRedirect('/panitia');
     }
 
+    public function test_email_login_yang_terlalu_panjang_ditolak_sebelum_formatnya_diperiksa(): void
+    {
+        $this->post('/panitia/login', ['email' => str_repeat('é', 300), 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => 'Email maksimal 255 karakter.']);
+        $this->assertCount(1, session('errors')->get('email'));
+        $this->assertGuest();
+    }
+
+    public function test_setiap_kartu_dasbor_membuka_datanya(): void
+    {
+        foreach (SubmissionStatus::cases() as $status) {
+            Submission::factory()->create(['status' => $status, 'judul_poster' => "Poster {$status->value}."]);
+        }
+        Group::factory()->create(['nama' => 'Belum Kirim']);
+        $submitted = Submission::first()->group->nama;
+
+        $this->actingAs(User::factory()->create());
+        $dashboard = $this->get('/panitia')->assertOk()->assertSee(route('panitia.kelompok.index', ['pengajuan' => 'belum']));
+
+        foreach (SubmissionStatus::cases() as $status) {
+            $url = route('panitia.pengajuan.index', ['status' => $status->value]);
+            $dashboard->assertSee($url);
+            $list = $this->get($url)->assertOk()->assertSee("Poster {$status->value}.");
+
+            foreach (SubmissionStatus::cases() as $other) {
+                if ($other !== $status) {
+                    $list->assertDontSee("Poster {$other->value}.");
+                }
+            }
+
+            // Saringan yang sedang dipakai selalu terlihat, termasuk dua status yang tergabung di "Sudah dibayar".
+            $this->assertSame(1, substr_count($list->getContent(), 'aria-current="true"'));
+        }
+
+        $this->get('/panitia/kelompok?pengajuan=belum')->assertSee('Belum Kirim')->assertDontSee("{$submitted}<", false);
+        $this->get('/panitia/kelompok?pengajuan=sudah')->assertSee("{$submitted}<", false)->assertDontSee('Belum Kirim');
+    }
+
+    /** Daftar kelompok hanya untuk admin, jadi panitia tidak diberi tautan yang berujung 403. */
+    public function test_kartu_belum_mengajukan_tidak_ditautkan_untuk_panitia(): void
+    {
+        $this->actingAs(User::factory()->role(UserRole::Panitia)->create());
+
+        $this->get('/panitia')->assertOk()->assertSee('Belum mengajukan')
+            ->assertSee(route('panitia.pengajuan.index', ['status' => 'diajukan']))
+            ->assertDontSee('/panitia/kelompok');
+    }
+
     public function test_akun_nonaktif_tidak_bisa_masuk_dan_langsung_dikeluarkan(): void
     {
         $user = User::factory()->inactive()->create(['email' => 'a@contoh.test']);
@@ -149,20 +199,71 @@ class PanelTest extends TestCase
         $this->put('/panitia/pengaturan', ['plafon' => ''] + $data)->assertSessionHasErrors('plafon');
     }
 
-    public function test_plafon_terkunci_setelah_ada_persetujuan(): void
+    /** Aturan uang nomor 3, diubah pemilik proyek 31 Des 2026: plafon tidak lagi terkunci. */
+    public function test_plafon_baru_tidak_mengubah_yang_sudah_disetujui_atau_dibayar(): void
     {
-        Setting::factory()->create();
-        Submission::factory()->disetujui()->create();
+        Setting::factory()->create(['plafon' => 75000]);
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $old = Submission::factory()->create(['nominal_nota' => 120000]);
+        $this->post("/panitia/pengajuan/{$old->id}/setujui", ['biaya_tidak_diganti' => 0, 'maksimal_diganti' => 75000]);
+        $paid = Submission::factory()->sudahDiambil()->create();
+        $waiting = Submission::factory()->create(['nominal_nota' => 120000]);
+
+        $this->put('/panitia/pengaturan', ['plafon' => '100000', 'alasan_plafon' => 'Harga cetak naik', 'kas_awal' => '1', 'metode_bayar' => 'tunai'])
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $this->assertSame([100000, 75000, 75000], [Setting::current()->plafon, $old->fresh()->nominal_disetujui, $paid->fresh()->nominal_disetujui]);
+
+        $this->post("/panitia/pengajuan/{$waiting->id}/setujui", ['biaya_tidak_diganti' => 0, 'maksimal_diganti' => 100000]);
+        $this->assertSame(100000, $waiting->fresh()->nominal_disetujui);
+
+        // Kedua kelompok melihat plafon yang berlaku saat pengajuannya disetujui.
+        $this->get("/k/{$old->group->token}")->assertSeeInOrder(['Maksimal diganti saat disetujui', 'Rp75.000']);
+        $this->get("/k/{$waiting->group->token}")->assertSeeInOrder(['Maksimal diganti saat disetujui', 'Rp100.000']);
+
+        $log = ActivityLog::where('aksi', 'update_settings')->sole();
+        $this->assertSame([$admin->id, null, 'Harga cetak naik'], [$log->user_id, $log->submission_id, $log->alasan]);
+        $this->assertEquals(['plafon_lama' => 75000, 'plafon_baru' => 100000], $log->data);
+        $this->get('/panitia/pengaturan')->assertSee('Perubahan maksimal diganti')->assertSee('Harga cetak naik');
+    }
+
+    public function test_alasan_wajib_jika_plafon_diubah_setelah_ada_persetujuan(): void
+    {
+        Setting::factory()->create(['plafon' => 75000]);
         $this->actingAs(User::factory()->create());
-        $data = ['kas_awal' => '1', 'metode_bayar' => 'tunai', 'kontak' => 'baru'];
+        $data = ['plafon' => '80000', 'kas_awal' => '1', 'metode_bayar' => 'tunai', 'kontak' => 'baru'];
 
-        $this->get('/panitia/pengaturan')->assertSee('Terkunci');
-        $this->put('/panitia/pengaturan', $data)->assertSessionHas('success');
-        $this->assertSame([75000, 'baru'], [Setting::current()->plafon, Setting::current()->kontak]);
+        // Sebelum ada persetujuan, alasan boleh kosong.
+        $this->put('/panitia/pengaturan', $data)->assertSessionHasNoErrors();
+        $this->assertSame(80000, Setting::current()->plafon);
 
-        $this->from('/panitia/pengaturan')->put('/panitia/pengaturan', ['plafon' => '90000', 'kontak' => 'lain'] + $data)
-            ->assertRedirect('/panitia/pengaturan')->assertSessionHas('error');
-        $this->assertSame([75000, 'baru'], [Setting::current()->plafon, Setting::current()->kontak]);
+        Submission::factory()->disetujui()->create();
+        $this->put('/panitia/pengaturan', ['plafon' => '90000', 'alasan_plafon' => '  '] + $data)->assertSessionHasErrors('alasan_plafon');
+        $this->assertSame(80000, Setting::current()->plafon);
+
+        // Pengaturan lain tetap bisa disimpan tanpa alasan, dan tidak dicatat sebagai perubahan plafon.
+        $this->put('/panitia/pengaturan', ['kontak' => 'lain'] + $data)->assertSessionHasNoErrors();
+        $this->assertSame('lain', Setting::current()->kontak);
+        $this->assertSame(1, ActivityLog::where('aksi', 'update_settings')->count());
+
+        $this->expectException(ActionNotAllowed::class);
+        app(UpdateSettings::class)->handle(User::factory()->create(), ['plafon' => 90000]);
+    }
+
+    public function test_persetujuan_ditolak_jika_plafon_berubah_saat_halaman_terbuka(): void
+    {
+        Setting::factory()->create(['plafon' => 100000]);
+        $submission = Submission::factory()->create(['nominal_nota' => 120000]);
+        $this->actingAs(User::factory()->role(UserRole::Panitia)->create());
+        $url = "/panitia/pengajuan/{$submission->id}";
+
+        $this->from($url)->post("{$url}/setujui", ['biaya_tidak_diganti' => 0, 'maksimal_diganti' => 75000])
+            ->assertRedirect($url)->assertSessionHas('error');
+        $this->assertSame(SubmissionStatus::Diajukan, $submission->fresh()->status);
+
+        $this->get($url)->assertSee('name="maksimal_diganti" value="100000"', false);
     }
 
     public function test_bukan_admin_tidak_bisa_mengubah_pengaturan_lewat_aksi(): void
@@ -350,6 +451,10 @@ class PanelTest extends TestCase
             $approve->biaya_tidak_diganti,
         ]);
         $this->assertSame('approve_claim', $approve->activityLogs()->latest('id')->first()->aksi);
+        $this->get("/panitia/pengajuan/{$approve->id}")
+            ->assertSee('Pengajuan disetujui oleh '.$panitia->name)
+            ->assertSeeInOrder(['Maksimal diganti:', 'Rp75.000', 'Nominal disetujui:', 'Rp70.000'])
+            ->assertDontSee('approve_claim')->assertDontSee('maksimal_diganti');
 
         $revision = Submission::factory()->create();
         $this->post("/panitia/pengajuan/{$revision->id}/minta-revisi", ['alasan' => 'Foto nota buram'])

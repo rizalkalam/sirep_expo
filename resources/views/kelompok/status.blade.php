@@ -120,6 +120,9 @@
                     @if ($submission->biaya_tidak_diganti > 0)
                         <x-rincian label="Tidak diganti">{{ Rupiah::format($submission->biaya_tidak_diganti) }}</x-rincian>
                     @endif
+                    @if ($submission->approvedLimit() !== null)
+                        <x-rincian label="Maksimal diganti saat disetujui">{{ Rupiah::format($submission->approvedLimit()) }}</x-rincian>
+                    @endif
                     <x-rincian label="Nominal disetujui">{{ $disetujui }}</x-rincian>
                 @endif
                 <x-rincian label="Cara pembayaran">{{ $pakaiRekening ? 'Transfer' : 'Tunai' }}</x-rincian>

@@ -17,10 +17,14 @@ class GroupController extends Controller
         $search = trim($request->string('cari')->value());
         $angkatan = $request->integer('angkatan') ?: null;
         $mataKuliah = $request->string('mata_kuliah')->value();
+        $pengajuan = $request->string('pengajuan')->value();
 
         return view('panitia.kelompok.index', [
+            'pengajuan' => $pengajuan,
             'groups' => Group::query()
                 ->with('submission')
+                ->when($pengajuan === 'belum', fn (Builder $query) => $query->doesntHave('submission'))
+                ->when($pengajuan === 'sudah', fn (Builder $query) => $query->has('submission'))
                 ->when($mataKuliah !== '', fn (Builder $query) => $query->where('mata_kuliah', $mataKuliah))
                 ->when($angkatan, fn (Builder $query) => $query->where('angkatan', $angkatan))
                 ->when($search !== '', fn (Builder $query) => $query->whereAny(
