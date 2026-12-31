@@ -11,20 +11,22 @@ use App\Http\Controllers\Panitia\LoginController;
 use App\Http\Controllers\Panitia\MessageController;
 use App\Http\Controllers\Panitia\PaymentController;
 use App\Http\Controllers\Panitia\RecapController;
+use App\Http\Controllers\Panitia\SemesterController;
 use App\Http\Controllers\Panitia\SettingController;
 use App\Http\Controllers\Panitia\SubmissionController;
 use App\Http\Controllers\Panitia\UserController;
+use App\Http\Middleware\EnsureGroupLinkIsOpen;
 use App\Http\Middleware\PrivateGroupPage;
 use App\Models\Group;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('beranda', ['setting' => Setting::current()]))->name('beranda');
+Route::get('/', fn () => view('beranda', ['semester' => Semester::current()]))->name('beranda');
 
 Route::controller(KelompokController::class)->prefix('k/{group:token}')->name('kelompok.')
-    ->middleware([PrivateGroupPage::class, 'throttle:kelompok'])->group(function () {
+    ->middleware([PrivateGroupPage::class, 'throttle:kelompok', EnsureGroupLinkIsOpen::class])->group(function () {
         Route::get('/', 'show')->name('show');
         Route::post('/', 'store')->name('store');
         Route::put('/', 'update')->name('update');
@@ -76,9 +78,14 @@ Route::prefix('panitia')->name('panitia.')->group(function () {
             Route::get('ekspor', 'export')->name('ekspor')->can('export', Submission::class);
         });
 
-        Route::controller(SettingController::class)->prefix('pengaturan')->name('pengaturan.')->can('update', Setting::class)->group(function () {
+        Route::controller(SettingController::class)->prefix('pengaturan')->name('pengaturan.')->can('update', Semester::class)->group(function () {
             Route::get('/', 'edit')->name('edit');
             Route::put('/', 'update')->name('update');
+        });
+
+        Route::controller(SemesterController::class)->prefix('semester')->name('semester.')->can('create', Semester::class)->group(function () {
+            Route::get('baru', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
         });
 
         Route::prefix('kelompok')->name('kelompok.')->group(function () {

@@ -1,7 +1,7 @@
 @php
     use App\Enums\PaymentMethodOption;
 
-    $metodeBayar = $setting->metode_bayar;
+    $metodeBayar = $semester->metode_bayar;
     $metode = old('metode', filled($submission?->no_rekening) ? 'transfer' : ($submission ? 'tunai' : null));
     $accept = 'image/jpeg,image/png,image/webp,application/pdf';
     $gantiFoto = $submission ? ' Kosongkan jika tidak diganti.' : '';

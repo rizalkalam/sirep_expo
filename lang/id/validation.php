@@ -67,6 +67,7 @@ return [
         'pengambil_nim' => 'NIM pengambil',
         'mata_kuliah' => 'mata kuliah',
         'kelas' => 'kelas',
+        'kode' => 'semester baru',
         'plafon' => 'maksimal diganti',
         'alasan_plafon' => 'alasan perubahan',
         'alasan_kas_awal' => 'alasan mengubah kas awal',

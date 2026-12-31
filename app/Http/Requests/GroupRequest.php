@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Group;
+use App\Models\Semester;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,7 @@ class GroupRequest extends FormRequest
             'nama' => [
                 'required', 'string', 'max:255',
                 Rule::unique('groups')
+                    ->where('semester_id', $group->semester_id ?? Semester::current()->id)
                     ->where('mata_kuliah', $this->input('mata_kuliah'))
                     ->where('kelas', $this->input('kelas'))
                     ->ignore($group),

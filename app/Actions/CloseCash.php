@@ -5,7 +5,7 @@ namespace App\Actions;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\ActivityLog;
 use App\Models\CashClosing;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\Recap;
@@ -13,12 +13,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Mencocokkan kas dan tanda terima, kumulatif sampai saat ini, untuk tanggal hari ini.
+ * Mencocokkan kas dan tanda terima satu semester, kumulatif sampai saat ini, untuk tanggal hari ini.
  * Di hari yang sama kas boleh dihitung ulang. Setiap hitungan tercatat di activity_logs.
  */
 class CloseCash
 {
-    public function handle(User $user, int $cash, int $receipts, ?string $note = null): CashClosing
+    public function handle(User $user, int $cash, int $receipts, ?string $note = null, ?Semester $semester = null): CashClosing
     {
         Gate::forUser($user)->authorize('closeCash', Submission::class);
 
@@ -26,14 +26,14 @@ class CloseCash
             throw new ActionNotAllowed('Kas dan jumlah tanda terima tidak boleh minus.');
         }
 
-        Setting::current();
+        $semester ??= Semester::current();
 
-        return DB::transaction(function () use ($user, $cash, $receipts, $note): CashClosing {
+        return DB::transaction(function () use ($user, $cash, $receipts, $note, $semester): CashClosing {
             // Kunci ini juga mencegah dua panitia menutup kas bersamaan.
-            $recap = Recap::of(Setting::locked());
+            $recap = Recap::of($semester->lock());
             $today = today();
 
-            $closing = CashClosing::query()->whereDate('tanggal', $today)->first() ?? new CashClosing(['tanggal' => $today]);
+            $closing = $semester->cashClosings()->whereDate('tanggal', $today)->first() ?? $semester->cashClosings()->make(['tanggal' => $today]);
             $closing->fill([
                 'kas_dihitung' => $cash,
                 'tanda_terima_dihitung' => $receipts,

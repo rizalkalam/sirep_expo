@@ -5,7 +5,7 @@ namespace App\Actions;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Dispute;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 
 /** Kelompok menyanggah keputusan panitia. Status pengajuan tidak berubah. */
@@ -23,7 +23,7 @@ class SubmitDispute extends ClaimAction
 
         // Kunci baris membuat dua kiriman bersamaan tetap menghasilkan satu sanggahan.
         $this->onLocked($submission, SubmissionStatus::cases(), function (Submission $submission) use ($dispute): void {
-            $reason = self::closedReason($submission, Setting::current());
+            $reason = self::closedReason($submission, $submission->group->semester);
 
             if ($reason !== null) {
                 throw new ActionNotAllowed($reason);
@@ -37,12 +37,13 @@ class SubmitDispute extends ClaimAction
     }
 
     /** Alasan sanggahan tidak bisa dikirim sekarang, atau null jika bisa. */
-    public static function closedReason(Submission $submission, Setting $setting): ?string
+    public static function closedReason(Submission $submission, Semester $semester): ?string
     {
         return match (true) {
+            $semester->isReadOnly() => 'Semester ini sudah ditutup, jadi sanggahan tidak bisa dikirim lagi.',
             in_array($submission->status, [SubmissionStatus::Diajukan, SubmissionStatus::PerluRevisi], true) => 'Sanggahan bisa dikirim setelah pengajuan disetujui, ditolak, atau dibayar.',
             $submission->disputes()->whereNull('dijawab_pada')->exists() => 'Sanggahan sebelumnya belum dijawab. Tunggu balasan panitia.',
-            $setting->isPast('batas_sanggahan') => 'Batas sanggahan sudah lewat.',
+            $semester->isPast('batas_sanggahan') => 'Batas sanggahan sudah lewat.',
             default => null,
         };
     }

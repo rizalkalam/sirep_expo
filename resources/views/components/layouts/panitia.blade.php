@@ -66,6 +66,9 @@
         <div class="mb-8 hidden min-h-12 items-center gap-6 lg:flex">
             @can('viewAny', App\Models\Submission::class)
                 <form method="get" action="{{ route('panitia.pengajuan.index') }}" role="search" class="flex min-h-12 flex-1 items-center gap-3">
+                    @if ($diDaftar && request()->filled('semester'))
+                        <input type="hidden" name="semester" value="{{ request()->string('semester') }}">
+                    @endif
                     @if ($diDaftar && request()->filled('status'))
                         <input type="hidden" name="status" value="{{ request()->string('status') }}">
                     @endif

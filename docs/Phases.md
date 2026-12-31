@@ -78,7 +78,7 @@ Laporkan temuan dari yang paling berbahaya, perbaiki, lalu jalankan semua penguj
 
 ### Tahap 11. Data per semester
 
-Diputuskan 31 Des 2026: web dipakai lagi tiap akhir semester, dan data semester lama tetap bisa dilihat. Tahap ini mengubah database server yang sudah berisi data, jadi cadangkan dulu dan coba migrasinya pada salinan database.
+Selesai 31 Des 2026. Web dipakai lagi tiap akhir semester, dan data semester lama tetap bisa dilihat. Tahap ini mengubah database server yang sudah berisi data, jadi cadangkan dulu dan coba migrasinya pada salinan database.
 
 Aturan peralihan semester. Disetujui pemilik proyek 31 Des 2026.
 

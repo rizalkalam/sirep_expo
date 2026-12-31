@@ -4,12 +4,11 @@ namespace App\Support;
 
 use App\Enums\PaymentMethod;
 use App\Enums\SubmissionStatus;
-use App\Models\Group;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 
-/** Satu-satunya hitungan rekap. Dipakai dasbor, tutup kas, dan ekspor supaya angkanya selalu sama. */
+/** Satu-satunya hitungan rekap, untuk satu semester. Dipakai dasbor, tutup kas, dan ekspor supaya angkanya selalu sama. */
 final readonly class Recap
 {
     /** @param  array<string, array{status: SubmissionStatus, count: int, amount: int, isApproved: bool}>  $statuses */
@@ -22,12 +21,12 @@ final readonly class Recap
         public int $notSubmitted,
     ) {}
 
-    public static function of(Setting $setting): self
+    public static function of(Semester $semester): self
     {
-        $claims = Submission::query()->toBase()
+        $claims = Submission::query()->inSemester($semester)->toBase()
             ->selectRaw('status, COUNT(*) AS jumlah, SUM(nominal_nota) AS nota, SUM(nominal_disetujui) AS disetujui')
             ->groupBy('status')->get()->keyBy('status');
-        $payments = Payment::query()->toBase()
+        $payments = Payment::query()->inSemester($semester)->toBase()
             ->selectRaw('metode, COUNT(*) AS jumlah, SUM(nominal) AS total')
             ->groupBy('metode')->get()->keyBy('metode');
 
@@ -47,12 +46,12 @@ final readonly class Recap
 
         return new self(
             statuses: $statuses,
-            openingCash: $setting->kas_awal,
+            openingCash: $semester->kas_awal,
             cashPaid: (int) $payments->get(PaymentMethod::Tunai->value)?->total,
             // Setiap pembayaran tunai punya satu tanda terima yang ditandatangani.
             receipts: (int) $payments->get(PaymentMethod::Tunai->value)?->jumlah,
             transferPaid: (int) $payments->get(PaymentMethod::Transfer->value)?->total,
-            notSubmitted: Group::query()->doesntHave('submission')->count(),
+            notSubmitted: $semester->groups()->doesntHave('submission')->count(),
         );
     }
 

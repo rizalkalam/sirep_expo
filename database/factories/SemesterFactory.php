@@ -3,18 +3,19 @@
 namespace Database\Factories;
 
 use App\Enums\PaymentMethodOption;
-use App\Models\Setting;
+use App\Models\Semester;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Setting>
+ * @extends Factory<Semester>
  */
-class SettingFactory extends Factory
+class SemesterFactory extends Factory
 {
     public function definition(): array
     {
         return [
-            'id' => 1,
+            'kode' => Semester::codeFor(now()),
+            'awalan_bukti' => 'RB-',
             'plafon' => 75000,
             'metode_bayar' => PaymentMethodOption::Keduanya,
             'kas_awal' => 1000000,

@@ -12,7 +12,7 @@ use App\Models\ActivityLog;
 use App\Models\CashClosing;
 use App\Models\Group;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\RecapFile;
@@ -36,7 +36,7 @@ class RecapTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::factory()->create(['kas_awal' => 1000000]);
+        Semester::factory()->create(['kas_awal' => 1000000]);
         $this->panitia = User::factory()->role(UserRole::Panitia)->create(['name' => 'Panitia Kas']);
     }
 
@@ -216,7 +216,7 @@ class RecapTest extends TestCase
 
     public function test_kas_seharusnya_minus_diberi_peringatan(): void
     {
-        Setting::current()->update(['kas_awal' => 0]);
+        Semester::current()->update(['kas_awal' => 0]);
         $this->pay(75000);
 
         $this->actingAs($this->panitia);

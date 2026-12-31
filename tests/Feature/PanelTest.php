@@ -10,7 +10,7 @@ use App\Models\ActivityLog;
 use App\Models\CashClosing;
 use App\Models\Group;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\GroupImport;
@@ -53,7 +53,7 @@ class PanelTest extends TestCase
                 $this->assertFalse(Gate::forUser($inactive)->allows($ability, $submission));
             }
 
-            foreach ([['update', Setting::class], ['viewAny', Group::class], ['viewAny', User::class]] as [$ability, $model]) {
+            foreach ([['update', Semester::class], ['viewAny', Group::class], ['viewAny', User::class]] as [$ability, $model]) {
                 $this->assertSame($role === UserRole::Admin, Gate::forUser($user)->allows($ability, $model));
                 $this->assertFalse(Gate::forUser($inactive)->allows($ability, $model));
             }
@@ -192,9 +192,9 @@ class PanelTest extends TestCase
         $data = ['plafon' => '80000', 'kas_awal' => '500000', 'metode_bayar' => 'transfer', 'batas_pengajuan' => '2027-01-15', 'kontak' => '0812'];
 
         $this->put('/panitia/pengaturan', $data)->assertSessionHasNoErrors()->assertSessionHas('success');
-        $setting = Setting::current();
+        $semester = Semester::current();
         $this->assertSame([80000, 500000, 'transfer', '2027-01-15'], [
-            $setting->plafon, $setting->kas_awal, $setting->metode_bayar->value, $setting->batas_pengajuan->format('Y-m-d'),
+            $semester->plafon, $semester->kas_awal, $semester->metode_bayar->value, $semester->batas_pengajuan->format('Y-m-d'),
         ]);
 
         $this->put('/panitia/pengaturan', ['plafon' => '-1', 'metode_bayar' => 'cek'] + $data)->assertSessionHasErrors(['plafon', 'metode_bayar']);
@@ -204,7 +204,7 @@ class PanelTest extends TestCase
     /** Aturan uang nomor 3, diubah pemilik proyek 31 Des 2026: plafon tidak lagi terkunci. */
     public function test_plafon_baru_tidak_mengubah_yang_sudah_disetujui_atau_dibayar(): void
     {
-        Setting::factory()->create(['plafon' => 75000]);
+        Semester::factory()->create(['plafon' => 75000]);
         $admin = User::factory()->create();
         $this->actingAs($admin);
 
@@ -216,7 +216,7 @@ class PanelTest extends TestCase
         $this->put('/panitia/pengaturan', ['plafon' => '100000', 'alasan_plafon' => 'Harga cetak naik', 'kas_awal' => '1', 'metode_bayar' => 'tunai'])
             ->assertSessionHasNoErrors()->assertSessionHas('success');
 
-        $this->assertSame([100000, 75000, 75000], [Setting::current()->plafon, $old->fresh()->nominal_disetujui, $paid->fresh()->nominal_disetujui]);
+        $this->assertSame([100000, 75000, 75000], [Semester::current()->plafon, $old->fresh()->nominal_disetujui, $paid->fresh()->nominal_disetujui]);
 
         $this->post("/panitia/pengajuan/{$waiting->id}/setujui", ['biaya_tidak_diganti' => 0, 'maksimal_diganti' => 100000]);
         $this->assertSame(100000, $waiting->fresh()->nominal_disetujui);
@@ -233,21 +233,21 @@ class PanelTest extends TestCase
 
     public function test_alasan_wajib_jika_plafon_diubah_setelah_ada_persetujuan(): void
     {
-        Setting::factory()->create(['plafon' => 75000]);
+        Semester::factory()->create(['plafon' => 75000]);
         $this->actingAs(User::factory()->create());
         $data = ['plafon' => '80000', 'kas_awal' => '1', 'metode_bayar' => 'tunai', 'kontak' => 'baru'];
 
         // Sebelum ada persetujuan, alasan boleh kosong.
         $this->put('/panitia/pengaturan', $data)->assertSessionHasNoErrors();
-        $this->assertSame(80000, Setting::current()->plafon);
+        $this->assertSame(80000, Semester::current()->plafon);
 
         Submission::factory()->disetujui()->create();
         $this->put('/panitia/pengaturan', ['plafon' => '90000', 'alasan_plafon' => '  '] + $data)->assertSessionHasErrors('alasan_plafon');
-        $this->assertSame(80000, Setting::current()->plafon);
+        $this->assertSame(80000, Semester::current()->plafon);
 
         // Pengaturan lain tetap bisa disimpan tanpa alasan, dan tidak dicatat sebagai perubahan plafon.
         $this->put('/panitia/pengaturan', ['kontak' => 'lain'] + $data)->assertSessionHasNoErrors();
-        $this->assertSame('lain', Setting::current()->kontak);
+        $this->assertSame('lain', Semester::current()->kontak);
         $this->assertSame(1, ActivityLog::where('aksi', 'update_settings')->count());
 
         $this->expectException(ActionNotAllowed::class);
@@ -256,7 +256,7 @@ class PanelTest extends TestCase
 
     public function test_perubahan_kas_awal_tercatat_dan_alasan_wajib_setelah_ada_tunai(): void
     {
-        Setting::factory()->create(['plafon' => 75000, 'kas_awal' => 0]);
+        Semester::factory()->create(['plafon' => 75000, 'kas_awal' => 0]);
         $admin = User::factory()->create(['name' => 'Admin Kas']);
         $this->actingAs($admin);
         $data = ['plafon' => '75000', 'kas_awal' => '1000000', 'metode_bayar' => 'tunai', 'kontak' => 'baru'];
@@ -272,14 +272,14 @@ class PanelTest extends TestCase
         foreach ([[], ['alasan_kas_awal' => '  ']] as $reason) {
             $this->put('/panitia/pengaturan', ['kas_awal' => '900000', ...$reason] + $data)->assertSessionHasErrors('alasan_kas_awal');
         }
-        $this->assertSame(1000000, Setting::current()->kas_awal);
+        $this->assertSame(1000000, Semester::current()->kas_awal);
 
         // Pengaturan lain tetap bisa disimpan tanpa alasan, dan tidak dicatat sebagai perubahan kas awal.
         $this->put('/panitia/pengaturan', ['kontak' => 'lain'] + $data)->assertSessionHasNoErrors();
         $this->assertCount(1, $logs());
 
         $this->put('/panitia/pengaturan', ['kas_awal' => '1500000', 'alasan_kas_awal' => 'Tambahan dana jurusan'] + $data)->assertSessionHasNoErrors();
-        $this->assertSame(1500000, Setting::current()->kas_awal);
+        $this->assertSame(1500000, Semester::current()->kas_awal);
         $this->assertSame('Tambahan dana jurusan', $logs()->last()->alasan);
         $this->assertSame(0, ActivityLog::where('aksi', 'update_settings')->count());
         $this->get('/panitia/pengaturan')->assertSeeInOrder(['Perubahan kas awal', 'Rp1.000.000', 'Rp1.500.000', 'Admin Kas', 'Tambahan dana jurusan']);
@@ -290,7 +290,7 @@ class PanelTest extends TestCase
 
     public function test_alasan_kas_awal_wajib_setelah_kas_pernah_ditutup(): void
     {
-        Setting::factory()->create(['plafon' => 75000, 'kas_awal' => 1000000]);
+        Semester::factory()->create(['plafon' => 75000, 'kas_awal' => 1000000]);
         CashClosing::factory()->create();
         $this->actingAs(User::factory()->create());
 
@@ -301,14 +301,14 @@ class PanelTest extends TestCase
             app(UpdateSettings::class)->handle(User::factory()->create(), ['plafon' => 80000, 'kas_awal' => 2000000]);
             $this->fail('Seharusnya ditolak.');
         } catch (ActionNotAllowed) {
-            $this->assertSame([75000, 1000000], [Setting::current()->plafon, Setting::current()->kas_awal]);
+            $this->assertSame([75000, 1000000], [Semester::current()->plafon, Semester::current()->kas_awal]);
             $this->assertDatabaseCount('activity_logs', 0);
         }
     }
 
     public function test_persetujuan_ditolak_jika_plafon_berubah_saat_halaman_terbuka(): void
     {
-        Setting::factory()->create(['plafon' => 100000]);
+        Semester::factory()->create(['plafon' => 100000]);
         $submission = Submission::factory()->create(['nominal_nota' => 120000]);
         $this->actingAs(User::factory()->role(UserRole::Panitia)->create());
         $url = "/panitia/pengajuan/{$submission->id}";
@@ -492,7 +492,7 @@ class PanelTest extends TestCase
     public function test_tiga_aksi_pemeriksaan_mengubah_status_dan_menyimpan_riwayat(): void
     {
         $panitia = User::factory()->role(UserRole::Panitia)->create();
-        Setting::factory()->create(['plafon' => 75000]);
+        Semester::factory()->create(['plafon' => 75000]);
         $this->actingAs($panitia);
 
         $approve = Submission::factory()->create(['nominal_nota' => 85000]);

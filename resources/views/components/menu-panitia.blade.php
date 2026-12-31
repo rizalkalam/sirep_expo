@@ -10,7 +10,7 @@
         ['panitia.rekap.index', 'panitia.rekap.*', 'Rekap', 'chart-bar', auth()->user()->can('closeCash', App\Models\Submission::class)],
         ['panitia.kelompok.index', 'panitia.kelompok.*', 'Kelompok', 'users', auth()->user()->can('viewAny', App\Models\Group::class)],
         ['panitia.akun.index', 'panitia.akun.*', 'Akun panitia', 'user-circle', auth()->user()->can('viewAny', App\Models\User::class)],
-        ['panitia.pengaturan.edit', 'panitia.pengaturan.*', 'Pengaturan', 'cog-6-tooth', auth()->user()->can('update', App\Models\Setting::class)],
+        ['panitia.pengaturan.edit', 'panitia.pengaturan.*', 'Pengaturan', 'cog-6-tooth', auth()->user()->can('update', App\Models\Semester::class)],
     ];
 @endphp
 

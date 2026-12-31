@@ -4,7 +4,6 @@ namespace App\Actions;
 
 use App\Enums\SubmissionStatus;
 use App\Exceptions\ActionNotAllowed;
-use App\Models\Setting;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -22,7 +21,7 @@ class StartPayment extends ClaimAction
                 throw new ActionNotAllowed("Pembayaran sedang diproses oleh {$submission->processor->name}.");
             }
 
-            if (Setting::current()->isPast('batas_pengambilan') && Gate::forUser($user)->denies('payLate', $submission)) {
+            if ($submission->group->semester->isPaymentLate() && Gate::forUser($user)->denies('payLate', $submission)) {
                 throw new ActionNotAllowed('Batas pengambilan sudah lewat. Hanya admin yang bisa mencatat pembayaran.');
             }
 

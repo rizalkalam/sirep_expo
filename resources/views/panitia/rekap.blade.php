@@ -6,8 +6,10 @@
 
 <x-layouts.panitia title="Rekap">
     <x-slot:actions>
-        <a href="{{ route('panitia.rekap.ekspor') }}" data-turbo="false" class="tombol tombol-biasa">Unduh Excel</a>
+        <a href="{{ route('panitia.rekap.ekspor', $semester->urlQuery()) }}" data-turbo="false" class="tombol tombol-biasa">Unduh Excel</a>
     </x-slot:actions>
+
+    <x-pilih-semester :semester="$semester" />
 
     <div class="grid items-start gap-6 lg:grid-cols-2">
         <section class="kartu p-5">
@@ -33,6 +35,7 @@
             @endif
             <form method="post" action="{{ route('panitia.rekap.tutup') }}" class="space-y-4">
                 @csrf
+                <input type="hidden" name="semester" value="{{ $semester->kode }}">
                 <x-isian name="kas_dihitung" label="Uang tunai yang dihitung (rupiah)" type="number" inputmode="numeric" min="0" max="1000000000" required />
                 <x-isian name="tanda_terima_dihitung" label="Jumlah tanda terima yang dihitung" type="number" inputmode="numeric" min="0" max="100000" required
                     hint="Rangkap yang disimpan panitia sejak hari pertama, satu untuk setiap pembayaran tunai." />

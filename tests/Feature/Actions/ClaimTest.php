@@ -11,7 +11,7 @@ use App\Enums\SubmissionStatus;
 use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Group;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,7 +31,7 @@ class ClaimTest extends TestCase
         Storage::disk('local')->put('nota/a.jpg', 'isi nota');
         Storage::disk('local')->put('nota/b.jpg', 'nota baru');
         Storage::disk('local')->put('poster/a.jpg', 'isi poster');
-        Setting::factory()->create();
+        Semester::factory()->create();
         $this->panitia = User::factory()->role(UserRole::Panitia)->create();
     }
 
@@ -70,7 +70,7 @@ class ClaimTest extends TestCase
 
     public function test_batas_pengajuan_berlaku_sampai_akhir_hari(): void
     {
-        Setting::current()->update(['batas_pengajuan' => '2027-01-15']);
+        Semester::current()->update(['batas_pengajuan' => '2027-01-15']);
 
         $this->travelTo('2027-01-15 23:59:59');
         $this->submit();
@@ -95,10 +95,10 @@ class ClaimTest extends TestCase
         $this->assertSame('0012', $this->submit(data: $rekening)->no_rekening);
         $this->assertRejected(fn () => $this->submit(data: ['bank' => 'BCA']));
 
-        Setting::current()->update(['metode_bayar' => PaymentMethodOption::Transfer]);
+        Semester::current()->update(['metode_bayar' => PaymentMethodOption::Transfer]);
         $this->assertRejected(fn () => $this->submit());
 
-        Setting::current()->update(['metode_bayar' => PaymentMethodOption::Tunai]);
+        Semester::current()->update(['metode_bayar' => PaymentMethodOption::Tunai]);
         $this->assertNull($this->submit(data: $rekening)->no_rekening);
     }
 

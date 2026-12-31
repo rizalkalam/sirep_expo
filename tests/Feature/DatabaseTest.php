@@ -8,7 +8,7 @@ use App\Models\CashClosing;
 use App\Models\Dispute;
 use App\Models\Group;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
@@ -105,15 +105,15 @@ class DatabaseTest extends TestCase
         $log->delete();
     }
 
-    public function test_pengaturan_selalu_satu_baris(): void
+    public function test_hanya_ada_satu_semester_aktif(): void
     {
-        Setting::current()->update(['plafon' => 75000]);
+        Semester::current()->update(['plafon' => 75000]);
 
-        $this->assertSame(75000, Setting::current()->plafon);
-        $this->assertDatabaseCount('settings', 1);
+        $this->assertSame(75000, Semester::current()->plafon);
+        $this->assertDatabaseCount('semesters', 1);
 
         $this->expectException(UniqueConstraintViolationException::class);
-        Setting::factory()->create();
+        Semester::factory()->create();
     }
 
     public function test_relasi_dan_factory(): void
@@ -136,7 +136,7 @@ class DatabaseTest extends TestCase
         $this->seed();
 
         $this->assertEqualsCanonicalizing(['admin', 'panitia', 'panitia'], User::all()->map(fn (User $user) => $user->role->value)->all());
-        $this->assertSame(75000, Setting::current()->plafon);
+        $this->assertSame(75000, Semester::current()->plafon);
         $this->assertSame(6, Group::count());
         $this->assertEqualsCanonicalizing(SubmissionStatus::cases(), Submission::all()->pluck('status')->all());
         $this->assertDatabaseCount('payments', 2);

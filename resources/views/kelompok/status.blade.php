@@ -30,7 +30,7 @@
 
     $tahap[] = match ($status) {
         SubmissionStatus::Diajukan => ['keadaan' => 'aktif', 'judul' => 'Sedang diperiksa', 'isi' => 'Panitia memeriksa nota dan poster.'],
-        SubmissionStatus::PerluRevisi => ['keadaan' => 'revisi', 'judul' => 'Perlu revisi', 'waktu' => $waktuKeputusan, 'isi' => 'Perbaiki sesuai catatan panitia, lalu kirim lagi.'],
+        SubmissionStatus::PerluRevisi => ['keadaan' => 'revisi', 'judul' => 'Perlu revisi', 'waktu' => $waktuKeputusan, 'isi' => $hanyaBaca ? 'Belum diperbaiki sampai semester ditutup.' : 'Perbaiki sesuai catatan panitia, lalu kirim lagi.'],
         SubmissionStatus::Ditolak => ['keadaan' => 'ditolak', 'judul' => 'Ditolak', 'waktu' => $waktuKeputusan, 'isi' => 'Alasannya tertulis di halaman ini.'],
         default => ['keadaan' => 'selesai', 'judul' => 'Nota diperiksa', 'waktu' => $submission->approved_at, 'isi' => "Nominal disetujui {$disetujui}."],
     };
@@ -58,21 +58,23 @@
             <x-pemberitahuan judul="Menunggu pemeriksaan">Selama diperiksa, isi pengajuan tidak bisa diubah.</x-pemberitahuan>
         @elseif ($status === SubmissionStatus::PerluRevisi)
             <x-pemberitahuan jenis="peringatan" judul="Catatan panitia"><span class="whitespace-pre-line">{{ $submission->catatan }}</span></x-pemberitahuan>
+            @unless ($hanyaBaca)
             <a href="#formulir" data-turbo="false" class="tombol tombol-utama w-full lg:w-auto">Perbaiki pengajuan</a>
+            @endunless
         @elseif ($status === SubmissionStatus::Ditolak)
             <x-pemberitahuan jenis="bahaya" judul="Alasan penolakan">
                 <p class="whitespace-pre-line">{{ $submission->catatan }}</p>
                 <p class="mt-2">Tidak setuju? <a href="#sanggahan" data-turbo="false" class="font-semibold underline">Lihat bagian sanggahan</a>. {{ $kontak }}</p>
             </x-pemberitahuan>
         @elseif ($status === SubmissionStatus::Disetujui)
-            @if ($setting->isPast('batas_pengambilan'))
+            @if ($semester->isPaymentLate())
                 <x-pemberitahuan jenis="bahaya" judul="Batas pengambilan sudah lewat">{{ $kontak }}</x-pemberitahuan>
             @endif
 
             <x-pemberitahuan jenis="sukses" :judul="$pakaiRekening ? 'Pembayaran lewat transfer' : 'Ambil uang sesuai jadwal'">
-                <p class="whitespace-pre-line">{{ $setting->jadwal_pengambilan ?? 'Jadwal belum diumumkan' }}</p>
-                <p>Tempat: {{ $setting->tempat_pengambilan ?? 'belum diumumkan' }}.</p>
-                <p>Batas: {{ $setting->batas_pengambilan?->format('d/m/Y') ?? 'belum diumumkan' }}.</p>
+                <p class="whitespace-pre-line">{{ $semester->jadwal_pengambilan ?? 'Jadwal belum diumumkan' }}</p>
+                <p>Tempat: {{ $semester->tempat_pengambilan ?? 'belum diumumkan' }}.</p>
+                <p>Batas: {{ $semester->paymentDeadline()?->format('d/m/Y') ?? 'belum diumumkan' }}.</p>
                 <p>
                     @if ($pakaiRekening)
                         Serahkan nota asli ke panitia sebelum uang ditransfer.
@@ -143,7 +145,7 @@
             @include('kelompok.sanggahan')
         @endif
 
-        @if ($status === SubmissionStatus::PerluRevisi)
+        @if ($status === SubmissionStatus::PerluRevisi && ! $hanyaBaca)
             @include('kelompok.formulir')
         @endif
     </div>

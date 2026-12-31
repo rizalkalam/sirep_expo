@@ -1,11 +1,16 @@
 <x-layouts.panitia title="Kelompok">
     <x-slot:actions>
-        <a href="{{ route('panitia.kelompok.tautan') }}" data-turbo="false" class="tombol tombol-biasa">Unduh daftar tautan</a>
+        <a href="{{ route('panitia.kelompok.tautan', $semester->urlQuery()) }}" data-turbo="false" class="tombol tombol-biasa">Unduh daftar tautan</a>
         <a href="{{ route('panitia.kelompok.impor.create') }}" class="tombol tombol-biasa">Tempel daftar</a>
         <a href="{{ route('panitia.kelompok.create') }}" class="tombol tombol-utama">Tambah kelompok</a>
     </x-slot:actions>
 
+    <x-pilih-semester :semester="$semester" />
+
     <form method="get" class="mb-4 flex flex-wrap gap-2">
+        @unless ($semester->isActive())
+            <input type="hidden" name="semester" value="{{ $semester->kode }}">
+        @endunless
         <input type="search" name="cari" value="{{ $search }}" placeholder="Kelompok, kelas, perwakilan, atau NIM" aria-label="Cari kelompok" class="isian min-w-0 flex-1 basis-60">
         <select name="mata_kuliah" aria-label="Mata kuliah" class="isian w-auto">
             <option value="">Semua mata kuliah</option>

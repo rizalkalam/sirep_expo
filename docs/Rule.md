@@ -66,6 +66,16 @@ Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Panitia harus 
 - Di hari yang sama kas boleh dihitung ulang dan hasil terakhir yang dipakai. Setiap hitungan tetap tercatat di `activity_logs`. Tutup kas hari sebelumnya tidak berubah, termasuk jika pembayaran dibatalkan atau kas awal diubah.
 - Kas awal boleh diubah admin kapan saja lewat `UpdateSettings`. Setiap perubahan ditulis ke `activity_logs`, dan alasannya wajib jika sudah ada pembayaran tunai atau kas sudah pernah ditutup.
 
+## Semester
+
+- Kelompok, pengaturan, dan tutup kas milik satu semester. Pengajuan dan pembayaran ikut semester kelompoknya, jadi plafon, metode bayar, tenggat, dan kasnya selalu memakai semester itu, bukan semester yang aktif.
+- Tepat satu semester aktif, dijaga unique index di database. Hanya admin yang memulai semester baru, lewat `StartSemester`, dan harus sesudah semester yang aktif. Semester yang sudah berakhir tidak bisa diaktifkan lagi.
+- Pengaturan disalin ke semester baru. Tanggal yang sudah lewat dikosongkan. Pengaturan semester lama tidak bisa diubah.
+- Setelah semester berakhir, pembayaran berjalan biasa sampai akhir hari ke-7, atau sampai batas pengambilan jika lebih lama. Setelahnya hanya admin, `alasan_telat` wajib.
+- Tautan kelompok lama berfungsi biasa sampai akhir hari ke-7, hanya bisa dibaca sampai akhir hari ke-30, lalu menghasilkan 410 tanpa data kelompok.
+- Nomor bukti memakai awalan semesternya (`RB-20262-001`) dan mulai dari 001. Semester pertama tetap `RB-001`. Nomor yang sudah terbit tidak diubah.
+- Peringatan nota yang sama dan daftar sanggahan mencakup semua semester.
+
 ## Peran
 
 Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun punya satu peran. Peserta tidak punya akun. Alasan dan alur lengkapnya ada di `PRD.md`.
@@ -77,7 +87,7 @@ Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun p
 | Memproses dan mencatat pembayaran, mencetak tanda terima, tutup kas | ya | ya |
 | Mengirim pesan, menjawab sanggahan, ekspor | ya | ya |
 | Membatalkan pencatatan bayar, mencatat bayar lewat batas pengambilan | ya | tidak |
-| Pengaturan, kelompok, akun | ya | tidak |
+| Pengaturan, semester baru, kelompok, akun | ya | tidak |
 
 - Panitia yang menyetujui tidak boleh memproses atau mencatat pembayaran pengajuan yang sama. Admin boleh, dan `record_payment` mencatat `dibayar_penyetuju` di riwayat.
 - Panel panitia ada di `/panitia`. Semua route-nya memakai middleware `auth`, `auth.session`, dan `aktif` (`EnsureUserIsActive`), sehingga akun nonaktif langsung dikeluarkan.

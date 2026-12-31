@@ -9,7 +9,7 @@ use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Dispute;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -23,7 +23,7 @@ class DisputeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::factory()->create();
+        Semester::factory()->create();
     }
 
     public function test_sanggahan_hanya_setelah_ada_keputusan(): void
@@ -49,7 +49,7 @@ class DisputeTest extends TestCase
     public function test_sanggahan_ditutup_setelah_akhir_hari_batas(): void
     {
         $submission = $this->submissionIn(SubmissionStatus::Ditolak);
-        Setting::current()->update(['batas_sanggahan' => '2027-01-15']);
+        Semester::current()->update(['batas_sanggahan' => '2027-01-15']);
 
         $this->travelTo('2027-01-16 00:00:01');
         $this->get($this->url($submission))->assertSee('Batas sanggahan sudah lewat')->assertDontSee('name="sanggahan"', false);

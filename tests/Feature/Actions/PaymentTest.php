@@ -13,7 +13,7 @@ use App\Enums\UserRole;
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Group;
 use App\Models\Payment;
-use App\Models\Setting;
+use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\PaymentDetails;
@@ -37,7 +37,7 @@ class PaymentTest extends TestCase
         Storage::fake('local');
         Storage::disk('local')->put('bukti/a.jpg', 'x');
         Storage::disk('local')->put('izin/a.jpg', 'x');
-        Setting::factory()->create();
+        Semester::factory()->create();
         $this->panitia = User::factory()->role(UserRole::Panitia)->create(['name' => 'Sari']);
         $this->admin = User::factory()->role(UserRole::Admin)->create();
         $this->submission = Submission::factory()->denganRekening()->disetujui(70000)
@@ -147,17 +147,17 @@ class PaymentTest extends TestCase
     {
         $this->start();
 
-        Setting::current()->update(['metode_bayar' => PaymentMethodOption::Transfer]);
+        Semester::current()->update(['metode_bayar' => PaymentMethodOption::Transfer]);
         $this->assertRejected(fn () => $this->pay($this->cash()));
 
-        Setting::current()->update(['metode_bayar' => PaymentMethodOption::Tunai]);
+        Semester::current()->update(['metode_bayar' => PaymentMethodOption::Tunai]);
         $this->assertRejected(fn () => $this->pay(new PaymentDetails(PaymentMethod::Transfer, 'bukti/a.jpg', true)));
     }
 
     public function test_lewat_batas_pengambilan_hanya_admin_dengan_alasan(): void
     {
         $this->start();
-        Setting::current()->update(['batas_pengambilan' => '2027-01-15']);
+        Semester::current()->update(['batas_pengambilan' => '2027-01-15']);
         $this->travelTo('2027-01-16 00:00:00');
 
         $this->assertRejected(fn () => $this->pay($this->cash('Telat')));

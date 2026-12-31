@@ -4,10 +4,9 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 
 ## Keadaan sekarang
 
-- Selesai: Tahap 1 sampai 10, dan desain Figma untuk layar 1 sampai 6. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Berikutnya: Tahap 11 data per semester ([Phases.md](Phases.md)).
-- Pengujian terakhir: 223 lulus.
-- Server sudah diperbarui pemilik proyek 31 Des 2026, setelah merge `8c851ee`. Tahap 8 dan 9 belum dipasang di server.
-- Database laptop dikosongkan 28 Des 2026, tersisa satu akun admin uji (`AkunUjiSeeder`) dan Pengaturan.
+- Selesai: Tahap 1 sampai 11, dan desain Figma untuk layar 1 sampai 6. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Semua tahap di [Phases.md](Phases.md) sudah dikerjakan.
+- Pengujian terakhir: 240 lulus.
+- Server sudah diperbarui pemilik proyek 31 Des 2026, setelah merge `5416436` (Tahap 8, 9, dan kas awal). Tahap 11 belum dipasang di server. Pemasangannya mengubah database, jadi cadangkan dulu.
 
 Belum beres:
 
@@ -26,7 +25,7 @@ Belum beres:
 - Panel memakai MVC, Blade, dan Turbo, bukan Filament, karena pemilik proyek merawat kodenya sendiri.
 - Peran hanya admin dan panitia. Panitia tidak bisa membayar pengajuan yang ia setujui. Admin bisa, dan tercatat di riwayat (diubah 28 Des 2026 oleh pemilik proyek, yang sebelumnya melarang admin juga). Celah yang diterima: admin bisa meloloskan dan membayar sendirian, jadi rekap akhir sebaiknya diperiksa orang lain.
 - Plafon bisa diubah admin kapan saja, dan yang sudah disetujui atau dibayar tidak ikut berubah (diubah 31 Des 2026, sebelumnya terkunci). Akibat yang diterima: kelompok di semester yang sama bisa mendapat batas berbeda.
-- Data semester lama akan disimpan per semester, bukan dikosongkan (31 Des 2026). Dikerjakan di Tahap 11. Tenggat pembayaran 7 hari dan nomor bukti mulai lagi tiap semester; rinciannya di [Phases.md](Phases.md).
+- Data semester lama akan disimpan per semester, bukan dikosongkan (31 Des 2026). Aturannya ada di Rule.md, bagian Semester.
 - Peserta tidak login. Perwakilan didaftarkan admin.
 - Batas pengambilan berlaku untuk tunai dan transfer.
 - Hanya orang yang memulai proses bayar yang bisa menekan Batal. Proses yang lewat 15 menit dianggap berhenti.
@@ -35,6 +34,17 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Kamis 31 Des 2026: Tahap 11, data per semester
+
+- Tabel `settings` menjadi `semesters`, dan model `Setting` menjadi `Semester`. Semua data lama masuk ke Ganjil 2026/2027.
+- Admin memulai semester baru dari Pengaturan. Dasbor, Pengajuan, Kelompok, dan Rekap punya pilihan semester setelah ada lebih dari satu.
+- Dasbor mengingatkan pengajuan semester lama yang belum selesai, sampai 30 hari setelah semester berganti.
+- Ditetapkan saat pengerjaan dan sudah disampaikan ke pemilik proyek: kas semester lama ditutup terpisah dari kas semester baru, tanggal yang sudah lewat tidak disalin, dan daftar sanggahan tidak dipisah per semester.
+- Tenggat 7 hari mengikuti teks yang disetujui: berlaku juga untuk pengajuan yang batas pengambilannya sudah lewat sebelum semester berganti.
+- Migrasi dicoba lewat pengujian dari susunan lama yang berisi data, dan pada salinan database laptop. Pembatalan migrasi hanya bisa selama masih ada satu semester.
+- Pengujian `test_pengaturan_selalu_satu_baris` menjadi `test_hanya_ada_satu_semester_aktif` dan memeriksa bahwa hanya ada satu semester aktif, karena pengaturan sekarang per semester.
+- Pengujian: 240 lulus.
 
 ### Kamis 31 Des 2026: perubahan kas awal tercatat
 
