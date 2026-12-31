@@ -14,6 +14,7 @@ use App\Http\Requests\SubmissionReviewRequest;
 use App\Models\Group;
 use App\Models\Setting;
 use App\Models\Submission;
+use App\Support\Message;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,13 +64,17 @@ class SubmissionController extends Controller
             'approver',
             'processor',
             'payment',
+            'disputes.responder',
             'activityLogs' => fn ($query) => $query->with('user')->latest('id'),
         ]);
+
+        $setting = Setting::current();
 
         return view('panitia.pengajuan.show', [
             'submission' => $submission,
             'duplicates' => $submission->suspectedDuplicates()->with('group')->get(),
-            'setting' => Setting::current(),
+            'setting' => $setting,
+            'messages' => Message::forSubmission($submission, $setting),
         ]);
     }
 

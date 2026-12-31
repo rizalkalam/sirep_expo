@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Actions;
+
+use App\Enums\SubmissionStatus;
+use App\Exceptions\ActionNotAllowed;
+use App\Models\Dispute;
+use App\Models\Setting;
+use App\Models\Submission;
+
+/** Kelompok menyanggah keputusan panitia. Status pengajuan tidak berubah. */
+class SubmitDispute extends ClaimAction
+{
+    public function handle(Submission $submission, string $text): Dispute
+    {
+        $text = trim($text);
+
+        if ($text === '') {
+            throw new ActionNotAllowed('Isi sanggahan wajib diisi.');
+        }
+
+        $dispute = new Dispute(['isi' => $text]);
+
+        // Kunci baris membuat dua kiriman bersamaan tetap menghasilkan satu sanggahan.
+        $this->onLocked($submission, SubmissionStatus::cases(), function (Submission $submission) use ($dispute): void {
+            $reason = self::closedReason($submission, Setting::current());
+
+            if ($reason !== null) {
+                throw new ActionNotAllowed($reason);
+            }
+
+            $submission->disputes()->save($dispute);
+            $this->moveTo($submission, $submission->status, null, data: ['dispute_id' => $dispute->id]);
+        });
+
+        return $dispute;
+    }
+
+    /** Alasan sanggahan tidak bisa dikirim sekarang, atau null jika bisa. */
+    public static function closedReason(Submission $submission, Setting $setting): ?string
+    {
+        return match (true) {
+            in_array($submission->status, [SubmissionStatus::Diajukan, SubmissionStatus::PerluRevisi], true) => 'Sanggahan bisa dikirim setelah pengajuan disetujui, ditolak, atau dibayar.',
+            $submission->disputes()->whereNull('dijawab_pada')->exists() => 'Sanggahan sebelumnya belum dijawab. Tunggu balasan panitia.',
+            $setting->isPast('batas_sanggahan') => 'Batas sanggahan sudah lewat.',
+            default => null,
+        };
+    }
+}

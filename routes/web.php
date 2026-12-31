@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\KelompokController;
 use App\Http\Controllers\Panitia\DashboardController;
+use App\Http\Controllers\Panitia\DisputeController;
 use App\Http\Controllers\Panitia\GroupController;
 use App\Http\Controllers\Panitia\GroupImportController;
 use App\Http\Controllers\Panitia\GroupLinkController;
 use App\Http\Controllers\Panitia\GroupTokenController;
 use App\Http\Controllers\Panitia\LoginController;
+use App\Http\Controllers\Panitia\MessageController;
 use App\Http\Controllers\Panitia\PaymentController;
 use App\Http\Controllers\Panitia\SettingController;
 use App\Http\Controllers\Panitia\SubmissionController;
@@ -25,6 +27,7 @@ Route::controller(KelompokController::class)->prefix('k/{group:token}')->name('k
         Route::get('/', 'show')->name('show');
         Route::post('/', 'store')->name('store');
         Route::put('/', 'update')->name('update');
+        Route::post('sanggahan', 'dispute')->name('sanggahan');
         Route::get('berkas/{jenis}', 'file')->name('berkas')->whereIn('jenis', ['nota', 'poster', 'bukti']);
     });
 
@@ -60,6 +63,11 @@ Route::prefix('panitia')->name('panitia.')->group(function () {
 
             Route::post('batalkan-pembayaran', 'void')->name('batalkan-pembayaran')->can('voidPayment', 'submission');
         });
+
+        Route::get('sanggahan', [DisputeController::class, 'index'])->name('sanggahan')->can('viewAny', Submission::class);
+        Route::post('pengajuan/{submission}/sanggahan/{dispute}', [DisputeController::class, 'answer'])->name('pengajuan.sanggahan')
+            ->can('communicate', 'submission')->scopeBindings();
+        Route::get('pesan', MessageController::class)->name('pesan')->can('viewAny', Submission::class);
 
         Route::controller(SettingController::class)->prefix('pengaturan')->name('pengaturan.')->can('update', Setting::class)->group(function () {
             Route::get('/', 'edit')->name('edit');

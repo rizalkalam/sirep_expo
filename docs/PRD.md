@@ -66,7 +66,7 @@ Diputuskan Rabu 23 Des 2026. Sistem ini tidak bisa menjamin nol protes atau nol 
 | Proses bayar | Peringatan status, data pengambil, unggah bukti | Dua klik bersamaan tetap menghasilkan satu pembayaran |
 | Tanda terima | Dua rangkap A4, nominal, terbilang | Hasil cetak muat satu halaman |
 | Pesan | Empat template dengan tombol WhatsApp dan salin | Data terisi otomatis dan nomor 08 diubah ke 62 |
-| Sanggahan | Isi, balasan, status | Kelompok melihat balasan di tautannya |
+| Sanggahan | Isi, balasan, status. Bisa dikirim setelah disetujui, ditolak, atau dibayar | Kelompok melihat balasan di tautannya |
 | Rekap dan tutup kas | Kas seharusnya, kas dihitung, jumlah tanda terima, selisih | Selisih selain nol wajib diberi catatan |
 | Ekspor | Data pengajuan dan pembayaran ke Excel | NIM dan nomor rekening tetap utuh, termasuk nol di depan |
 | Pengaturan | Plafon, metode bayar, tanggal, tempat, kontak, kas awal | Hanya admin yang bisa mengubah |
@@ -118,9 +118,11 @@ Penerima                    Panitia
 
 ## Template pesan
 
+Teks yang dipakai ada di `app/Support/Message.php`. Pesan ke grup tidak pernah memuat tautan rahasia kelompok, dan nomor rekening hanya ditulis empat angka terakhirnya. Untuk pembayaran transfer, kalimat KTM diganti dengan penyerahan nota asli, dan "tanda terima" diganti dengan "bukti transfer".
+
 ### Pengumuman aturan
 
-> Halo semuanya! Biaya cetak poster A1 akan diganti panitia maksimal Rp`[plafon]` per kelompok. Mohon simpan **nota asli**, foto poster yang sudah dicetak, dan tentukan **satu perwakilan** untuk pengambilan. Isi formulir di `[tautan]` paling lambat `[tanggal]`. Jika ada pertanyaan, hubungi `[kontak]`. Terima kasih!
+> Halo semuanya! Biaya cetak poster A1 akan diganti panitia maksimal Rp`[plafon]` per kelompok. Mohon simpan **nota asli**, foto poster yang sudah dicetak, dan tentukan **satu perwakilan** untuk pengambilan. Isi formulir lewat tautan khusus yang dikirim panitia ke setiap kelompok, paling lambat `[tanggal]`. Aturan lengkap: `[alamat beranda]`. Jika ada pertanyaan, hubungi `[kontak]`. Terima kasih!
 
 ### Jadwal pengambilan
 

@@ -62,7 +62,7 @@
         @elseif ($status === SubmissionStatus::Ditolak)
             <x-pemberitahuan jenis="bahaya" judul="Alasan penolakan">
                 <p class="whitespace-pre-line">{{ $submission->catatan }}</p>
-                <p class="mt-2">{{ $kontak }}</p>
+                <p class="mt-2">Tidak setuju? <a href="#sanggahan" data-turbo="false" class="font-semibold underline">Lihat bagian sanggahan</a>. {{ $kontak }}</p>
             </x-pemberitahuan>
         @elseif ($status === SubmissionStatus::Disetujui)
             @if ($setting->isPast('batas_pengambilan'))
@@ -98,8 +98,7 @@
                 <a href="{{ $berkas('bukti') }}" target="_blank" rel="noreferrer" data-turbo="false" class="tombol tombol-biasa">
                     {{ $payment->metode === PaymentMethod::Tunai ? 'Lihat tanda terima' : 'Lihat bukti transfer' }}
                 </a>
-                <p class="text-teks-redup">Ada yang tidak sesuai? {{ $kontak }}
-                    @if ($setting->batas_sanggahan) Paling lambat {{ $setting->batas_sanggahan->format('d/m/Y') }}. @endif
+                <p class="text-teks-redup">Ada yang tidak sesuai? Kirim sanggahan di bawah. {{ $kontak }}
                 </p>
             </section>
         @endif
@@ -139,6 +138,10 @@
                 <a href="{{ $berkas('poster') }}" target="_blank" rel="noreferrer" data-turbo="false" class="tombol tombol-biasa">Lihat foto poster</a>
             </div>
         </section>
+
+        @if ($submission->disputes->isNotEmpty() || ! in_array($status, [SubmissionStatus::Diajukan, SubmissionStatus::PerluRevisi], true))
+            @include('kelompok.sanggahan')
+        @endif
 
         @if ($status === SubmissionStatus::PerluRevisi)
             @include('kelompok.formulir')
