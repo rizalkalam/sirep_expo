@@ -4,13 +4,15 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 
 ## Keadaan sekarang
 
-- Selesai: Tahap 1 sampai 7, dan desain Figma untuk layar 1 sampai 6. Tahap 10 (pemeriksaan akhir) juga selesai. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Berikutnya: Tahap 8 dan 9, lalu Tahap 11 data per semester ([Phases.md](Phases.md)).
-- Pengujian terakhir: 188 lulus.
-- Perubahan 31 Des 2026 belum dipasang di server.
+- Selesai: Tahap 1 sampai 8, dan desain Figma untuk layar 1 sampai 6. Tahap 10 (pemeriksaan akhir) juga selesai. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Berikutnya: Tahap 9, lalu Tahap 11 data per semester ([Phases.md](Phases.md)).
+- Pengujian terakhir: 203 lulus.
+- Server sudah diperbarui pemilik proyek 31 Des 2026, setelah merge `8c851ee`. Tahap 8 belum dipasang di server.
 - Database laptop dikosongkan 28 Des 2026, tersisa satu akun admin uji (`AkunUjiSeeder`) dan Pengaturan.
 
 Belum beres:
 
+- Halaman Sanggahan dan Pesan dibuat tanpa melihat Figma karena sambungannya perlu masuk ulang. Cocokkan jika desainnya ada.
+- Kelompok tidak mendapat pemberitahuan saat sanggahannya dijawab, jadi harus membuka tautannya.
 - Proses bayar belum dicoba dengan tangan: dua browser dengan dua akun, unggah dari kamera HP, dan cetak ke printer asli.
 - `vite build --watch` di Docker memegang kunci build. Untuk build manual: `docker compose exec assets npx vite build --bypass-lock`.
 - Desain baru belum dicoba dengan tangan di browser: pilih foto, pratinjau nominal, menu HP, dan tombol Minta revisi/Tolak.
@@ -32,6 +34,15 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Kamis 31 Des 2026: Tahap 8, pesan dan sanggahan
+
+- Empat pesan dari PRD terisi otomatis (`App\Support\Message`). Pengumuman aturan ada di menu Pesan; pesan untuk satu kelompok ada di detail pengajuannya, sesuai status. Tombolnya Salin dan WhatsApp.
+- Template pengumuman tidak memakai satu tautan formulir, karena tautan setiap kelompok rahasia. Isinya mengarahkan ke tautan khusus dan ke beranda.
+- Peringatan tampil jika isian Pengaturan yang dipakai pesan masih kosong.
+- Kelompok mengirim sanggahan dari tautannya. Panitia dan admin membalas dari detail pengajuan. Ada menu Sanggahan dan kartu "Sanggahan belum dijawab" di dasbor. Aturannya ada di Rule.md.
+- Ikon menu baru diambil dari heroicons. Tidak ada migrasi baru.
+- Pengujian: 203 lulus. Alur kirim dan balas sanggahan dicoba lewat HTTP dengan database sementara, dan tampilannya diperiksa di Edge headless.
 
 ### Kamis 31 Des 2026: plafon, kartu dasbor, riwayat, dan login
 

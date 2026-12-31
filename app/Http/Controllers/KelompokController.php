@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Actions\ResubmitClaim;
 use App\Actions\SubmitClaim;
+use App\Actions\SubmitDispute;
 use App\Exceptions\ActionNotAllowed;
 use App\Http\Requests\ClaimRequest;
+use App\Http\Requests\DisputeRequest;
 use App\Models\Group;
 use App\Models\Setting;
 use Closure;
@@ -19,10 +21,14 @@ class KelompokController extends Controller
 {
     public function show(Group $group): View
     {
+        $submission = $group->submission()->with(['payment', 'disputes'])->first();
+        $setting = Setting::current();
+
         return view('kelompok.show', [
             'group' => $group,
-            'submission' => $group->submission()->with('payment')->first(),
-            'setting' => Setting::current(),
+            'submission' => $submission,
+            'setting' => $setting,
+            'sanggahanDitutup' => $submission ? SubmitDispute::closedReason($submission, $setting) : null,
         ]);
     }
 
@@ -38,6 +44,19 @@ class KelompokController extends Controller
 
         return $this->send($request, $group, 'Perbaikan terkirim.',
             fn (array $data, ?string $nota, ?string $poster) => $action->handle($submission, $data, $nota, $poster));
+    }
+
+    public function dispute(DisputeRequest $request, Group $group, SubmitDispute $action): RedirectResponse
+    {
+        $page = redirect()->route('kelompok.show', $group->token);
+
+        try {
+            $action->handle($group->submission()->firstOrFail(), $request->validated('sanggahan'));
+        } catch (ActionNotAllowed $e) {
+            return $page->withInput()->with('error', $e->getMessage());
+        }
+
+        return $page->with('success', 'Sanggahan terkirim. Balasan panitia akan tampil di halaman ini.');
     }
 
     /** File hanya dicari lewat pengajuan milik kelompok ini, tidak pernah lewat path atau ID dari browser. */

@@ -21,6 +21,8 @@ class WhatsAppTest extends TestCase
         return [
             'awalan 08' => ['081234567890 (WhatsApp)', $link],
             'awalan +62 dan strip' => ['Dewi +62 812-3456-7890', $link],
+            // Nomor terpendek yang diterima formulir pengajuan.
+            'nomor pendek' => ['081234567', 'https://wa.me/6281234567?text=Halo%2C%20apa%20kabar%3F'],
             'tanpa nomor' => ['Sekretariat lantai 2', null],
             'kosong' => [null, null],
         ];

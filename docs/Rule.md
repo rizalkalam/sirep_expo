@@ -50,6 +50,13 @@ Hanya perpindahan ini yang boleh:
 
 Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Panitia harus meminta revisi lebih dulu.
 
+## Sanggahan
+
+- Kelompok bisa menyanggah setelah pengajuan disetujui, ditolak, atau dibayar, sampai akhir hari batas sanggahan. Batas yang belum diisi dianggap belum lewat.
+- Hanya satu sanggahan yang menunggu jawaban per pengajuan. Setelah dijawab, kelompok bisa mengirim lagi.
+- Satu sanggahan dijawab satu kali, dan balasannya tidak bisa diubah. Nama panitia tidak ditampilkan ke kelompok.
+- Sanggahan dan balasan tidak mengubah status. Jika diterima, status diubah lewat aksi yang sudah ada, misalnya Buka kembali.
+
 ## Peran
 
 Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun punya satu peran. Peserta tidak punya akun. Alasan dan alur lengkapnya ada di `PRD.md`.

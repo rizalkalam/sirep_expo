@@ -166,6 +166,36 @@
         </aside>
     </div>
 
+    @if ($submission->disputes->isNotEmpty())
+        <section id="sanggahan" class="{{ $kartu }} mt-6 lg:mt-8">
+            <h2 class="judul-kartu">Sanggahan</h2>
+            @foreach ($submission->disputes as $dispute)
+                <x-sanggahan :dispute="$dispute" penjawab>
+                    @unless ($dispute->dijawab_pada)
+                        <form method="post" action="{{ route('panitia.pengajuan.sanggahan', [$submission, $dispute]) }}" class="space-y-3">
+                            @csrf
+                            <x-isian name="balasan" label="Balasan" type="textarea" rows="4" maxlength="2000" required
+                                :hint="'Kelompok melihat balasan ini di tautannya, dan balasan tidak bisa diubah.'.($status === SubmissionStatus::Ditolak ? ' Jika sanggahan diterima, buka juga pengajuannya lewat Buka sebagai perlu revisi.' : '')" />
+                            <button class="tombol tombol-utama">Kirim balasan</button>
+                        </form>
+                    @endunless
+                </x-sanggahan>
+            @endforeach
+        </section>
+    @endif
+
+    @if ($messages)
+        <section class="{{ $kartu }} mt-6 lg:mt-8">
+            <h2 class="judul-kartu">Pesan WhatsApp</h2>
+            @foreach ($messages as $pesan)
+                <x-kartu-pesan :pesan="$pesan" :nomor="$submission->whatsapp" />
+            @endforeach
+            @if ($submission->payment)
+                <p class="text-[13px] text-teks-redup">Tombol WhatsApp tidak bisa melampirkan foto. Unduh <a href="{{ route('panitia.pengajuan.berkas', [$submission, 'bukti']) }}" target="_blank" rel="noopener" data-turbo="false" class="tautan text-[13px]">bukti pembayaran</a>, lalu lampirkan sendiri.</p>
+            @endif
+        </section>
+    @endif
+
     <section class="kartu mt-6 p-4 lg:mt-8 lg:p-6">
         <h2 class="judul-kartu">Riwayat</h2>
         <div class="mt-3 divide-y divide-garis-halus">

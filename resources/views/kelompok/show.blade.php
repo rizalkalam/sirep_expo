@@ -10,7 +10,7 @@
 <x-layouts.publik :title="$group->nama" :kelompok="$group->nama">
     <x-pesan />
 
-    @if ($errors->any())
+    @if ($errors->any() && ! $errors->has('sanggahan'))
         <x-pemberitahuan jenis="bahaya" judul="Belum terkirim. Periksa isian yang ditandai." role="alert" class="mb-6">
             Foto perlu dipilih lagi sebelum mengirim ulang.
         </x-pemberitahuan>

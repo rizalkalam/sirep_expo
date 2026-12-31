@@ -36,6 +36,8 @@ class ActivityLog extends Model
         'release_payment' => 'Proses bayar dilepas',
         'record_payment' => 'Pembayaran dicatat',
         'void_payment' => 'Pencatatan bayar dibatalkan',
+        'submit_dispute' => 'Sanggahan dikirim',
+        'answer_dispute' => 'Sanggahan dijawab',
         'update_settings' => 'Maksimal diganti diubah',
     ];
 

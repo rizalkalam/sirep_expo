@@ -10,7 +10,7 @@ class WhatsApp
      */
     public static function link(?string $kontak, string $pesan): ?string
     {
-        if (! preg_match('/(?:\+?62[ .-]?|0)8[\d .-]{7,15}\d/', (string) $kontak, $match)) {
+        if (! preg_match('/(?:\+?62[ .-]?|0)8[\d .-]{6,15}\d/', (string) $kontak, $match)) {
             return null;
         }
 

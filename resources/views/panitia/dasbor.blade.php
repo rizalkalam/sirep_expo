@@ -10,6 +10,13 @@
             </li>
         @endforeach
         <li>
+            <a href="{{ route('panitia.sanggahan') }}" class="kartu kartu-tautan">
+                <span class="block py-1 text-sm leading-5 font-semibold text-teks-redup">Sanggahan belum dijawab</span>
+                <span class="mt-3 block text-3xl font-semibold">{{ $openDisputes }}</span>
+                <span class="mt-1 block text-[13px] text-teks-redup">Lihat daftar</span>
+            </a>
+        </li>
+        <li>
             {{-- Daftar kelompok hanya bisa dibuka admin. --}}
             @can('viewAny', App\Models\Group::class)
                 <a href="{{ route('panitia.kelompok.index', ['pengajuan' => 'belum']) }}" class="kartu kartu-tautan">
