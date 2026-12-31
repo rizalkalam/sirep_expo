@@ -10,6 +10,7 @@ use App\Http\Controllers\Panitia\GroupTokenController;
 use App\Http\Controllers\Panitia\LoginController;
 use App\Http\Controllers\Panitia\MessageController;
 use App\Http\Controllers\Panitia\PaymentController;
+use App\Http\Controllers\Panitia\RecapController;
 use App\Http\Controllers\Panitia\SettingController;
 use App\Http\Controllers\Panitia\SubmissionController;
 use App\Http\Controllers\Panitia\UserController;
@@ -68,6 +69,12 @@ Route::prefix('panitia')->name('panitia.')->group(function () {
         Route::post('pengajuan/{submission}/sanggahan/{dispute}', [DisputeController::class, 'answer'])->name('pengajuan.sanggahan')
             ->can('communicate', 'submission')->scopeBindings();
         Route::get('pesan', MessageController::class)->name('pesan')->can('viewAny', Submission::class);
+
+        Route::controller(RecapController::class)->prefix('rekap')->name('rekap.')->group(function () {
+            Route::get('/', 'index')->name('index')->can('closeCash', Submission::class);
+            Route::post('/', 'store')->name('tutup')->can('closeCash', Submission::class);
+            Route::get('ekspor', 'export')->name('ekspor')->can('export', Submission::class);
+        });
 
         Route::controller(SettingController::class)->prefix('pengaturan')->name('pengaturan.')->can('update', Setting::class)->group(function () {
             Route::get('/', 'edit')->name('edit');

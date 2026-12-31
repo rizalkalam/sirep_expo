@@ -7,6 +7,7 @@
         ['panitia.pengajuan.index', 'panitia.pengajuan.*', 'Pengajuan', 'pengajuan', auth()->user()->can('viewAny', App\Models\Submission::class)],
         ['panitia.sanggahan', 'panitia.sanggahan', 'Sanggahan', 'flag', auth()->user()->can('viewAny', App\Models\Submission::class)],
         ['panitia.pesan', 'panitia.pesan', 'Pesan', 'chat-bubble', auth()->user()->can('viewAny', App\Models\Submission::class)],
+        ['panitia.rekap.index', 'panitia.rekap.*', 'Rekap', 'chart-bar', auth()->user()->can('closeCash', App\Models\Submission::class)],
         ['panitia.kelompok.index', 'panitia.kelompok.*', 'Kelompok', 'users', auth()->user()->can('viewAny', App\Models\Group::class)],
         ['panitia.akun.index', 'panitia.akun.*', 'Akun panitia', 'user-circle', auth()->user()->can('viewAny', App\Models\User::class)],
         ['panitia.pengaturan.edit', 'panitia.pengaturan.*', 'Pengaturan', 'cog-6-tooth', auth()->user()->can('update', App\Models\Setting::class)],

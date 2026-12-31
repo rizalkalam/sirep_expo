@@ -52,6 +52,10 @@ class ActivityLogTest extends TestCase
                 ['nota_path_lama' => 'nota/acak.jpg', 'poster_path_lama' => 'poster/acak.jpg'],
                 ['Foto nota' => 'Diganti', 'Foto poster' => 'Diganti'],
             ],
+            'kas ditutup' => [
+                ['cash_closing_id' => 1, 'kas_seharusnya' => -5000, 'kas_dihitung' => 0, 'tanda_terima_seharusnya' => 1, 'tanda_terima_dihitung' => 0],
+                ['Kas seharusnya' => '-Rp5.000', 'Tanda terima seharusnya' => 1, 'Kas dihitung' => 'Rp0', 'Tanda terima dihitung' => 0],
+            ],
             'dibayar' => [
                 ['payment_id' => 9, 'nominal' => 70000, 'metode' => 'tunai', 'dibayar_penyetuju' => true],
                 ['Nominal' => 'Rp70.000', 'Metode' => 'Tunai'],

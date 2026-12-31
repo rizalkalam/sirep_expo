@@ -57,6 +57,14 @@ Kelompok tidak bisa mengubah pengajuan yang berstatus `diajukan`. Panitia harus 
 - Satu sanggahan dijawab satu kali, dan balasannya tidak bisa diubah. Nama panitia tidak ditampilkan ke kelompok.
 - Sanggahan dan balasan tidak mengubah status. Jika diterima, status diubah lewat aksi yang sudah ada, misalnya Buka kembali.
 
+## Tutup kas
+
+- Kas seharusnya = kas awal dikurangi total pembayaran tunai yang masih tercatat. Tanda terima seharusnya = jumlah pembayaran tunai yang masih tercatat. Transfer tidak ikut keduanya.
+- Keduanya kumulatif sejak awal dan dihitung server saat kas ditutup, bukan diterima dari formulir. Semua angka rekap berasal dari `App\Support\Recap`.
+- Kas hanya ditutup untuk hari ini. Hari yang terlewat tidak bisa disusulkan, dan sudah tercakup di hitungan berikutnya.
+- Selisih kas atau tanda terima selain nol wajib diberi catatan.
+- Di hari yang sama kas boleh dihitung ulang dan hasil terakhir yang dipakai. Setiap hitungan tetap tercatat di `activity_logs`. Tutup kas hari sebelumnya tidak berubah, termasuk jika pembayaran dibatalkan atau kas awal diubah.
+
 ## Peran
 
 Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun punya satu peran. Peserta tidak punya akun. Alasan dan alur lengkapnya ada di `PRD.md`.

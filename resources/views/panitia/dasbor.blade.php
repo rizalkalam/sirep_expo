@@ -1,10 +1,24 @@
+@php
+    use App\Support\Rupiah;
+
+    $uang = [
+        ['Kas seharusnya', $recap->expectedCash(), 'Lihat rekap', route('panitia.rekap.index')],
+        ['Total tunai', $recap->cashPaid, 'Lihat daftar', route('panitia.pengajuan.index', ['status' => 'sudah_diambil'])],
+        ['Total transfer', $recap->transferPaid, 'Lihat daftar', route('panitia.pengajuan.index', ['status' => 'sudah_ditransfer'])],
+        ['Disetujui, belum dibayar', $recap->unpaid(), 'Lihat daftar', route('panitia.pengajuan.index', ['status' => 'disetujui'])],
+    ];
+@endphp
+
 <x-layouts.panitia title="Dasbor">
+    <h2 class="judul-kartu mb-3">Pengajuan</h2>
     <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
-        @foreach ($statuses as $status)
+        @foreach ($recap->statuses as $row)
             <li>
-                <a href="{{ route('panitia.pengajuan.index', ['status' => $status->value]) }}" class="kartu kartu-tautan">
-                    <x-status :status="$status" />
-                    <span class="mt-3 block text-3xl font-semibold">{{ $counts[$status->value] ?? 0 }}</span>
+                <a href="{{ route('panitia.pengajuan.index', ['status' => $row['status']->value]) }}" class="kartu kartu-tautan">
+                    <x-status :status="$row['status']" />
+                    <span class="mt-3 block text-3xl font-semibold">{{ $row['count'] }}</span>
+                    <span class="mt-1 block font-semibold">{{ Rupiah::format($row['amount']) }}</span>
+                    <span class="block text-[13px] text-teks-redup">{{ $row['isApproved'] ? 'Nominal disetujui' : 'Nominal nota' }}</span>
                     <span class="mt-1 block text-[13px] text-teks-redup">Lihat daftar</span>
                 </a>
             </li>
@@ -21,15 +35,28 @@
             @can('viewAny', App\Models\Group::class)
                 <a href="{{ route('panitia.kelompok.index', ['pengajuan' => 'belum']) }}" class="kartu kartu-tautan">
                     <span class="block py-1 text-sm leading-5 font-semibold text-teks-redup">Belum mengajukan</span>
-                    <span class="mt-3 block text-3xl font-semibold">{{ $notSubmitted }}</span>
+                    <span class="mt-3 block text-3xl font-semibold">{{ $recap->notSubmitted }}</span>
                     <span class="mt-1 block text-[13px] text-teks-redup">Lihat daftar</span>
                 </a>
             @else
                 <div class="kartu h-full p-4">
                     <span class="block py-1 text-sm leading-5 font-semibold text-teks-redup">Belum mengajukan</span>
-                    <span class="mt-3 block text-3xl font-semibold">{{ $notSubmitted }}</span>
+                    <span class="mt-3 block text-3xl font-semibold">{{ $recap->notSubmitted }}</span>
                 </div>
             @endcan
         </li>
+    </ul>
+
+    <h2 class="judul-kartu mt-8 mb-3">Uang</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach ($uang as [$label, $nominal, $ajakan, $url])
+            <li>
+                <a href="{{ $url }}" class="kartu kartu-tautan">
+                    <span class="block text-sm leading-5 font-semibold text-teks-redup">{{ $label }}</span>
+                    <span @class(['mt-2 block text-2xl font-semibold', 'text-bahaya' => $nominal < 0])>{{ Rupiah::format($nominal) }}</span>
+                    <span class="mt-1 block text-[13px] text-teks-redup">{{ $ajakan }}</span>
+                </a>
+            </li>
+        @endforeach
     </ul>
 </x-layouts.panitia>
