@@ -95,6 +95,7 @@ class SubmissionController extends Controller
             $submission,
             $request->user(),
             $request->nonClaimCost(),
+            $request->seenLimit(),
         ));
     }
 

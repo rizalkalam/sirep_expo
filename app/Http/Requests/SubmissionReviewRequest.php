@@ -21,6 +21,7 @@ class SubmissionReviewRequest extends FormRequest
         if ($this->routeIs('panitia.pengajuan.setujui')) {
             return [
                 'biaya_tidak_diganti' => ['required', 'integer', 'min:0', 'max:1000000000'],
+                'maksimal_diganti' => ['nullable', 'integer'],
             ];
         }
 
@@ -37,5 +38,11 @@ class SubmissionReviewRequest extends FormRequest
     public function nonClaimCost(): int
     {
         return (int) $this->input('biaya_tidak_diganti');
+    }
+
+    /** Hanya dibandingkan dengan Pengaturan, tidak pernah dipakai menghitung. */
+    public function seenLimit(): ?int
+    {
+        return $this->filled('maksimal_diganti') ? $this->integer('maksimal_diganti') : null;
     }
 }

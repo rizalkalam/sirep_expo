@@ -19,6 +19,11 @@
                 <option value="{{ $option }}" @selected($option === $angkatan)>{{ $option }}</option>
             @endforeach
         </select>
+        <select name="pengajuan" aria-label="Pengajuan" class="isian w-auto">
+            <option value="">Semua pengajuan</option>
+            <option value="belum" @selected($pengajuan === 'belum')>Belum mengajukan</option>
+            <option value="sudah" @selected($pengajuan === 'sudah')>Sudah mengajukan</option>
+        </select>
         <button class="tombol tombol-biasa">Cari</button>
     </form>
 

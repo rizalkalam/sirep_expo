@@ -69,6 +69,11 @@
         @apply relative rounded-xl border border-garis-halus bg-white;
     }
 
+    /* Kartu yang seluruhnya bisa ditekan. */
+    .kartu-tautan {
+        @apply block h-full p-4 hover:border-utama hover:bg-utama-muda;
+    }
+
     .judul-halaman {
         @apply text-[28px] leading-9 font-bold lg:text-4xl lg:leading-[44px];
     }

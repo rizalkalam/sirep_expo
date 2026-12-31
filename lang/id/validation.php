@@ -66,6 +66,7 @@ return [
         'mata_kuliah' => 'mata kuliah',
         'kelas' => 'kelas',
         'plafon' => 'maksimal diganti',
+        'alasan_plafon' => 'alasan perubahan',
         'perwakilan_nama' => 'nama perwakilan',
         'perwakilan_nim' => 'NIM perwakilan',
         'role' => 'peran',

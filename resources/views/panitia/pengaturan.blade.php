@@ -6,8 +6,12 @@
         <section class="kartu p-5">
             <h2 class="mb-4 text-lg font-semibold">Uang</h2>
             <div class="grid gap-4 md:grid-cols-2">
-                <x-isian name="plafon" label="Maksimal diganti per kelompok (rupiah)" type="number" min="0" :value="$setting->plafon" required :disabled="$isPlafonLocked"
-                    :hint="$isPlafonLocked ? 'Terkunci karena sudah ada pengajuan yang disetujui atau dibayar.' : null" />
+                <x-isian name="plafon" label="Maksimal diganti per kelompok (rupiah)" type="number" min="0" max="1000000000" :value="$setting->plafon" required
+                    hint="Berlaku untuk persetujuan berikutnya. Pengajuan yang sudah disetujui atau dibayar tidak berubah." />
+                @if ($hasApprovals)
+                    <x-isian name="alasan_plafon" label="Alasan mengubah maksimal diganti" maxlength="500"
+                        hint="Wajib diisi hanya jika maksimal diganti diubah, karena sudah ada pengajuan yang disetujui." />
+                @endif
                 <x-isian name="kas_awal" label="Kas awal (rupiah)" type="number" min="0" :value="$setting->kas_awal" required />
                 <x-isian name="metode_bayar" label="Metode bayar" type="select">
                     @foreach ($methods as $method)
@@ -15,6 +19,18 @@
                     @endforeach
                 </x-isian>
             </div>
+
+            @if ($changes->isNotEmpty())
+                <h3 class="mt-6 text-sm font-semibold">Perubahan maksimal diganti</h3>
+                <ul class="mt-2 divide-y divide-garis-halus text-sm">
+                    @foreach ($changes as $change)
+                        <li class="py-2">
+                            <p>{{ $change->details()['Nominal lama'] }} menjadi <strong>{{ $change->details()['Nominal baru'] }}</strong></p>
+                            <p class="text-[13px] break-words text-teks-redup">{{ $change->created_at->format('d/m/Y H:i') }} oleh {{ $change->user->name }}@if ($change->alasan). Alasan: {{ $change->alasan }}@endif</p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </section>
 
         <section class="kartu p-5">

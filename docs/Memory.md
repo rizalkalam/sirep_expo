@@ -4,8 +4,9 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 
 ## Keadaan sekarang
 
-- Selesai: Tahap 1 sampai 7, dan desain Figma untuk layar 1 sampai 6. Tahap 10 (pemeriksaan akhir) juga selesai. Berikutnya: pemilik proyek memasang di server secara manual (README), lalu Tahap 8 dan 9 ([Phases.md](Phases.md)).
-- Pengujian terakhir: 174 lulus.
+- Selesai: Tahap 1 sampai 7, dan desain Figma untuk layar 1 sampai 6. Tahap 10 (pemeriksaan akhir) juga selesai. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Berikutnya: Tahap 8 dan 9, lalu Tahap 11 data per semester ([Phases.md](Phases.md)).
+- Pengujian terakhir: 188 lulus.
+- Perubahan 31 Des 2026 belum dipasang di server.
 - Database laptop dikosongkan 28 Des 2026, tersisa satu akun admin uji (`AkunUjiSeeder`) dan Pengaturan.
 
 Belum beres:
@@ -21,6 +22,8 @@ Belum beres:
 
 - Panel memakai MVC, Blade, dan Turbo, bukan Filament, karena pemilik proyek merawat kodenya sendiri.
 - Peran hanya admin dan panitia. Panitia tidak bisa membayar pengajuan yang ia setujui. Admin bisa, dan tercatat di riwayat (diubah 28 Des 2026 oleh pemilik proyek, yang sebelumnya melarang admin juga). Celah yang diterima: admin bisa meloloskan dan membayar sendirian, jadi rekap akhir sebaiknya diperiksa orang lain.
+- Plafon bisa diubah admin kapan saja, dan yang sudah disetujui atau dibayar tidak ikut berubah (diubah 31 Des 2026, sebelumnya terkunci). Akibat yang diterima: kelompok di semester yang sama bisa mendapat batas berbeda.
+- Data semester lama akan disimpan per semester, bukan dikosongkan (31 Des 2026). Dikerjakan di Tahap 11. Tenggat pembayaran 7 hari dan nomor bukti mulai lagi tiap semester; rinciannya di [Phases.md](Phases.md).
 - Peserta tidak login. Perwakilan didaftarkan admin.
 - Batas pengambilan berlaku untuk tunai dan transfer.
 - Hanya orang yang memulai proses bayar yang bisa menekan Batal. Proses yang lewat 15 menit dianggap berhenti.
@@ -29,6 +32,16 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Kamis 31 Des 2026: plafon, kartu dasbor, riwayat, dan login
+
+- Plafon tidak lagi terkunci. Perubahannya dicatat dengan alasan dan tampil di Pengaturan. Halaman kelompok dan detail pengajuan menampilkan plafon yang berlaku saat disetujui.
+- Persetujuan ditolak jika plafon berubah sejak halamannya dibuka, supaya nominal yang tersimpan sama dengan yang dilihat panitia.
+- Semua kartu dasbor membuka daftarnya. Kartu "Belum mengajukan" hanya bisa ditekan admin, karena halaman Kelompok memang hanya untuk admin.
+- Riwayat pengajuan tidak lagi menampilkan nama aksi dan JSON mentah. Data lengkapnya tetap tersimpan.
+- Email di halaman login dibatasi 255 karakter sebelum formatnya diperiksa, dan `egulias/email-validator` diperbarui ke 4.0.7 karena ada peringatan keamanan.
+- Pengujian `test_plafon_terkunci_setelah_ada_persetujuan` diganti karena aturannya diubah pemilik proyek.
+- Pengujian: 188 lulus.
 
 ### Senin 28 Des 2026: perbaikan dari masukan pemilik proyek
 

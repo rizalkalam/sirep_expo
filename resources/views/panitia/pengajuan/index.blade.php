@@ -11,6 +11,12 @@
         ['dibayar', 'Sudah dibayar', $paidCount],
         ['ditolak', 'Ditolak', $counts->get('ditolak', 0)],
     ];
+
+    // Kartu dasbor membuka satu dari dua status yang tergabung di "Sudah dibayar".
+    if (in_array($status, ['sudah_diambil', 'sudah_ditransfer'], true)) {
+        $saringan[] = [$status, SubmissionStatus::from($status)->label(), $counts->get($status, 0)];
+    }
+
     $disetujui = fn ($submission) => $submission->nominal_disetujui !== null
         ? Rupiah::format($submission->nominal_disetujui)
         : ($submission->status === SubmissionStatus::Ditolak ? 'Tidak diganti' : 'Belum ada');
