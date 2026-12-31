@@ -139,7 +139,7 @@ docker compose ps
 
 ### 2. Buat admin pertama
 
-Jalankan `docker compose exec app php artisan panitia:admin`, lalu isi nama, email, dan kata sandi. Setelah itu buat akun untuk setiap panitia dari panel. Sebaiknya minimal dua orang: panitia tidak bisa membayar pengajuan yang ia setujui sendiri (admin bisa, dan tercatat di riwayat). Jangan menjalankan seeder contoh di server (seeder itu menolak berjalan di production).
+Jalankan `docker compose exec app php artisan panitia:admin`, lalu isi nama, email, dan kata sandi. Setelah itu buat akun untuk setiap panitia dari panel. Sebaiknya minimal dua orang, supaya yang menyetujui dan yang membayar bukan orang yang sama. Jika sama, tetap bisa dan tercatat di riwayat. Jangan menjalankan seeder contoh di server (seeder itu menolak berjalan di production).
 
 ### 3. Hal penting
 
