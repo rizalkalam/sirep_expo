@@ -21,6 +21,7 @@ Teknologi, susunan kode, dan skema data. Aturan yang harus dijaga kode ada di [R
 - `StartSemester` mengganti semester. `Semester::current()` adalah yang aktif, dan `Semester::viewed($request)` yang sedang dilihat di panel lewat `?semester=20261`. Tautan di halaman panel memakai `$semester->urlQuery()` supaya tetap di semester itu. Untuk satu pengajuan, selalu pakai `$submission->group->semester`.
 - `CloseCash` menutup kas. `App\Support\Recap` adalah satu-satunya hitungan rekap, dipakai dasbor, tutup kas, dan ekspor (`RecapFile`: lembar Pengajuan, Pembayaran, dan Rekap).
 - Riwayat ditampilkan lewat `ActivityLog::title()` dan `details()`. Aksi atau isi `data` yang baru harus ditambahkan di sana, jangan menampilkan JSON mentah.
+- Bahasa: `SetPageLanguage` hanya dipasang di beranda dan `/k/{token}`. `?bahasa=en` disimpan di cookie `bahasa`, lalu alamatnya dibersihkan. Teks Indonesia menjadi kunci di `lang/en.json`, dan tanggal memakai `App\Support\DateText`. `LanguageTest` gagal jika ada teks tanpa terjemahan.
 - Setiap kelas aksi memeriksa hak akses, memeriksa status awal, memakai transaksi, dan menulis `activity_logs`.
 
 ## Alamat

@@ -31,7 +31,7 @@ document.addEventListener('change', (event) => {
     }
 
     const tooBig = input.files[0]?.size > Number(input.dataset.maks);
-    input.setCustomValidity(tooBig ? 'Ukuran file maksimal 10 MB.' : '');
+    input.setCustomValidity(tooBig ? input.dataset.pesanMaks : '');
     input.reportValidity();
 });
 
@@ -48,11 +48,40 @@ document.addEventListener('change', (event) => {
     box.querySelector('[data-terisi]').hidden = !file;
 
     if (file) {
-        const size = file.size < 1048576 ? `${Math.ceil(file.size / 1024)} KB` : `${(file.size / 1048576).toFixed(1).replace('.', ',')} MB`;
+        const size = file.size < 1048576 ? `${Math.ceil(file.size / 1024)} KB` : `${(file.size / 1048576).toFixed(1).replace('.', document.documentElement.lang === 'en' ? '.' : ',')} MB`;
         box.querySelector('[data-nama]').textContent = file.name;
         box.querySelector('[data-ukuran]').textContent = size;
     }
 });
+
+// Mengganti bahasa memuat ulang halaman, jadi isian yang belum dikirim hilang.
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-bahasa]');
+
+    if (!link) {
+        return;
+    }
+
+    const nav = link.closest('nav');
+    const unsent = 'belumTerkirim' in nav.dataset || [...document.querySelectorAll('main form')].some((form) => [...form.elements].some(isFilled));
+
+    if (unsent && !window.confirm(nav.dataset.peringatan)) {
+        event.preventDefault();
+    }
+});
+
+/** Isian berbeda dari saat halaman dimuat. */
+function isFilled(field) {
+    if (field.type === 'file') {
+        return field.files.length > 0;
+    }
+
+    if (field.type === 'checkbox' || field.type === 'radio') {
+        return field.checked !== field.defaultChecked;
+    }
+
+    return 'defaultValue' in field && field.value !== field.defaultValue;
+}
 
 // Pratinjau nominal disetujui. Nilai yang disimpan tetap dihitung server.
 document.addEventListener('input', (event) => {

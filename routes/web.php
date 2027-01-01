@@ -17,16 +17,17 @@ use App\Http\Controllers\Panitia\SubmissionController;
 use App\Http\Controllers\Panitia\UserController;
 use App\Http\Middleware\EnsureGroupLinkIsOpen;
 use App\Http\Middleware\PrivateGroupPage;
+use App\Http\Middleware\SetPageLanguage;
 use App\Models\Group;
 use App\Models\Semester;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('beranda', ['semester' => Semester::current()]))->name('beranda');
+Route::get('/', fn () => view('beranda', ['semester' => Semester::current()]))->middleware(SetPageLanguage::class)->name('beranda');
 
 Route::controller(KelompokController::class)->prefix('k/{group:token}')->name('kelompok.')
-    ->middleware([PrivateGroupPage::class, 'throttle:kelompok', EnsureGroupLinkIsOpen::class])->group(function () {
+    ->middleware([PrivateGroupPage::class, 'throttle:kelompok', SetPageLanguage::class, EnsureGroupLinkIsOpen::class])->group(function () {
         Route::get('/', 'show')->name('show');
         Route::post('/', 'store')->name('store');
         Route::put('/', 'update')->name('update');

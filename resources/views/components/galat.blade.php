@@ -1,4 +1,4 @@
-@props(['title'])
+@props(['title', 'inggris'])
 
 {{-- Halaman galat tidak memakai sesi, karena sebagian muncul sebelum sesi dimulai. --}}
 <!DOCTYPE html>
@@ -16,6 +16,7 @@
         <div class="kartu p-5">
             <h1 class="text-2xl font-semibold">{{ $title }}</h1>
             <p class="mt-2 text-sm">{{ $slot }}</p>
+            <p lang="en" class="mt-2 text-sm text-teks-redup">{{ $inggris }}</p>
         </div>
     </main>
 </body>
