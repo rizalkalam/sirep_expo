@@ -28,7 +28,7 @@
             <div @class(['min-w-0 flex-1 space-y-1 pt-1 pb-6', 'text-teks-redup' => $langkah['keadaan'] === 'menunggu'])>
                 <p class="text-sm font-semibold">{{ $langkah['judul'] }}</p>
                 @if ($langkah['waktu'] ?? null)
-                    <p class="text-[13px] leading-5 text-teks-redup">{{ $langkah['waktu']->format('d/m/Y H:i') }}</p>
+                    <p class="text-[13px] leading-5 text-teks-redup">{{ App\Support\DateText::dateTime($langkah['waktu']) }}</p>
                 @endif
                 <p class="break-words">{{ $langkah['isi'] }}</p>
             </div>

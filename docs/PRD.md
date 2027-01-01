@@ -59,8 +59,8 @@ Diputuskan Rabu 23 Des 2026. Sistem ini tidak bisa menjamin nol protes atau nol 
 
 | Halaman | Isi utama | Selesai jika |
 | --- | --- | --- |
-| Beranda | Aturan, plafon, jadwal, tempat, kontak | Semua nilai berasal dari Pengaturan |
-| Tautan kelompok | Formulir, status, alasan revisi, sanggahan | Tautan salah menampilkan 404, dan pengajuan kedua tidak bisa dibuat |
+| Beranda | Aturan, plafon, jadwal, tempat, kontak. Tersedia dalam bahasa Inggris | Semua nilai berasal dari Pengaturan |
+| Tautan kelompok | Formulir, status, alasan revisi, sanggahan. Tersedia dalam bahasa Inggris | Tautan salah menampilkan 404, dan pengajuan kedua tidak bisa dibuat |
 | Dasbor panitia | Jumlah dan nominal per status, belum mengajukan, sisa kas | Angka cocok dengan data pengajuan, dan setiap kartu membuka daftarnya |
 | Daftar pengajuan | Cari, saring status, foto bukti, riwayat | Panitia bisa memutuskan tanpa pindah halaman |
 | Proses bayar | Peringatan status, data pengambil, unggah bukti | Dua klik bersamaan tetap menghasilkan satu pembayaran |

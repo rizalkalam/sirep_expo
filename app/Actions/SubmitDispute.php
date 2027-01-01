@@ -16,7 +16,7 @@ class SubmitDispute extends ClaimAction
         $text = trim($text);
 
         if ($text === '') {
-            throw new ActionNotAllowed('Isi sanggahan wajib diisi.');
+            throw new ActionNotAllowed(__('Isi sanggahan wajib diisi.'));
         }
 
         $dispute = new Dispute(['isi' => $text]);
@@ -40,10 +40,10 @@ class SubmitDispute extends ClaimAction
     public static function closedReason(Submission $submission, Semester $semester): ?string
     {
         return match (true) {
-            $semester->isReadOnly() => 'Semester ini sudah ditutup, jadi sanggahan tidak bisa dikirim lagi.',
-            in_array($submission->status, [SubmissionStatus::Diajukan, SubmissionStatus::PerluRevisi], true) => 'Sanggahan bisa dikirim setelah pengajuan disetujui, ditolak, atau dibayar.',
-            $submission->disputes()->whereNull('dijawab_pada')->exists() => 'Sanggahan sebelumnya belum dijawab. Tunggu balasan panitia.',
-            $semester->isPast('batas_sanggahan') => 'Batas sanggahan sudah lewat.',
+            $semester->isReadOnly() => __('Semester ini sudah ditutup, jadi sanggahan tidak bisa dikirim lagi.'),
+            in_array($submission->status, [SubmissionStatus::Diajukan, SubmissionStatus::PerluRevisi], true) => __('Sanggahan bisa dikirim setelah pengajuan disetujui, ditolak, atau dibayar.'),
+            $submission->disputes()->whereNull('dijawab_pada')->exists() => __('Sanggahan sebelumnya belum dijawab. Tunggu balasan panitia.'),
+            $semester->isPast('batas_sanggahan') => __('Batas sanggahan sudah lewat.'),
             default => null,
         };
     }

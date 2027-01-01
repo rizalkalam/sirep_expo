@@ -39,9 +39,10 @@ abstract class ClaimAction
             $locked = Submission::query()->lockForUpdate()->findOrFail($submission->getKey());
 
             if (! in_array($locked->status, $from, true)) {
-                throw new ActionNotAllowed(
-                    "Aksi ini tidak bisa dilakukan karena pengajuan {$locked->no_bukti} sudah berstatus {$locked->status->label()}."
-                );
+                throw new ActionNotAllowed(__('Aksi ini tidak bisa dilakukan karena pengajuan :nomor sudah berstatus :status.', [
+                    'nomor' => $locked->no_bukti,
+                    'status' => $locked->status->label(),
+                ]));
             }
 
             $change($locked);
@@ -87,7 +88,7 @@ abstract class ClaimAction
     protected function requireFile(?string $path, string $label): string
     {
         if (blank($path) || ! Storage::disk('local')->exists($path)) {
-            throw new ActionNotAllowed("{$label} wajib diunggah.");
+            throw new ActionNotAllowed(__(':berkas wajib diunggah.', ['berkas' => __($label)]));
         }
 
         return $path;
@@ -103,7 +104,7 @@ abstract class ClaimAction
         $submission->fill($data);
 
         if ($submission->nominal_nota <= 0) {
-            throw new ActionNotAllowed('Nominal pada nota harus lebih dari 0.');
+            throw new ActionNotAllowed(__('Nominal pada nota harus lebih dari 0.'));
         }
 
         $columns = ['bank', 'no_rekening', 'pemilik_rekening'];
@@ -118,7 +119,7 @@ abstract class ClaimAction
         $isOptional = $semester->metode_bayar === PaymentMethodOption::Keduanya;
 
         if ($filled !== 3 && ! ($isOptional && $filled === 0)) {
-            throw new ActionNotAllowed('Nama bank, nomor rekening, dan nama pemilik wajib diisi lengkap.');
+            throw new ActionNotAllowed(__('Nama bank, nomor rekening, dan nama pemilik wajib diisi lengkap.'));
         }
     }
 
@@ -126,7 +127,7 @@ abstract class ClaimAction
     protected function ensureLinkWritable(Semester $semester): void
     {
         if ($semester->isReadOnly()) {
-            throw new ActionNotAllowed('Semester ini sudah ditutup, jadi halaman ini hanya bisa dibaca. Hubungi panitia.');
+            throw new ActionNotAllowed(__('Semester ini sudah ditutup, jadi halaman ini hanya bisa dibaca. Hubungi panitia.'));
         }
     }
 
@@ -134,7 +135,7 @@ abstract class ClaimAction
     protected function fillRepresentative(Submission $submission, Group $group): void
     {
         if (blank($group->perwakilan_nama) || blank($group->perwakilan_nim)) {
-            throw new ActionNotAllowed('Perwakilan kelompok ini belum didaftarkan. Hubungi panitia.');
+            throw new ActionNotAllowed(__('Perwakilan kelompok ini belum didaftarkan. Hubungi panitia.'));
         }
 
         $submission->perwakilan_nama = $group->perwakilan_nama;

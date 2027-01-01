@@ -105,8 +105,11 @@ Enum `UserRole`: `admin`, `panitia`. Satu orang punya satu akun, dan satu akun p
 
 ## Bahasa dan format
 
-- Semua teks yang dilihat pengguna memakai bahasa Indonesia yang singkat dan jelas. Nama kelas dan metode memakai bahasa Inggris, nama kolom mengikuti skema di `Architecture.md`.
-- Rupiah ditampilkan sebagai `Rp75.000`. Tanggal ditampilkan sebagai `15/01/2027 10:05`.
+- Semua teks yang dilihat pengguna memakai bahasa Indonesia yang singkat dan jelas. Beranda dan halaman kelompok juga tersedia dalam bahasa Inggris lewat tombol `ID | EN`, bawaannya Indonesia. Panel panitia hanya berbahasa Indonesia. (Diubah 1 Jan 2027.)
+- Teks baru di beranda dan halaman kelompok ditulis lewat `__()` dan terjemahannya ditambahkan di `lang/en.json`. Jika terjemahan berbeda, versi Indonesia yang berlaku, dan versi Inggris menuliskannya di dekat aturan dan persetujuan.
+- Teks ketikan panitia (jadwal, tempat, catatan, balasan) tidak diterjemahkan. Pesan WhatsApp ke panitia selalu berbahasa Indonesia.
+- Nama kelas dan metode memakai bahasa Inggris, nama kolom mengikuti skema di `Architecture.md`.
+- Rupiah ditampilkan sebagai `Rp75.000`. Tanggal ditampilkan sebagai `15/01/2027 10:05`. Khusus versi Inggris `15 Jan 2027, 10:05`, karena `03/02/2027` bisa dibaca 2 Maret.
 - Zona waktu aplikasi `Asia/Jakarta`, diatur di `config/app.php` lewat `env('APP_TIMEZONE', 'Asia/Jakarta')`.
 
 ## Cara kerja

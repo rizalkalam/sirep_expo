@@ -14,12 +14,12 @@ enum SubmissionStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Diajukan => 'Diajukan',
-            self::PerluRevisi => 'Perlu revisi',
-            self::Ditolak => 'Ditolak',
-            self::Disetujui => 'Disetujui',
-            self::SudahDiambil => 'Sudah diambil',
-            self::SudahDitransfer => 'Sudah ditransfer',
+            self::Diajukan => __('Diajukan'),
+            self::PerluRevisi => __('Perlu revisi'),
+            self::Ditolak => __('Ditolak'),
+            self::Disetujui => __('Disetujui'),
+            self::SudahDiambil => __('Sudah diambil'),
+            self::SudahDitransfer => __('Sudah ditransfer'),
         };
     }
 

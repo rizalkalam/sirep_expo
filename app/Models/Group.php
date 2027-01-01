@@ -38,16 +38,16 @@ class Group extends Model
         return preg_match('/^(?:20)?(\d{2})$/', trim((string) $value), $match) ? 2000 + (int) $match[1] : null;
     }
 
-    /** Contoh: "Basis Data kelas A". Kosong untuk data lama yang belum diisi. */
-    public function courseLabel(): string
+    /** Contoh: "Basis Data kelas A". Kosong untuk data lama yang belum diisi. $class adalah terjemahan kata "kelas". */
+    public function courseLabel(string $class = 'kelas'): string
     {
-        return trim($this->mata_kuliah.(filled($this->kelas) ? " kelas {$this->kelas}" : ''));
+        return trim($this->mata_kuliah.(filled($this->kelas) ? " {$class} {$this->kelas}" : ''));
     }
 
     /** Nama kelompok beserta mata kuliahnya, supaya "Kelompok 1" tidak tertukar. */
-    public function fullName(): string
+    public function fullName(string $class = 'kelas'): string
     {
-        return implode(', ', array_filter([$this->nama, $this->courseLabel()]));
+        return implode(', ', array_filter([$this->nama, $this->courseLabel($class)]));
     }
 
     /** Alamat halaman kelompok. */

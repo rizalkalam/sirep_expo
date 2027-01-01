@@ -33,7 +33,7 @@ class KelompokController extends Controller
 
     public function store(ClaimRequest $request, Group $group, SubmitClaim $action): RedirectResponse
     {
-        return $this->send($request, $group, 'Pengajuan terkirim. Simpan tautan ini untuk memantau statusnya.',
+        return $this->send($request, $group, __('Pengajuan terkirim. Simpan tautan ini untuk memantau statusnya.'),
             fn (array $data, ?string $nota, ?string $poster) => $action->handle($group, $data, $nota, $poster));
     }
 
@@ -41,7 +41,7 @@ class KelompokController extends Controller
     {
         $submission = $group->submission()->firstOrFail();
 
-        return $this->send($request, $group, 'Perbaikan terkirim.',
+        return $this->send($request, $group, __('Perbaikan terkirim.'),
             fn (array $data, ?string $nota, ?string $poster) => $action->handle($submission, $data, $nota, $poster));
     }
 
@@ -55,7 +55,7 @@ class KelompokController extends Controller
             return $page->withInput()->with('error', $e->getMessage());
         }
 
-        return $page->with('success', 'Sanggahan terkirim. Balasan panitia akan tampil di halaman ini.');
+        return $page->with('success', __('Sanggahan terkirim. Balasan panitia akan tampil di halaman ini.'));
     }
 
     /** File hanya dicari lewat pengajuan milik kelompok ini, tidak pernah lewat path atau ID dari browser. */
@@ -91,7 +91,7 @@ class KelompokController extends Controller
         try {
             // store() mengembalikan false jika disk gagal menulis.
             if ($nota === false || $poster === false) {
-                return $page->withInput()->with('error', 'Foto gagal disimpan. Silakan kirim lagi.');
+                return $page->withInput()->with('error', __('Foto gagal disimpan. Silakan kirim lagi.'));
             }
 
             $action($request->claimData(), $nota, $poster);

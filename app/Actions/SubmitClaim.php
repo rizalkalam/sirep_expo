@@ -12,13 +12,11 @@ use Illuminate\Support\Facades\DB;
 
 class SubmitClaim extends ClaimAction
 {
-    private const ALREADY_SUBMITTED = 'Kelompok ini sudah mengirim pengajuan.';
-
     /** @param  array<string, mixed>  $data  isian formulir yang sudah divalidasi */
     public function handle(Group $group, array $data, string $notaPath, string $posterPath): Submission
     {
         if (($data['setuju_aturan'] ?? false) !== true) {
-            throw new ActionNotAllowed('Aturan reimburse harus disetujui.');
+            throw new ActionNotAllowed(__('Aturan reimburse harus disetujui.'));
         }
 
         $this->requireFile($notaPath, 'Foto nota');
@@ -34,11 +32,11 @@ class SubmitClaim extends ClaimAction
                 $this->ensureLinkWritable($semester);
 
                 if ($semester->isPast('batas_pengajuan')) {
-                    throw new ActionNotAllowed('Batas waktu pengajuan sudah lewat.');
+                    throw new ActionNotAllowed(__('Batas waktu pengajuan sudah lewat.'));
                 }
 
                 if ($group->submission()->exists()) {
-                    throw new ActionNotAllowed(self::ALREADY_SUBMITTED);
+                    throw $this->alreadySubmitted();
                 }
 
                 $submission = new Submission;
@@ -55,8 +53,13 @@ class SubmitClaim extends ClaimAction
                 return $submission;
             }, attempts: 3);
         } catch (UniqueConstraintViolationException) {
-            throw new ActionNotAllowed(self::ALREADY_SUBMITTED);
+            throw $this->alreadySubmitted();
         }
+    }
+
+    private function alreadySubmitted(): ActionNotAllowed
+    {
+        return new ActionNotAllowed(__('Kelompok ini sudah mengirim pengajuan.'));
     }
 
     /** Nomor urut mulai dari 001 di setiap semester. */

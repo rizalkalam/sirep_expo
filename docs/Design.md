@@ -48,7 +48,7 @@ Poppins, dengan cadangan `ui-sans-serif, system-ui, sans-serif`.
 - Kolom formulir minimal 16px supaya iPhone tidak memperbesar layar otomatis.
 - Ratakan kolom nominal ke kanan.
 - File font (`.woff2`) dan gambar dari Figma (`public/images/figma`) disimpan di proyek, karena build dan halaman tidak boleh bergantung pada situs lain.
-- Tanggal tetap `15/01/2027 10:05` mengikuti [Rule.md](Rule.md), walau contoh di Figma menulis "15 Jan 2027".
+- Tanggal tetap `15/01/2027 10:05` mengikuti [Rule.md](Rule.md), walau contoh di Figma menulis "15 Jan 2027". Hanya versi Inggris yang memakai nama bulan.
 
 ## Penerapan
 

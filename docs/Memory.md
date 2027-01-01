@@ -5,8 +5,8 @@ Keadaan proyek, keputusan, dan riwayat. Bagian "Keadaan sekarang" diperbarui dan
 ## Keadaan sekarang
 
 - Selesai: Tahap 1 sampai 11, dan desain Figma untuk layar 1 sampai 6. Server sudah dipasang pemilik proyek di home server dengan domain, dan sudah dicoba beberapa orang (kabar 31 Des 2026). Semua tahap di [Phases.md](Phases.md) sudah dikerjakan.
-- Pengujian terakhir: 244 lulus.
-- Server sudah diperbarui pemilik proyek setelah merge `d9cc2de` (Tahap 11). Perubahan hak bayar dan aturan "dianggap tidak diminta" 1 Jan 2027 belum dipasang, dan tidak mengubah database.
+- Pengujian terakhir: 267 lulus.
+- Server sudah diperbarui pemilik proyek setelah merge `d9cc2de` (Tahap 11). Perubahan hak bayar dan aturan "dianggap tidak diminta" 1 Jan 2027 belum dipasang, dan tidak mengubah database. Versi bahasa Inggris juga belum dipasang, dan tidak mengubah database atau `.env`.
 
 Belum beres:
 
@@ -17,7 +17,7 @@ Belum beres:
 - `vite build --watch` di Docker memegang kunci build. Untuk build manual: `docker compose exec assets npx vite build --bypass-lock`.
 - Desain baru belum dicoba dengan tangan di browser: pilih foto, pratinjau nominal, menu HP, dan tombol Minta revisi/Tolak.
 - Halaman kelompok belum dicoba dari HP dengan foto asli.
-- Teks aturan di `resources/views/components/aturan.blade.php` belum diperiksa panitia.
+- Teks aturan di `resources/views/components/aturan.blade.php` belum diperiksa panitia, termasuk terjemahan Inggrisnya di `lang/en.json`.
 - Image produksi sudah dicoba di laptop. Langkah Tailscale, VPS dengan Caddy/HTTPS, dan pemulihan cadangan belum pernah dicoba.
 
 ## Keputusan
@@ -34,6 +34,15 @@ Belum beres:
 ## Riwayat
 
 Terbaru di atas. Entri lama menyebut nama dokumen lama: PANDUAN dipecah ke PRD, Architecture, Rule, dan Phases; ALUR masuk ke PRD; ROADMAP menjadi Phases; HISTORY menjadi Memory.
+
+### Jumat 1 Jan 2027: bahasa Inggris untuk kelompok
+
+- Beranda dan halaman kelompok punya tombol `ID | EN`. Panel panitia tetap berbahasa Indonesia. Aturannya ada di Rule.md, bagian Bahasa dan format.
+- Mengganti bahasa memuat ulang halaman. Jika ada isian atau foto yang belum dikirim, muncul peringatan lebih dulu.
+- Halaman galat (404, 413, 419, 429) menampilkan satu kalimat Inggris di bawah teks Indonesianya.
+- Bawaan `APP_LOCALE` di `config/app.php` menjadi `id`, supaya panel tidak berubah bahasa jika `.env` tidak mengisinya.
+- Tidak ada migrasi atau paket baru.
+- Pengujian: 267 lulus, dijalankan dalam lima bagian dengan database terpisah. Tombol, peringatan, dan galat formulir dicoba di Edge headless, belum dari HP asli.
 
 ### Jumat 1 Jan 2027: hak bayar disamakan dan aturan "dianggap tidak diminta"
 
